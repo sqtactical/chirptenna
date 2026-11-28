@@ -234,11 +234,17 @@ FIJOS = {
         ('info', 'Con «Bandas» = dos bandas son dos J-pole unidas por un puente en la cara inferior (868 MHz y 2,4 GHz). Experimental: '
                  'en simulación el resultado depende mucho de la malla (de −11 dB en las dos bandas a −3 dB en la alta). Con radiadores '
                  'de Koch no funciona (−5 dB como mucho).'),
+        ('aviso', 'Sin plano de masa, el coaxial de la medida forma parte de la antena: la simulación con 8–13 cm de cable pegado al brazo empeora '
+                  'unos 4 dB y mueve el mínimo ~100 MHz. Mide con el cable lo más corto posible y un choke o ferrita pegada a la toma, y no '
+                  'toques la antena ni el cable.'),
     ],
     'jpole_koch': [
         ('info', 'Simulada a 868 MHz (−17,5 a −19,8 dB), 1,2 GHz (−10,6 dB con la toma 0,37 y el adaptador ×1,13) y 2,4 GHz '
                  '(−9,2 dB); a 5,8 GHz no adapta (−3 dB). Eficiencia del 89 al 94 %. Sin medir. A 868 MHz el Koch no acorta el '
                  'radiador: sale más grande que el recto.'),
+        ('aviso', 'Medida con un coaxial de 8 cm (28-11): sin banda a −10 dB; el modo principal coincide con la simulación (~1,75 GHz) pero '
+                  'la banda de 2,4 GHz no aparece, y la simulación (marginal: −9 a −11 dB según la malla, 37 MHz de ancho) empeora unos 4 dB con '
+                  'un hilo de 8–13 cm pegado al brazo. Es sensible al cable (no tiene masa): mide con un choke junto a la toma. Sin validar.'),
     ],
     'bucle': [
         ('aviso', 'La resistencia de entrada del anillo es de 3–15 Ω (la de radiación, ~1,5 Ω): sin la red en π la S11 sale casi 0 dB. '
