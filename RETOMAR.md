@@ -25,6 +25,10 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
   - Monopolo de Sierpinski (Y56): 2502 MHz, +1,0 %, −34 dB, banda ≥ 425 MHz. Es el tipo mejor validado.
   - **Sin medir**: parche (Y55), Koch ajustable (Y57), J-pole de Koch (Y58) y dipolo con coaxial (Y59). Ningún tipo
     nuevo desde el 23-11 se ha medido.
+  - **J-pole de Koch (Y58), optimizada en simulación el 28-11** (`herramientas/optimizar_jpole_koch.py`, `comparar_jpole_recta_koch.py`,
+    `estudio_hueco_jpole_koch.py`): pista 2,0 mm, hueco 1,18 mm, toma 0,418, radiador ×1,044, adaptador ×1,0875 dan −12 a
+    −14 dB entre mallas de 0,25–0,7 mm y con un cable de 8 cm (la enviada a JLC, −2 a −7 dB). Sin fabricar ni medir; el usuario
+    prefiere no esperar a JLC (opción: hacerla a mano). Detalle en `placas_pedidas_2G4.md`.
 - **Cupón C en standby (23-11, por decisión del usuario)**: no se pide ni se toca. `cupon/generar_cupon.py C` ya genera
   stubs S25/S43/S59/S86 y los lanzadores LANZ_A/LANZ_C (DRC limpio). Cambios en `cupon/` **sin commitear a propósito**.
 - **Catálogo**: 45 tipos (miniaturas en `antenas/miniaturas/`), estados en `antenas/problemas.py` y
