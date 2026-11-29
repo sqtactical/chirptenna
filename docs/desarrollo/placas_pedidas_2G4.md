@@ -48,6 +48,30 @@ Tres tandas con `herramientas/optimizar_jpole_koch.py` (bayesiana: ancho de pist
 - **Hueco** (10 puntos por combinación; toma, adaptador y radiador libres; casos A y B): pista 1 mm → hueco 1,5/3/6 mm: −4,3/−8,8/−10,8 dB; pista 2 mm → −8,4/−10,4/−11,0 dB. Con pista fina agrandar el hueco ayuda mucho (el hueco de 1 mm de JLC era un problema); con pista de 2 mm ayuda poco, y a 6 mm la diferencia sin/con cable llega a 3 dB. El estudio es corto: la optimización completa da −13 dB con hueco 1,2–1,6 mm.
 - **Conclusión**: el fractal no es la causa de que la J-pole enviada no adapte; lo es la geometría (pista y hueco de 1 mm, toma baja) y su sensibilidad a la malla y al cable. **Sin medir**: la medida de Y58 mostraba antirresonancias a 1236 y 2185 MHz que ninguna simulación reproduce, y no se sabe si este diseño las evita.
 
+#### Segunda ronda: por iteración y J-pole recta (29-11, GPU, sin fabricar ni medir)
+
+Objetivo mixto = 0,5 × S11 en 2441,75 MHz + 0,5 × peor S11 en 2400–2483,5 MHz, con tres casos (malla 0,4; malla 0,4 + cable de 8 cm; malla 0,55); `optimizar_jpole_koch.py --iteracion N` / `--tipo jpole`, `--afinar`, `--refino 1|2` (rangos de `REFINO`/`REFINO2`, centrados en lo mejor de la pasada anterior). Resultados en `salidas/_barridos/OPT_*`. **El óptimo cambia con la iteración** (sobre todo la toma). Los 36–48 puntos por pasada no garantizan el máximo global.
+
+| Diseño | Mejor (objetivo) | Parámetros |
+|---|---|---|
+| Iteración 0 (J-pole recta; antes −7,4 dB) | −20,2 dB | pista 1,31, hueco 7,18, toma 0,241, radiador ×1,007, adaptador ×1,015 |
+| Iteración 1 (3 pasadas) | −19,6 dB | pista 2,29, hueco 2,35, toma 0,541, radiador ×1,272, adaptador ×1,014 |
+| Iteración 2 (`--afinar`) | −21,5 dB | pista 2,007, hueco 2,994, toma 0,380, radiador ×1,114, adaptador ×1,084 |
+| Iteración 3 (3 pasadas; la 3.ª no mejora a la 2.ª) | −18,7 dB | pista 1,705, hueco 3,271, toma 0,135, radiador ×1,046, adaptador ×0,973 |
+
+Los de la iteración 1 y la 3 solo mejoraron al ampliar el rango de la toma (el óptimo estaba fuera del primero o pegado al borde).
+
+**Verificación del mejor de cada uno** (mallas 0,3/0,4/0,55/0,7 mm, con y sin cable de 8 cm; `salidas/_barridos/COMPARA_mejores_iteraciones.json`):
+
+| Diseño | Peor borde de banda, mallas 0,3–0,55 | Peor borde con malla 0,7 | Ancho a −10 dB | Placa |
+|---|---|---|---|---|
+| Iteración 0 (recta) | −11,1 dB | **−5,0 dB** (resuena a 2350 MHz) | 131–142 MHz | 7 × 74 mm |
+| Iteración 1 | −10,8 dB | **−6,4 dB** (2369 MHz) | 101–134 MHz | 22 × 82 mm |
+| Iteración 2 | −12,4 dB | −10,7 dB (2405 MHz) | 153–198 MHz | 22 × 88 mm |
+| Iteración 3 | −10,6 dB | −12,3 dB (2443 MHz) | 127–147 MHz | 16 × 56 mm |
+
+El cable cuesta 1–2 dB en el borde y mueve la resonancia 10–25 MHz. **Recomendación (solo simulación)**: iteración 3 para una placa compacta y robusta a la malla; iteración 2 si importa la banda ancha. La recta y la iteración 1 pierden la banda con la malla de 0,7 mm: no se sabe si es sensibilidad numérica o física, no fabricarlas antes de aclararlo. Las medidas de la J-pole enviada (antirresonancias a 1236 y 2185 MHz) siguen sin explicar.
+
 Las dos resuenan **por encima** de lo simulado con εr 4,5. Simulado en 3D con la geometría impresa (tanδ 0,02, `herramientas/sensibilidad_er.py`, `salidas/_barridos/SENS_er_medida`, centro de banda a −10 dB):
 
 | εr | Yagi (MHz) | Sierpinski (MHz) |

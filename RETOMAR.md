@@ -29,6 +29,10 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
     `estudio_hueco_jpole_koch.py`): pista 2,0 mm, hueco 1,18 mm, toma 0,418, radiador ×1,044, adaptador ×1,0875 dan −12 a
     −14 dB entre mallas de 0,25–0,7 mm y con un cable de 8 cm (la enviada a JLC, −2 a −7 dB). Sin fabricar ni medir; el usuario
     prefiere no esperar a JLC (opción: hacerla a mano). Detalle en `placas_pedidas_2G4.md`.
+    **Segunda ronda (29-11, `--iteracion N`, `--tipo jpole`, `--refino 1|2`)**: óptimo por iteración, −18,7 a −21,5 dB
+    (it. 3: pista 1,705, hueco 3,27, toma 0,135, radiador ×1,046, adaptador ×0,973, placa 16 × 56 mm; it. 2: pista 2,0,
+    hueco 3,0, toma 0,38). Verificados con 4 mallas y cable: it. 2 y 3 robustas; la recta y la it. 1 pierden la banda con
+    malla de 0,7 mm (sin aclarar). Siguiente: elegir con el usuario qué fabricar o hacer a mano (it. 3 o 2).
 - **Cupón C en standby (23-11, por decisión del usuario)**: no se pide ni se toca. `cupon/generar_cupon.py C` ya genera
   stubs S25/S43/S59/S86 y los lanzadores LANZ_A/LANZ_C (DRC limpio). Cambios en `cupon/` **sin commitear a propósito**.
 - **Catálogo**: 45 tipos (miniaturas en `antenas/miniaturas/`), estados en `antenas/problemas.py` y

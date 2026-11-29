@@ -43,7 +43,41 @@ CASOS = (('A', 0.4, 0), ('B', 0.4, 1), ('C', 0.55, 0))
 CASOS_FINO = (('A', 0.4, 0), ('B', 0.4, 1), ('C', 0.7, 0), ('D', 0.3, 1))
 
 
+TIPO = 'jpole_koch'   # 'jpole': la J-pole recta (--tipo jpole)
+RECTA = {'ancho_pista': ('v', (0.8, 3.0)), 'hueco': ('v', (3.0, 12.0)), 'toma': ('v', (0.1, 0.45)),
+         'largo_radiador': ('x', (0.9, 1.15)), 'factor_adaptador': ('v', (0.9, 1.2))}
+
+
+ITERACION = None      # --iteracion N: Koch de esa iteración, con su propio tamaño de partida y sus rangos
+POR_ITERACION = {'ancho_pista': ('v', (0.8, 2.6)), 'hueco': ('v', (0.8, 4.0)), 'toma': ('v', (0.15, 0.55)),
+                 'largo_radiador': ('x', (0.8, 1.3)), 'factor_adaptador': ('v', (0.9, 1.25))}
+
+
+# Segunda pasada (29-11): alrededor del mejor de la primera; la it. 1 no mejoró tras el 2.º punto y la it. 3 tocaba el borde de la toma.
+REFINO = {
+    'recta': {'ancho_pista': ('v', (0.8, 1.6)), 'hueco': ('v', (4.0, 9.0)), 'toma': ('v', (0.12, 0.32)),
+              'largo_radiador': ('x', (0.95, 1.08)), 'factor_adaptador': ('v', (0.9, 1.05))},
+    1: {'ancho_pista': ('v', (0.8, 3.0)), 'hueco': ('v', (1.5, 5.0)), 'toma': ('v', (0.08, 0.6)),
+        'largo_radiador': ('x', (0.9, 1.3)), 'factor_adaptador': ('v', (0.9, 1.2))},
+    3: {'ancho_pista': ('v', (1.4, 2.4)), 'hueco': ('v', (2.2, 3.6)), 'toma': ('v', (0.08, 0.35)),
+        'largo_radiador': ('x', (0.95, 1.15)), 'factor_adaptador': ('v', (0.95, 1.15))},
+}
+
+
+# Tercera pasada: it. 1 con la toma más alta (el mejor tocaba 0,56 de 0,6) y it. 3 con la toma más baja (0,135 de 0,08–0,35).
+REFINO2 = {
+    1: {'ancho_pista': ('v', (1.3, 2.4)), 'hueco': ('v', (2.2, 4.0)), 'toma': ('v', (0.4, 0.9)),
+        'largo_radiador': ('x', (1.1, 1.4)), 'factor_adaptador': ('v', (0.95, 1.15))},
+    3: {'ancho_pista': ('v', (1.4, 2.1)), 'hueco': ('v', (2.6, 4.0)), 'toma': ('v', (0.05, 0.22)),
+        'largo_radiador': ('x', (0.98, 1.12)), 'factor_adaptador': ('v', (0.9, 1.08))},
+}
+
+
 def base():
+    if ITERACION is not None:
+        return 'jpole_koch', tipos.dimensionar('jpole_koch', F_OBJ, {'iteracion': ITERACION}, SUSTRATO)
+    if TIPO == 'jpole':
+        return 'jpole', tipos.dimensionar('jpole', F_OBJ, None, SUSTRATO)
     ficha = json.load(open(os.path.join(RAIZ, 'salidas', 'pedido_2G4', 'jpole_koch_2G4', 'ficha.json'), encoding='utf-8-sig'))
     return ficha['clave'], ficha['parametros']
 
@@ -55,10 +89,17 @@ def parametros(p0, combo):
     return p
 
 
+MIXTO = False       # True: media del S11 en el centro (2441,75 MHz) y del peor S11 de toda la ISM (--mixto)
+
+
 def peor_s11(r):
     f, s = np.array(r['f_Hz']), np.abs(np.array(r['s11']))
     m = (f >= BANDA[0]) & (f <= BANDA[1])
-    return float(20*np.log10(s[m].max()))
+    peor = float(20*np.log10(s[m].max()))
+    if MIXTO:
+        centro = float(20*np.log10(s[int(np.argmin(abs(f - F_OBJ)))]))
+        return 0.5*(centro + peor)
+    return peor
 
 
 def evaluar(clave, p, cable_mm):
@@ -96,11 +137,31 @@ def main():
     ap.add_argument('--cable', type=float, default=80.0)
     ap.add_argument('--etiqueta', default='OPT_jpole_koch')
     ap.add_argument('--solo-base', action='store_true')
+    ap.add_argument('--tipo', choices=('jpole_koch', 'jpole'), default='jpole_koch', help='jpole: la J-pole recta (rangos propios, objetivo mixto)')
+    ap.add_argument('--iteracion', type=int, choices=(1, 2, 3), help='Koch de esa iteración optimizada por separado (objetivo mixto)')
+    ap.add_argument('--afinar', action='store_true', help='rangos estrechos alrededor de pista 2 mm y hueco 3 mm, objetivo mixto (centro y bordes)')
+    ap.add_argument('--centro', action='store_true', help='objetivo: S11 en 2436–2447 MHz (el centro de la banda), no en toda la ISM')
     ap.add_argument('--fino', action='store_true', help='añade iteración y ángulo; cuatro casos (mallas 0,3/0,4/0,7)')
     ap.add_argument('--amplio', action='store_true', help='rangos ampliados (ancho hasta 4 mm, toma hasta 0,75…)')
+    ap.add_argument('--refino', type=int, nargs='?', const=1, default=0, help='rangos de REFINO[recta|iteración] (1) o REFINO2 (2): pasadas alrededor de lo mejor de la anterior')
     a = ap.parse_args()
     ap_fino = a.fino
-    global ESPACIO, CASOS
+    global ESPACIO, CASOS, BANDA, MIXTO, TIPO, ITERACION
+    TIPO = a.tipo
+    if a.iteracion:
+        ITERACION, MIXTO, ESPACIO = a.iteracion, True, POR_ITERACION
+    if a.tipo == 'jpole':
+        MIXTO, ESPACIO = True, RECTA
+    if a.afinar:
+        MIXTO = True
+        ESPACIO = {'ancho_pista': ('v', (1.6, 2.6)), 'hueco': ('v', (2.0, 5.0)), 'toma': ('v', (0.3, 0.5)),
+                   'largo_radiador': ('x', (1.0, 1.25)), 'factor_adaptador': ('v', (0.95, 1.2))}
+    if a.refino:
+        clave = 'recta' if a.tipo == 'jpole' else a.iteracion
+        ESPACIO = (REFINO2 if a.refino == 2 else REFINO)[clave]
+        MIXTO = True
+    if a.centro:
+        BANDA = (2436e6, 2447e6)
     if a.amplio:
         ESPACIO = AMPLIO
     if ap_fino:
@@ -128,6 +189,9 @@ def main():
         print(f"{fila['n']:3d} y={fila['y']:6.2f} {fila['casos']} {key}", flush=True)
         return fila
 
+    if a.afinar:
+        pr = {'ancho_pista': ('v', 2.0), 'hueco': ('v', 3.0), 'toma': ('v', 0.3861), 'largo_radiador': ('x', 1.1317), 'factor_adaptador': ('v', 1.0629)}
+        anotar('previo', pr, esp.codificar(pr))
     if ap_fino:
         mf = {k: ('x' if k == 'largo_radiador' else 'v', v) for k, v in MEJOR_FINO.items()}
         anotar('previo', mf, esp.codificar(mf))

@@ -27,11 +27,14 @@ def main():
     ap.add_argument('--huecos', default='1.5,3,6')
     ap.add_argument('--anchos', default='1,2')
     ap.add_argument('--n', type=int, default=10)
+    ap.add_argument('--centro', action='store_true', help='objetivo: S11 en 2436–2447 MHz (centro de la banda); carpeta HUECO_centro')
     a = ap.parse_args()
+    if a.centro:
+        o.BANDA = (2436e6, 2447e6)
     os.environ.setdefault('ANTENAS_GPU', '1')
     o.CASOS = (('A', 0.4, 0), ('B', 0.4, 1))
     clave, p0 = o.base()
-    carpeta = os.path.join(RAIZ, 'salidas', '_barridos', 'HUECO_jpole_koch')
+    carpeta = os.path.join(RAIZ, 'salidas', '_barridos', 'HUECO_centro_jpole_koch' if a.centro else 'HUECO_jpole_koch')
     os.makedirs(carpeta, exist_ok=True)
     ruta = os.path.join(carpeta, 'puntos.jsonl')
     hechos = [json.loads(l) for l in open(ruta, encoding='utf-8')] if os.path.exists(ruta) else []
