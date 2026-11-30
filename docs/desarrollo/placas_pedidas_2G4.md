@@ -72,6 +72,18 @@ Los de la iteración 1 y la 3 solo mejoraron al ampliar el rango de la toma (el 
 
 El cable cuesta 1–2 dB en el borde y mueve la resonancia 10–25 MHz. **Recomendación (solo simulación)**: iteración 3 para una placa compacta y robusta a la malla; iteración 2 si importa la banda ancha. La recta y la iteración 1 pierden la banda con la malla de 0,7 mm: no se sabe si es sensibilidad numérica o física, no fabricarlas antes de aclararlo. Las medidas de la J-pole enviada (antirresonancias a 1236 y 2185 MHz) siguen sin explicar.
 
+**Por qué la recta y la iteración 1 «pierden la banda» con malla gruesa (30-11, `salidas/_barridos/MALLA_it0_it1.json`)**: con pasos de 0,2 a 0,9 mm la resonancia **baja de forma sistemática al engrosar la malla**, no solo con 0,7 mm. Recta: 2409 / 2450 MHz con 0,2 / 0,25 mm (peor borde −9,2 / −13,0 dB) y 2337–2392 MHz con 0,5–0,9 (−4,6 a −8,3 dB); iteración 1: 2449 / 2441 MHz con 0,2 / 0,25 mm (−11,3 / −12,7 dB) y 2338–2403 con 0,5–0,9 (−5,6 a −9,4 dB). Es el efecto de malla conocido (lección 4: la resonancia sale ~2 % baja con malla gruesa), más fuerte en estas dos por sus tiras estrechas con hueco ancho. Con la malla fina las dos caen en la banda, así que la verificación con 0,7 mm era demasiado exigente; la recta sigue dando algo menos de −10 dB en el peor borde y la iteración 1 es la mejor de las dos. **Referencia a usar: malla ≤ 0,25 mm** (más lenta).
+
+**Cotas para hacerla a mano** (30-11; las del generador, `tipos.generar`, a 2441,75 MHz; todo en mm). Hay que hacerla **sobre FR4 de 1,6 mm** (cobre de una placa en blanco o cinta de cobre sobre FR4): está simulada con el sustrato y en el aire resonaría más alta. Chirptenna Wire no sirve para esto (su J-pole de varilla no genera a 2,4 GHz: PyNEC falla con la separación mínima de 12 mm).
+
+| Diseño | Placa | Radiador | Adaptador | Altura de la toma | Pista / hueco | Traza total |
+|---|---|---|---|---|---|---|
+| Iteración 3 (Koch) | 21,2 × 58,8 | 17,2 × 54,8 | 20,4 | 2,76 | 1,705 / 3,271 | 79,4 |
+| Iteración 2 (Koch) | 27,6 × 90,5 | 23,6 × 86,5 | 31,5 | 11,99 | 2,007 / 2,994 | 96,0 |
+| Recta | 13,8 × 76,8 | 9,8 × 72,8 | 21,7 | 5,23 | 1,31 / 7,176 | 50,4 |
+
+La recta es la única fácil de cortar a mano (dos tiras rectas de 1,3 mm separadas 7,2 mm); las de Koch necesitan el dibujo del generador (`diseno.json` + exportación a DXF/Gerber para fresar o grabar). La recta además pierde la banda con malla de 0,7 mm en la simulación (ver arriba).
+
 Las dos resuenan **por encima** de lo simulado con εr 4,5. Simulado en 3D con la geometría impresa (tanδ 0,02, `herramientas/sensibilidad_er.py`, `salidas/_barridos/SENS_er_medida`, centro de banda a −10 dB):
 
 | εr | Yagi (MHz) | Sierpinski (MHz) |
