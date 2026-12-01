@@ -73,7 +73,9 @@ def simular(lata=83.489, largo=181.578, sonda=27.926, z_sonda=64.353, d_sonda=2.
     celdas = len(x) * len(y) * len(z)
     print(f'malla {len(x)}x{len(y)}x{len(z)} = {celdas / 1e6:.2f} M celdas', flush=True)
 
-    caja = fdtd.CreateNF2FFBox()
+    # Con 1,5 M pasos la caja de campo lejano escribe ~11 GB y llenó el disco (1-12): CANTENNA_SIN_NF2FF=1 simula solo S11 y Z.
+    con_nf2ff = os.environ.get('CANTENNA_SIN_NF2FF') != '1'
+    caja = fdtd.CreateNF2FFBox() if con_nf2ff else None
     t0 = time.time()
     if not (gpu.activa() and gpu.ejecutar(fdtd, sim, print)):
         fdtd.Run(sim, cleanup=True, verbose=0)
@@ -90,12 +92,15 @@ def simular(lata=83.489, largo=181.578, sonda=27.926, z_sonda=64.353, d_sonda=2.
     while lo > 0 and s11db[lo - 1] < -10: lo -= 1
     while hi < len(f) - 1 and s11db[hi + 1] < -10: hi += 1
     theta, phi = np.arange(0, 181, 3.0), np.arange(0, 361, 6.0)
-    r = caja.CalcNF2FF(sim, F0, theta, phi, center=[0, 0, largo / 2 * 1e-3], read_cached=False)
-    puerto.CalcPort(sim, [F0])
-    eta = float(r.Prad[0]) / float(puerto.P_acc[0])
-    dmax = 10 * math.log10(float(r.Dmax[0]))
-    d = r.E_norm[0] ** 2
-    it, ip = np.unravel_index(np.argmax(d), d.shape)
+    eta = dmax = float('nan')
+    it = ip = 0
+    if con_nf2ff:
+        r = caja.CalcNF2FF(sim, F0, theta, phi, center=[0, 0, largo / 2 * 1e-3], read_cached=False)
+        puerto.CalcPort(sim, [F0])
+        eta = float(r.Prad[0]) / float(puerto.P_acc[0])
+        dmax = 10 * math.log10(float(r.Dmax[0]))
+        d = r.E_norm[0] ** 2
+        it, ip = np.unravel_index(np.argmax(d), d.shape)
     res = {'lata_mm': lata, 'largo_mm': largo, 'sonda_mm': sonda, 'z_sonda_mm': z_sonda, 'paso_mm': paso, 'celdas_M': round(celdas / 1e6, 2),
            'tiempo_s': round(t), 's11_2441_dB': round(float(s11db[ic]), 1), 'z_2441_ohm': [round(float(zin[ic].real), 1), round(float(zin[ic].imag), 1)],
            'f_min_s11_MHz': round(float(f[i] / 1e6)), 's11_min_dB': round(float(s11db[i]), 1),
@@ -109,7 +114,8 @@ def simular(lata=83.489, largo=181.578, sonda=27.926, z_sonda=64.353, d_sonda=2.
 
 if __name__ == '__main__':
     a = [float(v) for v in sys.argv[1:]]
-    if len(a) >= 4:
-        simular(*a[:5], etiqueta='lata_%g_%g' % (a[0], a[1]))
-    else:
-        simular()
+    # 1,0 mm: con 1,5 mm la sonda no se resuelve (Z 17 + j60 Ω en vez de 48 + j4) y con 2,5 mm sale −j530 Ω.
+    paso = float(os.environ.get('CANTENNA_PASO', '1.0'))
+    d = dict(zip(('lata', 'largo', 'sonda', 'z_sonda', 'd_sonda'), a))
+    etq = 'lata_%g_%g_s%g_z%g_p%g' % (d.get('lata', 83.489), d.get('largo', 181.578), d.get('sonda', 27.926), d.get('z_sonda', 64.353), paso)
+    simular(paso=paso, etiqueta=etq, **d)

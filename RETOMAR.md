@@ -32,7 +32,16 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
     **Segunda ronda (29-11, `--iteracion N`, `--tipo jpole`, `--refino 1|2`)**: óptimo por iteración, −18,7 a −21,5 dB
     (it. 3: pista 1,705, hueco 3,27, toma 0,135, radiador ×1,046, adaptador ×0,973, placa 16 × 56 mm; it. 2: pista 2,0,
     hueco 3,0, toma 0,38). Verificados con 4 mallas y cable: it. 2 y 3 robustas; la recta y la it. 1 pierden la banda con
-    malla de 0,7 mm (sin aclarar). Siguiente: elegir con el usuario qué fabricar o hacer a mano (it. 3 o 2).
+    malla de 0,7 mm (aclarado el 30-11: la resonancia baja con la malla gruesa; con ≤ 0,25 mm caen en banda). Siguiente:
+    elegir con el usuario qué fabricar o hacer a mano (it. 3 o 2; cotas en `placas_pedidas_2G4.md`).
+  - **Cantenna de Chirptenna Wire contrastada con openEMS (1-12, `herramientas/cantenna_openems.py`, GPU, sin conector ni agujero de
+    pared, malla de 1,5 mm dentro de la lata)**: con las cotas del ejemplo de Wire a 2441,75 MHz (lata 83,5 × 181,6 mm, sonda 27,9 mm a
+    64,4 mm del fondo): **con malla de 1,0 mm coincide** (Z = 47,6 + j4,2 Ω, S11 −26,1 dB a 2441 MHz, mínimo −28,1 dB a 2424 MHz, banda
+    a −10 dB de 2312 a 2706 MHz; Wire/NEC: 55,7 − j3,4 Ω, −24 dB). **El desacuerdo inicial era de malla**: con 1,5 mm sale 16,7 + j59,8 Ω
+    (−2,3 dB) y con 2,5 mm −j530 Ω (no resuelve la sonda de 2 mm ni el hueco del puerto): la cantenna necesita ≤ 1 mm en la sonda
+    (`CANTENNA_PASO=1.0`, 6,4 M celdas, 25 min en GPU, 400 000 pasos bastan para Z). Falta: la ganancia (la NF2FF necesita ≥ 1,2 M pasos
+    y escribe > 10 GB: llenó el disco C: el 1-12; con `CANTENNA_SIN_NF2FF=1` solo S11 y Z) y comprobar con 0,75 mm que 1,0 mm ya converge.
+    La cantenna sigue «Simulado» (dos motores coinciden en Z), sin medir.
 - **Cupón C en standby (23-11, por decisión del usuario)**: no se pide ni se toca. `cupon/generar_cupon.py C` ya genera
   stubs S25/S43/S59/S86 y los lanzadores LANZ_A/LANZ_C (DRC limpio). Cambios en `cupon/` **sin commitear a propósito**.
 - **Catálogo**: 45 tipos (miniaturas en `antenas/miniaturas/`), estados en `antenas/problemas.py` y
