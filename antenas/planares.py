@@ -103,8 +103,13 @@ def generar_moxon(p, s, eps):
     A, B, C, D, wp = p['ancho'], p['cola_excitado'], p['hueco'], p['cola_reflector'], p['ancho_pista']
     w50 = ancho_microstrip(50, s.er, s.h)
     wb = max(p['ancho_boom'], w50 + 3*s.h)
-    y_r = BORDE_COBRE + p['largo_alimentacion']
-    y_d = y_r + D + C + B
+    frontal = int(p.get('alimentacion', 0) or 0) == 1
+    if frontal:     # el excitado va primero (junto al conector) y el reflector detrás, aislado: la línea no lo cruza. El haz sale hacia −y.
+        y_d = BORDE_COBRE + p['largo_alimentacion']
+        y_r = y_d + B + C + D
+    else:
+        y_r = BORDE_COBRE + p['largo_alimentacion']
+        y_d = y_r + D + C + B
     zt = float(p.get('z_transformador', 0) or 0)
     if zt > 0:      # transformador λg/4 justo antes del dipolo: la R del Moxon en FR4 sale baja (15–25 Ω) y Zt = √(50·R)
         from . import tipos
@@ -115,13 +120,33 @@ def generar_moxon(p, s, eps):
     else:
         linea = g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_d + wp/2)
     wb = max(wb, (wT if zt > 0 else 0) + 3*s.h)
-    sup = unary_union([linea, g.engordar([(0.0, y_d), (A/2, y_d), (A/2, y_d - B)], wp)])
-    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wp/2),
-                       g.engordar([(-A/2, y_r + D), (-A/2, y_r), (A/2, y_r), (A/2, y_r + D)], wp),
-                       g.engordar([(0.0, y_d), (-A/2, y_d), (-A/2, y_d - B)], wp)])
+    # Geometría ampliada (1-12): pistas distintas para el excitado y el reflector (0 = `ancho_pista`) y colas inclinadas hacia el eje
+    wd = float(p.get('ancho_excitado', 0) or 0) or wp
+    wr = float(p.get('ancho_reflector', 0) or 0) or wp
+    tg = math.tan(math.radians(float(p.get('angulo_colas', 0) or 0)))      # > 0: las puntas de las colas se acercan al eje
+    sg = 1 if frontal else -1       # sentido de las colas del excitado (hacia el reflector); las del reflector, al contrario
+    xd, xr = A/2 - B*tg, A/2 - D*tg
+    if frontal:
+        sup = unary_union([linea, g.engordar([(0.0, y_d), (A/2, y_d), (xd, y_d + B)], wd)])
+        inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wd/2),
+                           g.engordar([(-xr, y_r - D), (-A/2, y_r), (A/2, y_r), (xr, y_r - D)], wr),
+                           g.engordar([(0.0, y_d), (-A/2, y_d), (-xd, y_d + B)], wd)])
+    else:
+        sup = unary_union([linea, g.engordar([(0.0, y_d), (A/2, y_d), (xd, y_d - B)], wd)])
+        inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wd/2),
+                           g.engordar([(-xr, y_r + D), (-A/2, y_r), (A/2, y_r), (xr, y_r + D)], wr),
+                           g.engordar([(0.0, y_d), (-A/2, y_d), (-xd, y_d - B)], wd)])
+    avisos_director = []
+    if int(p.get('director', 0) or 0) == 1:
+        if frontal:     # delante del excitado, con la alimentación frontal, estaría la línea de 50 Ω: la barra la cruzaría
+            avisos_director.append(tr('Con la alimentación frontal no cabe el director: la línea de 50 Ω pasa por delante del excitado.'))
+        else:           # barra aislada (B.Cu) delante del excitado, en el lado contrario al reflector; no cruza la línea (termina en el excitado)
+            Ld = float(p.get('largo_director', 0) or 0) or 0.95*A
+            y_dir = y_d + float(p.get('separacion_director', 15.0)) + wd/2
+            inf = unary_union([inf, g.engordar([(-Ld/2, y_dir), (Ld/2, y_dir)], wd)])
     contorno, sup, inf = _placa_por_linea(sup, inf, p)
-    info = _info(contorno, {'hueco_minimo_mm': round(C, 2), 'pista_minima_mm': round(min(w50, wp), 3),
-                            'radiador_mm': [round(A + wp, 2), round(y_d - y_r + wp, 2)]})
+    info = _info(contorno, {'hueco_minimo_mm': round(C, 2), 'pista_minima_mm': round(min(w50, wp, wd, wr), 3),
+                            'radiador_mm': [round(A + wp, 2), round(abs(y_d - y_r) + wp, 2)], 'avisos': avisos_director})
     return Antena(tipo='moxon', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=ajuste.vacio(),
                   radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info)
 
