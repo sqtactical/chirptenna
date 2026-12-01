@@ -41,7 +41,11 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
     (−2,3 dB) y con 2,5 mm −j530 Ω (no resuelve la sonda de 2 mm ni el hueco del puerto): la cantenna necesita ≤ 1 mm en la sonda
     (`CANTENNA_PASO=1.0`, 6,4 M celdas, 25 min en GPU, 400 000 pasos bastan para Z). Falta: la ganancia (la NF2FF necesita ≥ 1,2 M pasos
     y escribe > 10 GB: llenó el disco C: el 1-12; con `CANTENNA_SIN_NF2FF=1` solo S11 y Z) y comprobar con 0,75 mm que 1,0 mm ya converge (**hecho el 1-12**: 48,6 + j3,4 Ω, S11 −28,5 dB, mínimo −32,1 dB a 2428 MHz, banda 2312–2712 MHz; 13 M celdas, 59 min).
-    La cantenna sigue «Simulado» (dos motores coinciden en Z), sin medir.
+    **Ganancia (1-12, malla 1,0 mm, `CreateNF2FFBox(frequency=[F0])`: registro en frecuencia, megas en vez de 11 GB)**: directividad **8,1 dBi**
+    en el eje (θ 0°, boca abierta), η 1,05 (>1 por 700 000 pasos sin apagar del todo: la ganancia es ≈ la directividad, ~8,1 dBi,
+    porque la lata es PEC sin pérdidas) frente a **6,9 dBi de NEC2**: openEMS da ~1,2 dB más. La malla de hilos de λ/8 de Wire deja
+    escapar campo por la pared y le quita directividad: tomar 6,9 como cota baja. Sin medir. La cantenna sigue «Simulado» (dos motores
+    coinciden en Z; difieren 1,2 dB en ganancia).
 - **Cupón C en standby (23-11, por decisión del usuario)**: no se pide ni se toca. `cupon/generar_cupon.py C` ya genera
   stubs S25/S43/S59/S86 y los lanzadores LANZ_A/LANZ_C (DRC limpio). Cambios en `cupon/` **sin commitear a propósito**.
 - **Catálogo**: 45 tipos (miniaturas en `antenas/miniaturas/`), estados en `antenas/problemas.py` y

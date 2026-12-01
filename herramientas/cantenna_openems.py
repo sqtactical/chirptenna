@@ -75,7 +75,8 @@ def simular(lata=83.489, largo=181.578, sonda=27.926, z_sonda=64.353, d_sonda=2.
 
     # Con 1,5 M pasos la caja de campo lejano escribe ~11 GB y llenó el disco (1-12): CANTENNA_SIN_NF2FF=1 simula solo S11 y Z.
     con_nf2ff = os.environ.get('CANTENNA_SIN_NF2FF') != '1'
-    caja = fdtd.CreateNF2FFBox() if con_nf2ff else None
+    # Registro en el dominio de la frecuencia (una sola frecuencia): ocupa megas, no los ~11 GB del registro temporal.
+    caja = fdtd.CreateNF2FFBox(frequency=[F0]) if con_nf2ff else None
     t0 = time.time()
     if not (gpu.activa() and gpu.ejecutar(fdtd, sim, print)):
         fdtd.Run(sim, cleanup=True, verbose=0)
