@@ -43,7 +43,7 @@ ESTADO = {
     'jpole_koch': ('validada', 'Validada en simulación (868 MHz y 1,2 GHz; 2,4 GHz casi)'),
     'array_fase': ('pendiente', 'Sin simular ni validar (dos dipolos con línea de retardo)'),
     'dipolo_plegado': ('validada', 'Validado en simulación a 2,4 GHz: −16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %; sin medir'),
-    'moxon': ('pendiente', 'Simulado a 2,4 GHz: −5,9 dB (Z ≈ 16 Ω, 3,9 dBi, η 67 %); con transformador λ/4 (24-11) sigue en −5,6 dB: la R de entrada queda en 15–25 Ω'),
+    'moxon': ('pendiente', 'Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados'),
     'lpda': ('validada', 'Validada en simulación a 2,4 GHz: −22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %; sin medir'),
     'antena_ranura': ('pendiente', 'Simulada a 2,4 GHz: −10,7 dB justos (banda 2364–2479 MHz, 4,7 dBi, η 73 %); sin medir'),
     'espiral': ('pendiente', 'Simulada a 2,4 GHz (24-11): radio de 27,7 mm, razón axial 0,9 dB, η 86 %; adapta con una bobina en serie de 3,5 nH (−19,8 dB por circuito, sin comprobar en FDTD ni medido)'),
@@ -74,8 +74,12 @@ FIJOS = {
                   'en continua (vivo a masa por la vía) y se exporta con todo el cobre a masa, como la Yagi de dipolo plegado.'),
     ],
     'moxon': [
-        ('aviso', 'Sin simular ni medir. Las cotas salen de un Moxon de hilo en el aire (ancho 0,477 λ, colas y hueco como fracción del ancho) y no están calibradas para el FR4; '
-                  'el reflector queda unido a la tira de masa donde lo cruza la línea. El haz sale hacia el elemento excitado (+y).'),
+        ('aviso', 'Sin medir. Las cotas por defecto salen de un Moxon de hilo en el aire (ancho 0,477 λ, colas y hueco como fracción del ancho) y no están calibradas para el FR4: '
+                  'a 2,4 GHz dan −3,6 dB. Con la alimentación por detrás el reflector queda unido a la tira de masa donde lo cruza la línea y el haz sale hacia +y; con la frontal '
+                  '(`alimentacion` = 1) el reflector queda aislado y el haz sale hacia el conector.'),
+        ('aviso', 'Diseño optimizado en simulación a 2,4 GHz sobre FR4 de 1,6 mm (1-12): alimentación frontal, ancho 38,6 mm, cola del excitado 1,8 mm, hueco 12,3 mm, cola del '
+                  'reflector 3,5 mm, pista 3,9 mm (excitado 3,5, reflector 2,8), tira de masa 7,8 mm, colas inclinadas 15,9°, transformador de 51,7 Ω y línea de alimentación de 34,2 mm: '
+                  '−16,9 dB, 5,6 dBi, F/B 19 dB, placa de unos 47 × 56 mm. Un director aislado delante del excitado no mejora el resultado.'),
     ],
     'lpda': [
         ('aviso', 'Sin simular ni medir. El haz sale hacia los dipolos pequeños, o sea hacia el conector: el cable queda delante de la antena. '

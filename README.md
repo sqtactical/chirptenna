@@ -95,7 +95,7 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 | Vivaldi antipodal | vivaldi | ✅ validado en simulación a 2,4 GHz con dos perfiles: banda ancha (−28,8 dB, 1,5–2,8 GHz, 3,9 dBi) y alta ganancia (−12,9 dB, 2,2–2,6 GHz, 6,1 dBi); 5,8 GHz −12,3 dB (diseño anterior) |
 | Dipolo plegado | dipolo_plegado | ✅ validado en simulación a 2,4 GHz (−16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %), sin medir |
 | Log-periódica de dipolos | lpda | ✅ validada en simulación a 2,4 GHz (−22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %), sin medir |
-| Moxon | moxon | 🧪 simulado a 2,4 GHz: −5,9 dB (Z ≈ 16 Ω, 3,9 dBi); ni con transformador λ/4 adapta (−5,6 dB) |
+| Moxon | moxon | 🧪 simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (alimentación frontal, reflector aislado) −16,9 dB, 5,6 dBi, F/B 19 dB; sin medir |
 | Antena de ranura (en la masa) | antena_ranura | 🧪 simulada a 2,4 GHz: −10,7 dB justos, 4,7 dBi, η 73 % |
 | Espiral de Arquímedes (con bobina en serie) | espiral | 🧪 simulada a 2,4 GHz (radio 27,7 mm): razón axial 0,9 dB, η 86 %; con una bobina de 3,5 nH en serie −19,8 dB (por circuito, sin comprobar en FDTD ni medida) |
 | Torniquete (dipolos cruzados) | torniquete | 🧪 simulado a 2,4 GHz: −21,8 dB, η 97 %, pero razón axial 12 dB (no es circular; la asimetría no lo arregla) |

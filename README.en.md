@@ -97,7 +97,7 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 | Antipodal Vivaldi | vivaldi | ✅ validated in simulation at 2.4 GHz with two profiles: wideband (−28.8 dB, 1.5–2.8 GHz, 3.9 dBi) and high gain (−12.9 dB, 2.2–2.6 GHz, 6.1 dBi); 5.8 GHz −12.3 dB (earlier design) |
 | Folded dipole | dipolo_plegado | ✅ validated in simulation at 2.4 GHz (−16.4 dB, band 2305–2637 MHz, 2 dBi, η 89 %), not measured |
 | Log-periodic dipole array | lpda | ✅ validated in simulation at 2.4 GHz (−22.7 dB, band 2318–2539 MHz, 6.9 dBi, η 84 %), not measured |
-| Moxon | moxon | 🧪 simulated at 2.4 GHz: −5.9 dB (Z ≈ 16 Ω, 3.9 dBi); does not match even with a λ/4 transformer (−5.6 dB) |
+| Moxon | moxon | 🧪 simulated at 2.4 GHz: −3.6 dB with the default values; hand-optimized (front feed, isolated reflector) −16.9 dB, 5.6 dBi, F/B 19 dB; not measured |
 | Slot antenna (in the ground plane) | antena_ranura | 🧪 simulated at 2.4 GHz: barely −10.7 dB, 4.7 dBi, η 73 % |
 | Archimedean spiral (with a series coil) | espiral | 🧪 simulated at 2.4 GHz (27.7 mm radius): axial ratio 0.9 dB, η 86 %; −19.8 dB with a 3.5 nH series coil (by circuit, not checked in the FDTD or measured) |
 | Turnstile (crossed dipoles) | torniquete | 🧪 simulated at 2.4 GHz: −21.8 dB, η 97 %, but axial ratio 12 dB (not circular; asymmetry does not fix it) |
