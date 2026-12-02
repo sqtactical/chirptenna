@@ -80,3 +80,22 @@ def test_etiqueta_bucle_que_no_cabe():
     p = tipos.dimensionar('etiqueta_uhf', 868e6, {})
     with pytest.raises(ValueError):
         tipos.generar('etiqueta_uhf', dict(p, largo_bucle=3, hueco_chip=5))
+
+
+@pytest.mark.parametrize('c', [dict(forma=1, lado=70, alto=40, placa=1, vueltas=4), dict(forma=2, lado=40, placa=2), dict(forma=3, lado=40, placa=2),
+                               dict(forma=1, lado=60, alto=30, placa=0)])
+def test_bobina_formas_resuenan_y_caben(c):
+    p = tipos.dimensionar('bobina_nfc', 13.56e6, c)
+    a = tipos.generar('bobina_nfc', p)
+    assert a.info['f_resonancia_MHz'] == pytest.approx(13.56, rel=0.03)
+    assert not a.info['avisos'] and len(a.vias) == 2
+    assert a.contorno.buffer(1e-6).contains(a.cobre('F.Cu'))
+
+
+def test_tarjeta_mide_85_6_por_54():
+    a = tipos.generar('bobina_nfc', tipos.dimensionar('bobina_nfc', 13.56e6, dict(forma=1, lado=70, alto=40, placa=1, vueltas=4)))
+    assert a.info['placa_mm'] == [85.6, 54.0]
+
+
+def test_rectangular_tiene_mas_pista_que_la_cuadrada_del_lado_menor():
+    assert rfid.largo_pista_mm(4, 70, 0.5, 0.3, 'rectangular', 40) > rfid.largo_pista_mm(4, 40, 0.5, 0.3, 'cuadrada')

@@ -1137,7 +1137,12 @@ for _t5 in [
     TipoAntena('bobina_nfc', 'Bobina RFID de 13,56 MHz (NFC / HF)',
                'Una espiral plana cuadrada con su condensador de sintonía: el acoplo con el lector es inductivo (campo cercano), no radiado. Se calcula (inductancia, Q, '
                'condensador, alcance), no se simula con openEMS. Sin medir.', 'plano',
-               [Parametro('lado', 'Lado exterior de la bobina [mm]', 40, 5, 300, 0.5),
+               [Parametro('forma', 'Forma de la bobina', 0, 0, 3, 1, True, opciones={0: 'Cuadrada', 1: 'Rectangular', 2: 'Redonda', 3: 'Octogonal'},
+                          ayuda='Rectangular: usa el lado y el alto (una bobina de tarjeta). Redonda y octogonal: el lado es el diámetro (en la octogonal, de vértice a vértice)'),
+                Parametro('lado', 'Lado exterior de la bobina (o diámetro) [mm]', 40, 5, 300, 0.5),
+                Parametro('alto', 'Alto exterior (solo rectangular) [mm]', 40, 5, 300, 0.5),
+                Parametro('placa', 'Forma de la placa', 0, 0, 2, 1, True, opciones={0: 'Rectángulo ajustado', 1: 'Tarjeta de crédito (85,6 × 54 mm)', 2: 'Redonda ajustada'},
+                          ayuda='La tarjeta ISO 7810 ID-1 lleva las esquinas redondeadas de 3,18 mm; la bobina se centra en ella y los terminales quedan a su izquierda'),
                 Parametro('vueltas', 'Número de vueltas', 5, 1, 40, 1, True),
                 Parametro('ancho_pista', 'Ancho de la pista [mm]', 0.5, 0.15, 5, 0.05),
                 Parametro('separacion', 'Hueco entre pistas [mm]', 0.3, 0.15, 5, 0.05),

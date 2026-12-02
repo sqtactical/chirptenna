@@ -42,20 +42,32 @@ def inductancia_espiral(n, d_ext_mm, ancho_mm, sep_mm, forma='cuadrada'):
     return MU0*n*n*d_avg*c1/2*(math.log(c2/rho) + c3*rho + c4*rho*rho)
 
 
-def vueltas_que_caben(n, d_ext_mm, ancho_mm, sep_mm):
-    """Vueltas que caben de verdad: como mucho 
-, dejando un hueco central de al menos una pista."""
+COS_OCT = math.cos(math.pi/8)
+FORMAS = {0: 'cuadrada', 1: 'rectangular', 2: 'circular', 3: 'octogonal'}      # valores del parámetro `forma` de la bobina
+
+
+def vueltas_que_caben(n, d_ext_mm, ancho_mm, sep_mm, alto_mm=None, redonda=False):
+    """Vueltas que caben de verdad: como mucho `n`, dejando un hueco central de al menos una pista (en una bobina rectangular manda el lado corto)."""
     q = ancho_mm + sep_mm
-    return max(1, min(int(n), int((d_ext_mm + 2*sep_mm)/(2*q) - 0.5)))
+    d = min(d_ext_mm, alto_mm) if alto_mm else d_ext_mm
+    if redonda:                 # la espiral redonda u octogonal acaba abajo, a n − 0,25 vueltas: sin esquina que ayude, pide dos pasos más de hueco central
+        d -= 2*q
+    return max(1, min(int(n), int((d + 2*sep_mm)/(2*q) - 0.5)))
 
 
-def largo_pista_mm(n, d_ext_mm, ancho_mm, sep_mm, forma='cuadrada'):
-    """Longitud de la pista (mm), por el eje de cada vuelta."""
+def largo_pista_mm(n, d_ext_mm, ancho_mm, sep_mm, forma='cuadrada', alto_mm=None):
+    """Longitud de la pista (mm), por el eje de cada vuelta. En la octogonal `d_ext_mm` es el diámetro de vértice a vértice; el paso radial
+    de cada vuelta es q/cos(22,5°) para que el hueco entre lados paralelos sea el pedido."""
     q = ancho_mm + sep_mm
     total = 0.0
     for i in range(n):
-        d = d_ext_mm - ancho_mm - 2*i*q       # lado (o diámetro) del eje de la vuelta i
-        total += 4*d if forma != 'circular' else math.pi*d
+        if forma == 'rectangular':
+            total += 2*((d_ext_mm - ancho_mm - 2*i*q) + ((alto_mm or d_ext_mm) - ancho_mm - 2*i*q))
+        elif forma == 'octogonal':
+            total += 8*(d_ext_mm - ancho_mm/COS_OCT - 2*i*q/COS_OCT)*math.sin(math.pi/8)
+        else:
+            d = d_ext_mm - ancho_mm - 2*i*q       # lado (o diámetro) del eje de la vuelta i
+            total += 4*d if forma != 'circular' else math.pi*d
     return total
 
 
@@ -73,11 +85,11 @@ def resistencia(l_mm, ancho_mm, f_Hz, espesor_mm=ESPESOR_CU_MM):
 K_PROXIMIDAD = 2.0          # efecto de proximidad entre vueltas vecinas (sube R y baja Q): estimación, sin calibrar con ninguna bobina medida
 
 
-def capacidad_parasita_pF(n, d_ext_mm, ancho_mm, sep_mm, er, h_mm, forma='cuadrada'):
+def capacidad_parasita_pF(n, d_ext_mm, ancho_mm, sep_mm, er, h_mm, forma='cuadrada', alto_mm=None):
     """Capacidad parásita orientativa (pF): entre vueltas (flancos de las pistas) y del cruce de la vía de retorno. Sin calibrar: dentro de ×2."""
     if n < 2:
         return 0.0
-    l_vuelta = largo_pista_mm(n, d_ext_mm, ancho_mm, sep_mm, forma)/n
+    l_vuelta = largo_pista_mm(n, d_ext_mm, ancho_mm, sep_mm, forma, alto_mm)/n
     er_ef = (er + 1)/2
     c_lin = EPS0*er_ef*(ESPESOR_CU_MM/sep_mm + 0.7)                       # F/m entre dos pistas vecinas (flancos + borde)
     c_flancos = (n - 1)*c_lin*l_vuelta*1e-3/n**2                          # entre vueltas vecinas con 1/n de la tensión total
@@ -135,21 +147,42 @@ def alcance_h_mm(n, radio_mm, corriente_A, h_min_Am=1.5):
     return lo
 
 
-def analizar_bobina(n, d_ext_mm, ancho_mm, sep_mm, f_Hz, er=4.5, h_mm=1.6, forma='cuadrada', c_pF=None, corriente_A=0.2):
+def _inductancia_forma(n, d_ext_mm, ancho_mm, sep_mm, forma, alto_mm):
+    """L (H) según la forma. Rectangular: se usa el lado de la cuadrada de la misma área exterior (√(largo·alto)); octogonal: Mohan con el diámetro entre lados
+    paralelos (d_ext es de vértice a vértice)."""
+    if forma == 'rectangular':
+        return inductancia_espiral(n, math.sqrt(d_ext_mm*(alto_mm or d_ext_mm)), ancho_mm, sep_mm, 'cuadrada')
+    if forma == 'octogonal':
+        return inductancia_espiral(n, d_ext_mm*COS_OCT, ancho_mm, sep_mm, 'octogonal')
+    return inductancia_espiral(n, d_ext_mm, ancho_mm, sep_mm, forma)
+
+
+def radio_equivalente_mm(n, d_ext_mm, ancho_mm, sep_mm, forma, alto_mm=None):
+    """Radio (mm) de la espira circular con la misma área media que la espiral."""
+    q = ancho_mm + sep_mm
+    if forma == 'rectangular':
+        return math.sqrt((d_ext_mm - n*q)*((alto_mm or d_ext_mm) - n*q)/math.pi)
+    if forma == 'octogonal':
+        return 0.5135*(d_ext_mm*COS_OCT - n*q)       # área del octógono = 0,8284 F² (F entre lados): radio del círculo de la misma área
+    if forma == 'circular':
+        return (d_ext_mm - n*q)/2
+    return (d_ext_mm - n*q)/math.sqrt(math.pi)
+
+
+def analizar_bobina(n, d_ext_mm, ancho_mm, sep_mm, f_Hz, er=4.5, h_mm=1.6, forma='cuadrada', c_pF=None, corriente_A=0.2, alto_mm=None):
     """Todo lo calculable de una bobina plana: L, R, C parásita, condensador de sintonía (E24), Q, ancho de banda y alcance de lectura.
-    `c_pF` es el condensador montado (None = el E24 que resuena con la bobina)."""
-    L = inductancia_espiral(n, d_ext_mm, ancho_mm, sep_mm, forma)
-    l = largo_pista_mm(n, d_ext_mm, ancho_mm, sep_mm, forma)
+    `forma`: cuadrada, rectangular (con `alto_mm`), circular u octogonal. `c_pF` es el condensador montado (None = el E24 que resuena con la bobina)."""
+    L = _inductancia_forma(n, d_ext_mm, ancho_mm, sep_mm, forma, alto_mm)
+    l = largo_pista_mm(n, d_ext_mm, ancho_mm, sep_mm, forma, alto_mm)
     R = resistencia(l, ancho_mm, f_Hz)
-    Cp = capacidad_parasita_pF(n, d_ext_mm, ancho_mm, sep_mm, er, h_mm, forma)
+    Cp = capacidad_parasita_pF(n, d_ext_mm, ancho_mm, sep_mm, er, h_mm, forma, alto_mm)
     c_ideal = condensador_sintonia_pF(L, f_Hz, Cp)
     if c_pF is None:
         c_pF = e24_cercano(c_ideal) if c_ideal > 0 else 0.0
     f_res = resonancia_Hz(L, c_pF + Cp)
     f_prop = resonancia_Hz(L, Cp)
     Q = 2*math.pi*f_Hz*L/R if R > 0 else float('inf')
-    d_medio = d_ext_mm - n*(ancho_mm + sep_mm)           # lado (o diámetro) medio de la espiral
-    radio = d_medio/math.sqrt(math.pi) if forma != 'circular' else d_medio/2      # radio de la espira circular de la misma área
+    radio = radio_equivalente_mm(n, d_ext_mm, ancho_mm, sep_mm, forma, alto_mm)
     avisos = []
     if c_ideal <= 0:
         avisos.append(tr('La capacidad parásita ({0:.1f} pF) ya basta para resonar por encima de la frecuencia: hay que bajar L (menos vueltas o menos lado).', Cp))
@@ -166,56 +199,101 @@ def acoplo(L1_H, L2_H, r1_mm, r2_mm, z_mm, n1, n2):
     return M/math.sqrt(L1_H*L2_H)
 
 
-# ------------------------------------------------------------------ geometría de la bobina plana cuadrada
-def _puntos_espiral(d_ext, ancho, sep, n):
-    """Eje de la espiral cuadrada (de fuera hacia dentro, en el sentido horario visto desde arriba)."""
+# ------------------------------------------------------------------ geometría de la bobina plana (cuadrada, rectangular, redonda u octogonal)
+def _puntos_espiral(d_ext, alto, ancho, sep, n):
+    """Eje de la espiral rectangular (de fuera hacia dentro, en el sentido horario visto desde arriba; la cuadrada es el caso alto = d_ext)."""
     q = ancho + sep
-    a = (d_ext - ancho)/2
+    ax, ay = (d_ext - ancho)/2, (alto - ancho)/2
     pts = []
     for i in range(n):
         t = i*q
-        pts += [(-a + t, -a + t), (a - t, -a + t), (a - t, a - t), (-a + t, a - t)]
+        pts += [(-ax + t, -ay + t), (ax - t, -ay + t), (ax - t, ay - t), (-ax + t, ay - t)]
         if i < n - 1:
-            pts.append((-a + t, -a + t + q))
+            pts.append((-ax + t, -ay + t + q))
     # la última vuelta se queda en el tercer vértice: quitar el cuarto para no pisar la pista siguiente
     return pts[:-1] if n >= 1 else pts
 
 
+def _puntos_polar(d_ext, ancho, sep, n, lados=None):
+    """Eje de la espiral redonda (`lados` = None: un punto cada 5°) u octogonal (8 lados por vuelta): empieza a la izquierda, gira en sentido horario y acaba tras
+    n − 0,25 vueltas abajo. En la octogonal `d_ext` es el diámetro de vértice a vértice y el paso radial es q/cos 22,5°, que deja entre lados
+    paralelos el hueco pedido."""
+    q = ancho + sep
+    oct_ = lados == 8
+    dr = q/COS_OCT if oct_ else q
+    r0 = d_ext/2 - (ancho/2)/(COS_OCT if oct_ else 1.0)
+    pasos = lados or 72
+    total = int(round(pasos*(n - 0.25)))
+    pts = []
+    for k in range(total + 1):
+        r = r0 - dr*k/pasos
+        ang = math.pi - 2*math.pi*k/pasos
+        pts.append((r*math.cos(ang), r*math.sin(ang)))
+    return pts
+
+
+def _contorno_bobina(p, cobre, margen):
+    """Placa de la bobina: 0 = rectángulo ajustado al cobre, 1 = tarjeta ISO 7810 ID-1 (85,6 × 54 mm, esquinas de 3,18 mm), 2 = redonda ajustada al cobre."""
+    x0, y0, x1, y1 = cobre.bounds
+    cx, cy = 0.0, 0.0           # la bobina está centrada en el origen: la tarjeta y el disco se centran en ella (los terminales quedan a un lado)
+    modo = int(p.get('placa', 0))
+    if modo == 1:
+        c = g.rectangulo(cx - TARJETA[0]/2, cy - TARJETA[1]/2, cx + TARJETA[0]/2, cy + TARJETA[1]/2)
+        return c.buffer(-TARJETA[2], join_style='round').buffer(TARJETA[2], 16)
+    if modo == 2:
+        return Point(cx, cy).buffer(Point(cx, cy).hausdorff_distance(cobre) + margen, 64)
+    return g.contorno_placa([cobre.buffer(margen)], 0)
+
+
+TARJETA = (85.6, 54.0, 3.18)        # ISO/IEC 7810 ID-1: largo, alto, radio de las esquinas [mm]
+
+
 def generar_bobina(p, s, eps):
-    """Bobina plana cuadrada en F.Cu con el retorno del centro por B.Cu (dos vías); los dos terminales quedan en el borde, listos para el condensador y el chip."""
+    """Bobina plana (cuadrada, rectangular, redonda u octogonal) en F.Cu con el retorno del centro por B.Cu (dos vías); los dos terminales quedan a la izquierda,
+    listos para el condensador y el chip. La placa puede ser un rectángulo, una tarjeta ID-1 o un disco."""
     d, w, sp = float(p['lado']), float(p['ancho_pista']), float(p['separacion'])
-    n = vueltas_que_caben(p['vueltas'], d, w, sp)
-    pts = _puntos_espiral(d, w, sp, n)
-    espiral = LineString(pts).buffer(w/2, cap_style='flat', join_style='mitre')
+    forma = FORMAS.get(int(p.get('forma', 0)), 'cuadrada')
+    alto = float(p.get('alto', d)) if forma == 'rectangular' else d
+    redonda = forma in ('circular', 'octogonal')
+    n = vueltas_que_caben(p['vueltas'], d, w, sp, alto if forma == 'rectangular' else None, redonda)
+    if redonda:
+        pts = _puntos_polar(d, w, sp, n, 8 if forma == 'octogonal' else None)
+        union = 'mitre' if forma == 'octogonal' else 'round'
+    else:
+        pts = _puntos_espiral(d, alto, w, sp, n)
+        union = 'mitre'
+    espiral = LineString(pts).buffer(w/2, cap_style='flat', join_style=union)
     xi, yi = pts[-1]                                # extremo interior
-    x0, y0 = pts[0]                                 # extremo exterior (terminal A, esquina inferior izquierda)
+    x0, y0 = pts[0]                                 # extremo exterior (terminal A)
     x_term = -d/2 - 2.0 - w/2
     pad = max(1.6, 2*w)
     # retorno por B.Cu: del centro hacia la izquierda, por debajo de todas las vueltas, hasta fuera
     w_ret = max(w, 1.2)                             # más ancha que la vía (0,8 mm) para que el relleno de KiCad la una sin alivio térmico
     retorno = unary_union([LineString([(xi, yi), (x_term, yi)]).buffer(w_ret/2, cap_style='flat', join_style='mitre'),
                            Point(xi, yi).buffer(w_ret/2 + 0.2, 16)])
-    pad_a = g.rectangulo(x_term - pad/2 - 0.0, y0 - pad/2, x_term + pad/2, y0 + pad/2)
+    pad_a = g.rectangulo(x_term - pad/2, y0 - pad/2, x_term + pad/2, y0 + pad/2)
     pad_b = g.rectangulo(x_term - pad/2, yi - pad/2, x_term + pad/2, yi + pad/2)
     enlace_a = LineString([(x0, y0), (x_term, y0)]).buffer(w/2, cap_style='flat', join_style='mitre')
     sup = unary_union([espiral, pad_a, pad_b, enlace_a])
     inf = unary_union([retorno, pad_b])
-    # el retorno en F.Cu no puede cruzar al terminal A: sale a la izquierda por el eje y0 (fuera de la espiral), mientras B pasa por B.Cu
     vias = [(xi, yi), (x_term, yi)]
-    contorno = g.contorno_placa([sup.buffer(max(p.get('margen', 3.0), 2.0)), inf.buffer(2.0)], int(p.get('contorno', 0)))
+    margen = max(float(p.get('margen', 3.0)), 2.0)
+    contorno = _contorno_bobina(p, unary_union([sup, inf]), margen)
     interior = contorno.buffer(-BORDE_COBRE, join_style='mitre')
-    an = analizar_bobina(n, d, w, sp, float(p.get('f_Hz', 13.56e6)), s.er, s.h, 'cuadrada', float(p['condensador_pF']) or None)
+    an = analizar_bobina(n, d, w, sp, float(p.get('f_Hz', 13.56e6)), s.er, s.h, forma, float(p['condensador_pF']) or None, alto_mm=alto if forma == 'rectangular' else None)
     info = {'inductancia_uH': round(an['L_uH'], 3), 'resistencia_ohm': round(an['R_ohm'], 3), 'capacidad_parasita_pF': round(an['Cp_pF'], 2),
             'condensador_ideal_pF': round(an['C_ideal_pF'], 1), 'condensador_montado_pF': round(an['C_montado_pF'], 1),
             'f_resonancia_MHz': round(an['f_res_MHz'], 3), 'f_autorresonancia_MHz': round(an['f_autorresonancia_MHz'], 1),
             'Q': round(an['Q'], 1), 'ancho_banda_kHz': round(an['ancho_banda_kHz'], 1) if an['ancho_banda_kHz'] else None,
-            'alcance_mm': round(an['alcance_mm'], 1), 'largo_pista_mm': round(an['largo_pista_mm'], 1),
+            'alcance_mm': round(an['alcance_mm'], 1), 'largo_pista_mm': round(an['largo_pista_mm'], 1), 'vueltas_reales': n,
             'pista_minima_mm': round(w, 3), 'hueco_minimo_mm': round(sp, 3), 'numero_vias': len(vias),
             'terminales_mm': [(round(x_term, 2), round(y0, 2)), (round(x_term, 2), round(yi, 2))],
             'sin_simulacion': tr('es una bobina de campo cercano (13,56 MHz, λ ≈ 22 m): se calcula, no se simula con openEMS'),
             'avisos': list(an['avisos'])}
     if n < int(p['vueltas']):
         info['avisos'].append(tr('Con ese lado solo caben {0} vueltas (pediste {1}): sube el lado o baja el ancho de pista y el hueco.', n, int(p['vueltas'])))
+    if not interior.buffer(1e-6).contains(unary_union([sup, inf])):
+        info['avisos'].append(tr('La bobina no cabe en la placa elegida: el cobre se recorta en el borde. Elige una placa mayor o una bobina más pequeña.'))
     info.update(_info_placa(contorno))
     return Antena(tipo='bobina_nfc', parametros=dict(p), capas={'F.Cu': sup.intersection(interior), 'B.Cu': inf.intersection(interior)}, ajuste=ajuste.vacio(),
                   radiador=espiral, contorno=contorno, zona_libre=None,
@@ -232,12 +310,14 @@ def _info_placa(contorno):
 def estimar_f_bobina(p, er, h=1.6):
     """Frecuencia de resonancia (Hz) de la bobina con el condensador montado (`condensador_pF`; 0 = solo la capacidad parásita)."""
     d, w, sp = float(p['lado']), float(p['ancho_pista']), float(p['separacion'])
-    n = vueltas_que_caben(p['vueltas'], d, w, sp)
+    forma = FORMAS.get(int(p.get('forma', 0)), 'cuadrada')
+    alto = float(p.get('alto', d)) if forma == 'rectangular' else None
+    n = vueltas_que_caben(p['vueltas'], d, w, sp, alto, forma in ('circular', 'octogonal'))
     try:
-        L = inductancia_espiral(n, d, w, sp)
+        L = _inductancia_forma(n, d, w, sp, forma, alto)
     except ValueError:
         return 1e6
-    return resonancia_Hz(L, float(p['condensador_pF']) + capacidad_parasita_pF(n, d, w, sp, er, h))
+    return resonancia_Hz(L, float(p['condensador_pF']) + capacidad_parasita_pF(n, d, w, sp, er, h, forma, alto))
 
 
 # ------------------------------------------------------------------ etiqueta UHF

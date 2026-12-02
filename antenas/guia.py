@@ -94,7 +94,7 @@ TIPOS = {
     'espiral': ('rx', 'Espiral de dos brazos con coaxial por detrás y una bobina en serie: polarización circular (razón axial ~1 dB en simulación), bidireccional. Sin medir.',
                 ['radio', 'ancho_pista', 'hueco', 'sentido', 'bobina_nH']),
     'bobina_nfc': ('rfid', 'Espiral plana de 13,56 MHz (NFC / HF) con su condensador de sintonía: inductancia, Q, condensador y alcance por cálculo. Sin medir.',
-                   ['lado', 'vueltas', 'ancho_pista', 'separacion', 'condensador_pF']),
+                   ['forma', 'lado', 'alto', 'placa', 'vueltas', 'ancho_pista', 'separacion', 'condensador_pF']),
     'etiqueta_uhf': ('rfid', 'Etiqueta RFID de 868/915 MHz: dipolo con meandros y bucle de adaptación al chip; da la transferencia de potencia y el alcance. Sin medir.',
                      ['largo_brazo', 'amplitud', 'paso', 'largo_bucle', 'alto_bucle']),
     'torniquete': ('rx', 'Dos dipolos cruzados de distinto largo con un coaxial en el centro: circular (GPS) sin red de fase. Sin validar.',
