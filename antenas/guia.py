@@ -19,6 +19,8 @@ GRUPOS = [
                  'separadas del equipo.'),
     ('rx', 'Solo recepción (RX)', 'Para escuchar sin amplificador: banda ancha (UWB, SDR, ADS-B) o polarización circular (GNSS). '
              'Cuentan la eficiencia y la ganancia más que el S11. Sin validar.'),
+    ('rfid', 'RFID y NFC', 'Etiquetas y bobinas de lectura: la etiqueta UHF (868/915 MHz) se adapta al chip, no a 50 Ω; la bobina de 13,56 MHz es de campo cercano. '
+             'Se calculan y se simulan donde se puede; sin medir.'),
     ('experimental', 'Experimentales', 'Más nuevas o con problemas conocidos: mira el estado de cada una.'),
 ]
 
@@ -91,6 +93,10 @@ TIPOS = {
                       ['largo_ranura', 'largo_stub', 'desplazamiento', 'conector']),
     'espiral': ('rx', 'Espiral de dos brazos con coaxial por detrás y una bobina en serie: polarización circular (razón axial ~1 dB en simulación), bidireccional. Sin medir.',
                 ['radio', 'ancho_pista', 'hueco', 'sentido', 'bobina_nH']),
+    'bobina_nfc': ('rfid', 'Espiral plana de 13,56 MHz (NFC / HF) con su condensador de sintonía: inductancia, Q, condensador y alcance por cálculo. Sin medir.',
+                   ['lado', 'vueltas', 'ancho_pista', 'separacion', 'condensador_pF']),
+    'etiqueta_uhf': ('rfid', 'Etiqueta RFID de 868/915 MHz: dipolo con meandros y bucle de adaptación al chip; da la transferencia de potencia y el alcance. Sin medir.',
+                     ['largo_brazo', 'amplitud', 'paso', 'largo_bucle', 'alto_bucle']),
     'torniquete': ('rx', 'Dos dipolos cruzados de distinto largo con un coaxial en el centro: circular (GPS) sin red de fase. Sin validar.',
                    ['largo', 'asimetria', 'ancho_pista']),
     'monopolo_uwb': ('rx', 'Disco, elipse, octógono o rectángulo biselado sobre masa parcial: banda ancha (de ~2,4 a más de 8 GHz), casi omnidireccional. Simulado a 2,4 GHz.',
@@ -274,6 +280,14 @@ AYUDAS = {
     'nervio': 'Ancho del marco del borde y de los nervios que quedan entre ventanas.',
 }
 AYUDAS_TIPO = {
+    'bobina_nfc': {'margen': 'Placa que sobra alrededor de la bobina; el hueco central no se rellena de cobre.'},
+    'etiqueta_uhf': {'amplitud': 'Altura de cada meandro por encima y por debajo del eje: más altura acorta la etiqueta pero baja la ganancia y el alcance.',
+                     'largo_bucle': 'Ancho del bucle que rodea el chip: junto con su alto da la inductancia que compensa la capacidad del chip (adaptación conjugada).',
+                     'alto_bucle': 'Alto del bucle de adaptación: más alto, más inductancia y más resistencia de entrada.',
+                     'hueco_chip': 'Hueco entre los dos pads donde se suelda el chip (del tamaño de su encapsulado). En la simulación es donde va el puerto.',
+                     'margen': 'Placa que sobra alrededor del cobre.'},
+    'moxon': {'ancho_excitado': 'Ancho de la pista del elemento excitado (puede ser distinto del reflector).',
+              'largo_director': 'Largo del director aislado delante del elemento excitado (solo con director).'},
     'array_parches': {'separacion': 'Distancia entre parches, en longitudes de onda. ~0,7–0,8 λ0 da la máxima ganancia '
                                     'sin lóbulos laterales grandes.',
                       'largo': 'Largo de cada parche: fija la frecuencia. Lo calcula «Ajustar».',

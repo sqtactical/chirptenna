@@ -422,7 +422,7 @@ def generar_parche_cp(p, s, eps):
     d = min(p.get('muesca', 0) or L/math.pi*math.acos(math.sqrt(min(z/Rb, 1.0))), 0.45*L)
     lam0 = C0/f_est*1e3
     lam_g = lam0/math.sqrt(eps_eff_microstrip(s.er, s.h, wz))
-    wb = lam_g/8                                         # el meandro añade 2·wb = λg/4
+    wb = float(p.get('factor_meandro', 1.0) or 1.0)*lam_g/8     # el meandro añade 2·wb = λg/4 (× `factor_meandro`)
     a = b = p['separacion_te']
     hb = max(4*wz, 2.5)
     xT, yT = -L/2 - b, -L/2 - a
@@ -516,7 +516,7 @@ def generar_siw(p, s, eps):
     lam0 = C0/f_est*1e3
     fc_term = (lam0/(2*a))**2
     lam_g = lam0/math.sqrt(max(s.er - fc_term, 0.05))
-    sep = lam_g/2
+    sep = lam_g/2*float(p.get('factor_separacion', 1.0))      # extra (no es un Parametro): replicar diseños de otros con la separación medida
     y_t0 = BORDE_COBRE + p['largo_alimentacion']
     lt, wt = p['largo_taper'], min(p['ancho_taper'], a - 4)
     y_s = y_t0 + lt
@@ -552,12 +552,21 @@ def generar_siw(p, s, eps):
                   radiador=top, contorno=contorno, zona_libre=None, puerto=_puerto_linea(w50), vias=vias, info=info)
 
 
+from . import rfid                       # noqa: E402  (RFID: bobina de LF/HF y etiqueta UHF)
+generar_bobina = rfid.generar_bobina
+generar_etiqueta = rfid.generar_etiqueta
+
 TIPOS = {'dipolo_plegado': 'plegado', 'moxon': 'moxon', 'lpda': 'lpda', 'antena_ranura': 'ranura', 'espiral': 'espiral', 'torniquete': 'torniquete',
-         'monopolo_uwb': 'uwb', 'uwb_cpw': 'uwb_cpw', 'parche_cp': 'parche_cp', 'array_serie': 'array_serie', 'antena_siw': 'siw'}
+         'monopolo_uwb': 'uwb', 'uwb_cpw': 'uwb_cpw', 'parche_cp': 'parche_cp', 'array_serie': 'array_serie', 'antena_siw': 'siw',
+         'bobina_nfc': 'bobina', 'etiqueta_uhf': 'etiqueta'}
 
 
 def estimar_f(clave, p, er, eps, h=1.6):
     """Frecuencia estimada (Hz) del tipo `clave`; `er` es la εr del sustrato y `eps` la εeff de una pista impresa."""
+    if clave == 'bobina_nfc':
+        return rfid.estimar_f_bobina(p, er, h)
+    if clave == 'etiqueta_uhf':
+        return rfid.estimar_f_etiqueta(p, eps)
     if clave in ('monopolo_uwb', 'uwb_cpw'):
         return estimar_f_uwb(p)
     if clave == 'parche_cp':

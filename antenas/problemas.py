@@ -53,6 +53,8 @@ ESTADO = {
     'parche_cp': ('no_funciona', 'No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar'),
     'array_serie': ('pendiente', 'Recién añadido, sin simular ni validar'),
     'antena_siw': ('pendiente', 'Recién añadida, sin simular ni validar'),
+    'bobina_nfc': ('pendiente', 'Cálculo con la fórmula de Mohan (02-12), sin simular ni medir; Q y capacidad parásita orientativas'),
+    'etiqueta_uhf': ('pendiente', 'Recién añadida (02-12): geometría y figura de mérito, sin simular ni medir'),
     'diedro': ('pendiente', 'Sin simular ni validar (tres placas; modelo de placas giradas)'),
     'reflector_esquina': ('pendiente', 'Sin simular ni validar (tres placas; modelo de placas giradas)'),
     'yagi_bibanda': ('no_funciona', 'Simulada (24-11): a 5,8 GHz adapta (−10,5 a −20,5 dB) pero a 2,4 GHz no (−1,7 dB en 9 variantes): el tramo de línea hasta el dipolo alto hace de stub sobre el bajo'),
@@ -117,6 +119,14 @@ FIJOS = {
     'antena_siw': [
         ('aviso', 'Sin simular ni medir. Lleva ~200 vías (hilos PEC en la simulación) y la guía se cierra en cortocircuito en continua (vivo y masa unidos por las vías). '
                   'El largo y el desplazamiento de las ranuras no están calibrados.'),
+    ],
+    'bobina_nfc': [
+        ('aviso', 'Se calcula, no se simula (campo cercano a 13,56 MHz). La capacidad parásita y el efecto de proximidad (Q) son estimaciones sin calibrar: mide L con el NanoVNA '
+                  'a baja frecuencia y ajusta el condensador. A 125–134 kHz una bobina impresa no llega a los mH necesarios: hace falta ferrita.'),
+    ],
+    'etiqueta_uhf': [
+        ('aviso', 'Sin simular ni medir. La impedancia del chip por defecto (R 11 Ω, C 1,3 pF, umbral −18 dBm) es típica: cámbiala por la de su hoja de datos. '
+                  'La antena debe ser el conjugado del chip, no de 50 Ω; con metal o agua cerca se desadapta.'),
     ],
     'array_fase': [
         ('aviso', 'Sin simular ni medir. La estimación del tamaño de los dipolos es la del bowtie suelto: el acoplo entre los dos la mueve, hay que centrar simulando. '

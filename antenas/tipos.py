@@ -1103,6 +1103,8 @@ for _t5 in [
                 Parametro('separacion_te', 'Distancia de la T a las esquinas [mm]', 4, 2, 40, 0.5),
                 Parametro('largo_alimentacion', 'Largo de la línea de 50 Ω hasta la T [mm]', 12, 4, 100, 0.5),
                 _P_MARGEN,
+                Parametro('factor_meandro', 'Largo del meandro de retardo (× λg/4)', 1.0, 0.3, 2.5, 0.05, True,
+                          ayuda='1 = un cuarto de longitud de onda de retardo (90°); la razón axial mejor puede pedir otro valor porque las dos entradas no son iguales'),
                 Parametro('sentido', 'Lado con el meandro de retardo', 0, 0, 1, 1, True, opciones={0: 'Izquierdo (un sentido de giro)', 1: 'Derecho (el contrario)'})],
                'lado', precision='±15 % (sin calibrar)'),
     TipoAntena('array_serie', 'Array de parches en serie',
@@ -1132,11 +1134,34 @@ for _t5 in [
                 Parametro('largo_alimentacion', 'Largo de la línea de 50 Ω [mm]', 12, 4, 100, 0.5),
                 Parametro('margen_masa', 'Margen alrededor de la guía [mm]', 4, 2, 40, 0.5)],
                'ancho_guia', precision='±20 % (sin calibrar)'),
+    TipoAntena('bobina_nfc', 'Bobina RFID de 13,56 MHz (NFC / HF)',
+               'Una espiral plana cuadrada con su condensador de sintonía: el acoplo con el lector es inductivo (campo cercano), no radiado. Se calcula (inductancia, Q, '
+               'condensador, alcance), no se simula con openEMS. Sin medir.', 'plano',
+               [Parametro('lado', 'Lado exterior de la bobina [mm]', 40, 5, 300, 0.5),
+                Parametro('vueltas', 'Número de vueltas', 5, 1, 40, 1, True),
+                Parametro('ancho_pista', 'Ancho de la pista [mm]', 0.5, 0.15, 5, 0.05),
+                Parametro('separacion', 'Hueco entre pistas [mm]', 0.3, 0.15, 5, 0.05),
+                Parametro('condensador_pF', 'Condensador de sintonía [pF]', 62, 0, 3000, 1,
+                          ayuda='Condensador montado en paralelo con la bobina para resonar a la frecuencia de diseño; la lista de resultados da el valor E24 más cercano'),
+                Parametro('margen', 'Margen de la placa alrededor [mm]', 3, 1, 30, 0.5)],
+               'lado', precision='±10 % (fórmula de Mohan, sin medir)'),
+    TipoAntena('etiqueta_uhf', 'Etiqueta RFID UHF (868/915 MHz)',
+               'Un dipolo con meandros y un bucle de adaptación, de una sola cara, con el hueco del chip en el centro: la impedancia no es de 50 Ω, '
+               'sino el conjugado de la del chip. Da el coeficiente de transferencia de potencia y el alcance de lectura. Sin medir.', 'plano',
+               [Parametro('largo_brazo', 'Largo de cada brazo (tramo con meandros) [mm]', 20, 4, 150, 0.5),
+                Parametro('amplitud', 'Altura de los meandros [mm]', 1.5, 0.2, 10, 0.1),
+                Parametro('paso', 'Periodo de los meandros [mm]', 4, 1, 20, 0.25),
+                Parametro('largo_bucle', 'Ancho del bucle de adaptación [mm]', 8, 3, 30, 0.25),
+                Parametro('alto_bucle', 'Alto del bucle de adaptación [mm]', 3, 1, 15, 0.25),
+                Parametro('hueco_chip', 'Hueco del chip [mm]', 1.0, 0.3, 5, 0.1),
+                Parametro('ancho_pista', 'Ancho de la pista [mm]', 0.8, 0.15, 3, 0.05),
+                Parametro('margen', 'Margen de la placa alrededor [mm]', 2, 1, 30, 0.5)],
+               'largo_brazo', precision='±25 % (sin calibrar)'),
 ]:
     CATALOGO[_t5.clave] = _t5
 
 
-GRUPO_AJUSTE = {'monopolo_uwb': 'sin_ajuste', 'uwb_cpw': 'sin_ajuste', 'parche_cp': 'sin_ajuste', 'array_serie': 'sin_ajuste', 'antena_siw': 'sin_ajuste', 'dipolo_plegado': 'sin_ajuste', 'moxon': 'sin_ajuste', 'lpda': 'sin_ajuste', 'antena_ranura': 'sin_ajuste', 'espiral': 'sin_ajuste', 'torniquete': 'sin_ajuste', 'array_fase': 'sin_ajuste', 'diedro': 'sin_ajuste', 'reflector_esquina': 'sin_ajuste', 'yagi_cruz': 'sin_ajuste', 'yagi_bibanda': 'sin_ajuste', 'helice_normal': 'sin_ajuste', 'helice_cuadrifilar': 'sin_ajuste',
+GRUPO_AJUSTE = {'bobina_nfc': 'sin_ajuste', 'etiqueta_uhf': 'sin_ajuste', 'monopolo_uwb': 'sin_ajuste', 'uwb_cpw': 'sin_ajuste', 'parche_cp': 'sin_ajuste', 'array_serie': 'sin_ajuste', 'antena_siw': 'sin_ajuste', 'dipolo_plegado': 'sin_ajuste', 'moxon': 'sin_ajuste', 'lpda': 'sin_ajuste', 'antena_ranura': 'sin_ajuste', 'espiral': 'sin_ajuste', 'torniquete': 'sin_ajuste', 'array_fase': 'sin_ajuste', 'diedro': 'sin_ajuste', 'reflector_esquina': 'sin_ajuste', 'yagi_cruz': 'sin_ajuste', 'yagi_bibanda': 'sin_ajuste', 'helice_normal': 'sin_ajuste', 'helice_cuadrifilar': 'sin_ajuste',
                 'monopolo_recto': 'monopolo_pista', 'monopolo_meandro': 'monopolo_pista',
                 'monopolo_koch': 'monopolo_pista', 'monopolo_hilbert': 'monopolo_pista', 'monopolo_flecha': 'sin_ajuste',
                 'monopolo_sierpinski': 'monopolo', 'jpole': 'jpole', 'jpole_koch': 'jpole', 'yagi_koch': 'yagi',
@@ -1218,7 +1243,7 @@ for _t in CATALOGO.values():
                                      else [] if _t.familia in ('panel', 'plano')      # rectangular, con los taladros (o circular, o cuadrada)
                                      else PARAMS_CONTORNO[:1]) + [PARAM_ESCALADO]
     # J-pole y panel van con coaxial soldado; la COCO, con SMA (el IPEX no encaja con sus dos tiras)
-    if _t.familia not in ('jpole', 'panel') and _t.clave not in ('colineal_coco', 'espiral', 'torniquete'):
+    if _t.familia not in ('jpole', 'panel') and _t.clave not in ('colineal_coco', 'espiral', 'torniquete', 'bobina_nfc', 'etiqueta_uhf'):
         _t.parametros = _t.parametros + [PARAM_CONECTOR]
     _t.parametros = _t.parametros + ajuste.parametros_para(GRUPO_AJUSTE[_t.clave])
     if _t.familia in ('yagi', 'panel'):

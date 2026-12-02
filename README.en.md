@@ -106,6 +106,8 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 | Dual-feed circular patch | parche_cp | ❌ simulated: does not match (GNSS L1 −5.4 dB, η 26 %, axial ratio 10 dB; 2.4 GHz −1.2 dB) |
 | Series-fed patch array | array_serie | 🧪 generator and DRC ready; not simulated |
 | SIW waveguide slot array | antena_siw | 🧪 generator and DRC ready; not simulated |
+| RFID coil for 13.56 MHz (NFC / HF) | bobina_nfc | 🧪 calculated (L, Q, capacitor, range), not simulated; DRC clean; not measured |
+| UHF RFID tag (868/915 MHz) | etiqueta_uhf | 🧪 generator and DRC ready; power transfer and range in `herramientas/etiqueta_uhf.py`; not measured |
 | Series dipole collinear (microstrip line) | collinear | ✅ validated in simulation at 2.4 GHz (−12.7 dB, 4.1 dBi, η 59 %) and 5.8 GHz (−13.8 dB, 3.5 dBi, η 50 %); on FR4 the gain falls short; **modular** construction (identical boards joined edge to edge, simulated at 2.4 GHz: −12.9 dB, 4.0 dBi, η 61 % with 4 modules), soldered junction not measured |
 | Printed dipole (straight or Koch; printed balun or centre-fed coax) | dipole | ✅ validated (868 MHz to 5.8 GHz) |
 | Array of 2 bowtie dipoles with a delay line (one connector, beam tilt like a sector antenna) | array_fase | ⚠️ not simulated or validated; the series collinear array with `inclinacion` was inconclusive (the dipoles couple through the common line) |

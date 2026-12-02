@@ -88,8 +88,10 @@ def main():
     ap.add_argument('--alrededor', help='ETIQUETA:N, rangos estrechos alrededor de la fila N de una optimización anterior')
     ap.add_argument('--frac', type=float, default=0.15, help='semianchura relativa de los rangos de --alrededor (0,15)')
     ap.add_argument('--peso-fb', type=float, default=0.5, help='peso del F/B que falta hasta 15 dB en el objetivo (0,5)')
+    ap.add_argument('--sustrato', default=SUSTRATO, help='nombre del sustrato (p. ej. "PTFE ZYF265D 1,65 mm")')
     a = ap.parse_args()
-    global FRONTAL, ESPACIO, PESO_FB
+    global FRONTAL, ESPACIO, PESO_FB, SUSTRATO
+    SUSTRATO = a.sustrato
     FRONTAL = a.frontal
     PESO_FB = a.peso_fb
     if FRONTAL:

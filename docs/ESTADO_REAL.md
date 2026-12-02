@@ -9,7 +9,7 @@
 
 ## Tipos de antena
 
-45 tipos: **19 validados en simulación**, 19 pendientes de validación y 7 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
+47 tipos: **19 validados en simulación**, 21 pendientes de validación y 7 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
 
 ### Validados en simulación
 
@@ -43,10 +43,12 @@
 | Array de 2 dipolos bowtie con línea de retardo | `array_fase` | Sin simular ni validar (dos dipolos con línea de retardo) |
 | Array de parches 2×2 / 4×4 (directivo) | `array_parches` | Pendiente de validación |
 | Array de parches en serie | `array_serie` | Recién añadido, sin simular ni validar |
+| Bobina RFID de 13,56 MHz (NFC / HF) | `bobina_nfc` | Cálculo con la fórmula de Mohan (02-12), sin simular ni medir; Q y capacidad parásita orientativas |
 | Bucle impreso (pequeño, con condensador y red en π) | `bucle` | Simulado (868 MHz y 2,4 GHz): adapta con la red en L calculada; η ~40–50 %, banda estrecha |
 | Colineal Franklin (horquillas) | `colineal_franklin` | Adapta, pero con poca banda y poca ganancia |
 | Dipolo en V (dos alas) | `diedro` | Sin simular ni validar (tres placas; modelo de placas giradas) |
 | Espiral de Arquímedes | `espiral` | Simulada a 2,4 GHz (24-11): radio de 27,7 mm, razón axial 0,9 dB, η 86 %; adapta con una bobina en serie de 3,5 nH (−19,8 dB por circuito, sin comprobar en FDTD ni medido) |
+| Etiqueta RFID UHF (868/915 MHz) | `etiqueta_uhf` | Recién añadida (02-12): geometría y figura de mérito, sin simular ni medir |
 | Hélice cuadrifilar en flex (GPS) | `helice_cuadrifilar` | Solo geometría, vista 3D y tira de flex: no se simula desde la interfaz |
 | Hélice de modo normal en flex | `helice_normal` | Sin simular ni validar (hilo helicoidal; tira de flex) |
 | Monopolo UWB con línea coplanar (CPW) | `uwb_cpw` | Recién añadido, sin simular ni validar: falta el puerto coplanar en el simulador |

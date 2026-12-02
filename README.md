@@ -104,6 +104,8 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 | Parche circular de doble alimentación | parche_cp | ❌ simulado: no adapta (GNSS L1 −5,4 dB, η 26 %, razón axial 10 dB; 2,4 GHz −1,2 dB) |
 | Array de parches en serie | array_serie | 🧪 generador y DRC listos; sin simular |
 | Ranuras en guía SIW | antena_siw | 🧪 generador y DRC listos; sin simular |
+| Bobina RFID de 13,56 MHz (NFC / HF) | bobina_nfc | 🧪 se calcula (L, Q, condensador, alcance), no se simula; DRC limpio; sin medir |
+| Etiqueta RFID UHF (868/915 MHz) | etiqueta_uhf | 🧪 generador y DRC listos; τ y alcance en `herramientas/etiqueta_uhf.py`; sin medir |
 | Colineal de dipolos en serie (línea microstrip) | colineal | ✅ validada en simulación a 2,4 GHz (−12,7 dB, 4,1 dBi, η 59 %) y a 5,8 GHz (−13,8 dB, 3,5 dBi, η 50 %); con FR4 la ganancia queda corta; construcción **modular** (placas iguales unidas por el canto, simulada a 2,4 GHz: −12,9 dB, 4,0 dBi, η 61 % con 4 módulos), unión soldada sin medir |
 | Dipolo impreso (recto o de Koch; balun impreso o coaxial al centro) | dipolo | ✅ validado (de 868 MHz a 5,8 GHz; a 1,2 GHz −14,4 dB con la pista de 2,9 mm) |
 | Array de 2 dipolos bowtie con línea de retardo (un conector, inclinación del haz como una sectorial) | array_fase | ⚠️ sin validar ni simular; la colineal en serie con `inclinacion` no concluyó (los dipolos se acoplan por la línea común) |
