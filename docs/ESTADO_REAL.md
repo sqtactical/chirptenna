@@ -9,7 +9,7 @@
 
 ## Tipos de antena
 
-47 tipos: **19 validados en simulación**, 21 pendientes de validación y 7 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
+47 tipos: **19 validados en simulación**, 20 pendientes de validación y 8 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
 
 ### Validados en simulación
 
@@ -42,7 +42,7 @@
 | Antena de ranura | `antena_ranura` | Simulada a 2,4 GHz: −10,7 dB justos (banda 2364–2479 MHz, 4,7 dBi, η 73 %); sin medir |
 | Array de 2 dipolos bowtie con línea de retardo | `array_fase` | Sin simular ni validar (dos dipolos con línea de retardo) |
 | Array de parches 2×2 / 4×4 (directivo) | `array_parches` | Pendiente de validación |
-| Array de parches en serie | `array_serie` | Recién añadido, sin simular ni validar |
+| Array de parches en serie | `array_serie` | Simulado en FR4 (02-12): adapta (−15,8 dB, 2375–2533 MHz) pero η 32 % y 6,4 dBi: la pérdida del FR4 no deja nada útil; falta probarlo en PTFE |
 | Bobina RFID de 13,56 MHz (NFC / HF) | `bobina_nfc` | Cálculo con la fórmula de Mohan (02-12), sin simular ni medir; Q y capacidad parásita orientativas |
 | Bucle impreso (pequeño, con condensador y red en π) | `bucle` | Simulado (868 MHz y 2,4 GHz): adapta con la red en L calculada; η ~40–50 %, banda estrecha |
 | Colineal Franklin (horquillas) | `colineal_franklin` | Adapta, pero con poca banda y poca ganancia |
@@ -54,9 +54,8 @@
 | Monopolo UWB con línea coplanar (CPW) | `uwb_cpw` | Recién añadido, sin simular ni validar: falta el puerto coplanar en el simulador |
 | Monopolo plano de banda ancha (UWB) | `monopolo_uwb` | Simulado a 2,4 GHz (23-11): −18,0 dB, banda 1763–3418 MHz, 3,2 dBi, η 97 %. En banda ancha (24-11, radio 14,2 mm): de 2,4 a 8 GHz S11 ≤ −8,6 dB, sin llegar a −10 dB en 5–8 GHz. Sin medir |
 | Moxon (rectángulo directivo) | `moxon` | Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados |
-| Parche con ranura en U | `parche_ranura` | Sin testear ni validar |
 | Parche de Minkowski | `parche_minkowski` | Pendiente de validación (eficiencia baja en FR4) |
-| Ranuras en guía SIW | `antena_siw` | Recién añadida, sin simular ni validar |
+| Ranuras en guía SIW | `antena_siw` | Simulada en FR4 a 2,4 GHz (02-12): adapta (−14,5 dB) pero η 13 % y 0,2 dBi: no sirve en FR4; falta probarla en PTFE |
 | Reflector de esquina (dipolo + 2 placas) | `reflector_esquina` | Sin simular ni validar (tres placas; modelo de placas giradas) |
 | Torniquete (dipolos cruzados) | `torniquete` | Simulado a 2,4 GHz: −21,8 dB, η 97 %, pero razón axial de 12 dB: adapta sin dar polarización circular; la asimetría con el largo recentrado no lo arregla (24-11): hace falta un retardo real |
 | Yagi en cruz (dos placas encajadas) | `yagi_cruz` | Solo geometría y vista 3D: dos placas con dos conectores, no se simula desde la interfaz |
@@ -69,6 +68,7 @@
 | Monopolo de Hilbert | `monopolo_hilbert` | No funciona sin red en π |
 | Parche circular (doble alimentación) | `parche_cp` | No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar |
 | Parche con parásito acoplado (alternativa plana al apilado) | `parche_apilado` | No adapta en simulación (−0,6 dB, η 7 %) |
+| Parche con ranura en U | `parche_ranura` | No adapta en FR4 (02-12): mejor de 45 puntos −4,1 dB, η 29 %; falta probarlo en PTFE |
 | Parche de polarización circular (esquinas cortadas) | `parche_circular` | No adapta ni da polarización circular en simulación (−4 a −6 dB, razón axial ≥ 6 dB) |
 | Quasi-Yagi impresa con dipolo de Koch (directiva) | `yagi_koch` | No funciona: radia hacia atrás |
 | Yagi bibanda (2,4 + 5,8 GHz en una placa) | `yagi_bibanda` | Simulada (24-11): a 5,8 GHz adapta (−10,5 a −20,5 dB) pero a 2,4 GHz no (−1,7 dB en 9 variantes): el tramo de línea hasta el dipolo alto hace de stub sobre el bajo |

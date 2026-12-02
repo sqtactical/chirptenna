@@ -75,6 +75,7 @@ def objetivo(res):
 
 
 def main():
+    global FRONTAL, ESPACIO, PESO_FB, SUSTRATO
     ap = argparse.ArgumentParser()
     ap.add_argument('--n', type=int, default=40)
     ap.add_argument('--inicio', type=int, default=10)
@@ -90,7 +91,6 @@ def main():
     ap.add_argument('--peso-fb', type=float, default=0.5, help='peso del F/B que falta hasta 15 dB en el objetivo (0,5)')
     ap.add_argument('--sustrato', default=SUSTRATO, help='nombre del sustrato (p. ej. "PTFE ZYF265D 1,65 mm")')
     a = ap.parse_args()
-    global FRONTAL, ESPACIO, PESO_FB, SUSTRATO
     SUSTRATO = a.sustrato
     FRONTAL = a.frontal
     PESO_FB = a.peso_fb

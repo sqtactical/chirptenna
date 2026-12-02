@@ -102,8 +102,8 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 | Monopolo plano de banda ancha (UWB) | monopolo_uwb | 🧪 simulado: −18 dB a 2,4 GHz (η 97 %) y ≤ −8,6 dB de 2,4 a 8 GHz (no llega a −10 dB en 5–8 GHz); sin medir |
 | Monopolo UWB con línea coplanar (CPW) | uwb_cpw | 🧪 generador y DRC listos; sin simular (falta el puerto coplanar) |
 | Parche circular de doble alimentación | parche_cp | ❌ simulado: no adapta (GNSS L1 −5,4 dB, η 26 %, razón axial 10 dB; 2,4 GHz −1,2 dB) |
-| Array de parches en serie | array_serie | 🧪 generador y DRC listos; sin simular |
-| Ranuras en guía SIW | antena_siw | 🧪 generador y DRC listos; sin simular |
+| Array de parches en serie | array_serie | 🧪 simulado en FR4: adapta (−15,8 dB) pero η 32 %, no vale en FR4; probar en PTFE |
+| Ranuras en guía SIW | antena_siw | 🧪 simulada en FR4: adapta (−14,5 dB) pero η 13 %, no vale en FR4; probar en PTFE |
 | Bobina RFID de 13,56 MHz (NFC / HF) | bobina_nfc | 🧪 se calcula (L, Q, condensador, alcance), no se simula; DRC limpio; sin medir |
 | Etiqueta RFID UHF (868/915 MHz) | etiqueta_uhf | 🧪 generador y DRC listos; τ y alcance en `herramientas/etiqueta_uhf.py`; sin medir |
 | Colineal de dipolos en serie (línea microstrip) | colineal | ✅ validada en simulación a 2,4 GHz (−12,7 dB, 4,1 dBi, η 59 %) y a 5,8 GHz (−13,8 dB, 3,5 dBi, η 50 %); con FR4 la ganancia queda corta; construcción **modular** (placas iguales unidas por el canto, simulada a 2,4 GHz: −12,9 dB, 4,0 dBi, η 61 % con 4 módulos), unión soldada sin medir |

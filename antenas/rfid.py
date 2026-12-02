@@ -338,10 +338,10 @@ def tau(z_antena, z_chip):
 
 def alcance_friis_m(f_Hz, tau_v, ganancia_dBi, p_umbral_dBm, eirp_W=EIRP_UE_W, g_extra_dB=0.0):
     """Alcance de lectura (m) por Friis: r = λ/(4π) √(EIRP · G · τ / P_umbral). `g_extra_dB` es la pérdida o ganancia por polarización o entorno."""
-    lam = C0/f_Hz
+    lam = C0/np.asarray(f_Hz, float)
     gl = 10**((ganancia_dBi + g_extra_dB)/10)
     p_um = 1e-3*10**(p_umbral_dBm/10)
-    return lam/(4*math.pi)*math.sqrt(eirp_W*gl*np.maximum(tau_v, 0)/p_um)
+    return lam/(4*math.pi)*np.sqrt(eirp_W*gl*np.maximum(tau_v, 0)/p_um)
 
 
 def ganancia_realizada_dBi(ganancia_dBi, tau_v):

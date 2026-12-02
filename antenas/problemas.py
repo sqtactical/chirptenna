@@ -23,7 +23,7 @@ ESTADO = {
     'parche_rectangular': ('validada', 'Validada en simulación (banda estrecha; a 5,8 GHz con ranura)'),
     'parche_minkowski': ('pendiente', 'Pendiente de validación (eficiencia baja en FR4)'),
     'parche_circular': ('no_funciona', 'No adapta ni da polarización circular en simulación (−4 a −6 dB, razón axial ≥ 6 dB)'),
-    'parche_ranura': ('pendiente', 'Sin testear ni validar'),
+    'parche_ranura': ('no_funciona', 'No adapta en FR4 (02-12): mejor de 45 puntos −4,1 dB, η 29 %; falta probarlo en PTFE'),
     'parche_apilado': ('no_funciona', 'No adapta en simulación (−0,6 dB, η 7 %)'),
     'ifa': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
     'pifa': ('validada', 'Validada en simulación (868 MHz, 2,4 y 5,8 GHz)'),
@@ -51,8 +51,8 @@ ESTADO = {
     'monopolo_uwb': ('pendiente', 'Simulado a 2,4 GHz (23-11): −18,0 dB, banda 1763–3418 MHz, 3,2 dBi, η 97 %. En banda ancha (24-11, radio 14,2 mm): de 2,4 a 8 GHz S11 ≤ −8,6 dB, sin llegar a −10 dB en 5–8 GHz. Sin medir'),
     'uwb_cpw': ('pendiente', 'Recién añadido, sin simular ni validar: falta el puerto coplanar en el simulador'),
     'parche_cp': ('no_funciona', 'No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar'),
-    'array_serie': ('pendiente', 'Recién añadido, sin simular ni validar'),
-    'antena_siw': ('pendiente', 'Recién añadida, sin simular ni validar'),
+    'array_serie': ('pendiente', 'Simulado en FR4 (02-12): adapta (−15,8 dB, 2375–2533 MHz) pero η 32 % y 6,4 dBi: la pérdida del FR4 no deja nada útil; falta probarlo en PTFE'),
+    'antena_siw': ('pendiente', 'Simulada en FR4 a 2,4 GHz (02-12): adapta (−14,5 dB) pero η 13 % y 0,2 dBi: no sirve en FR4; falta probarla en PTFE'),
     'bobina_nfc': ('pendiente', 'Cálculo con la fórmula de Mohan (02-12), sin simular ni medir; Q y capacidad parásita orientativas'),
     'etiqueta_uhf': ('pendiente', 'Recién añadida (02-12): geometría y figura de mérito, sin simular ni medir'),
     'diedro': ('pendiente', 'Sin simular ni validar (tres placas; modelo de placas giradas)'),
@@ -113,11 +113,13 @@ FIJOS = {
         ('aviso', 'No adapta (simulado a 2,4 GHz y en GNSS L1): centrado en GNSS L1 queda en −5,4 dB con Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. El desfase de 90° es un meandro de λg/4 en una de las dos ramas: solo es exacto en una frecuencia, así que la razón axial buena sería estrecha aunque adaptara.'),
     ],
     'array_serie': [
-        ('aviso', 'Sin simular ni medir. Los parches comparten la corriente de la línea: la adaptación de entrada y el reparto de amplitud no están calculados, '
+        ('aviso', 'No vale en FR4: simulado a 2,4 GHz adapta (−15,8 dB) pero la eficiencia es del 32 % (6,4 dBi): el FR4 (tanδ 0,02) se come dos tercios de la potencia en la línea y los parches. Hace falta un sustrato de baja pérdida (PTFE).'),
+        ('aviso', 'Sin medir. Los parches comparten la corriente de la línea: la adaptación de entrada y el reparto de amplitud no están calculados, '
                   'solo la separación λg para la fase. Con muchos parches el último recibe poca potencia.'),
     ],
     'antena_siw': [
-        ('aviso', 'Sin simular ni medir. Lleva ~200 vías (hilos PEC en la simulación) y la guía se cierra en cortocircuito en continua (vivo y masa unidos por las vías). '
+        ('aviso', 'No vale en FR4: simulada a 2,4 GHz adapta (−14,5 dB) pero con η 13 % y 0,2 dBi (en la réplica del artículo a 5 GHz, η 6–9 %). Pide un sustrato de baja pérdida (PTFE) y ranuras que radien más.'),
+        ('aviso', 'Sin medir. Lleva ~200 vías (hilos PEC en la simulación) y la guía se cierra en cortocircuito en continua (vivo y masa unidos por las vías). '
                   'El largo y el desplazamiento de las ranuras no están calibrados.'),
     ],
     'bobina_nfc': [
@@ -223,7 +225,8 @@ FIJOS = {
                   'El diagrama también mejora: con menos de media longitud de onda entre dipolos (0,45 λ0) desaparecen los lóbulos de rejilla (6–8 lóbulos con 0,64 λ0) y queda un anillo alrededor del eje largo, con nulos a lo largo de él. Solo en una placa y en serie; sin medir.'),
     ],
     'parche_ranura': [
-        ('aviso', 'Sin testear ni validar: no se ha simulado ni medido. La ranura en U ensancha la banda, pero su '
+        ('aviso', 'No vale en FR4: tras 45 puntos simulados a 2,4 GHz no adapta (mejor −4,1 dB, η 29 %). Falta probarlo en PTFE.'),
+        ('aviso', 'Sin medir. La ranura en U ensancha la banda, pero su '
                   'tamaño y posición no están calibrados y desplazan la frecuencia: simula y ajusta.'),
     ],
     'parche_apilado': [
