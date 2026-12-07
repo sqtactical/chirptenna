@@ -27,6 +27,25 @@
       "largo_desde_el_borde_mm": 86.0,
       "ancho_mm": 3.01,
       "f_n1_estimada_MHz": 473.0
+    },
+    "S25": {
+      "tipo": "stub_abierto_S11",
+      "x_mm": 32.5,
+      "largo_desde_el_borde_mm": 25.0,
+      "ancho_mm": 3.01,
+      "f_n1_estimada_MHz": 1627.2
+    },
+    "LANZ_A": {
+      "tipo": "lanzamiento_abierto_S11",
+      "x_mm": 67.5,
+      "linea_mm": 4.0,
+      "uso": "capacidad del pad y del conector (restar a los stubs)"
+    },
+    "LANZ_C": {
+      "tipo": "lanzamiento_corto_S11",
+      "x_mm": 85.0,
+      "linea_mm": 4.0,
+      "uso": "inductancia del conector y las vías (borde de abajo)"
     }
   },
   "muestras_mm": {

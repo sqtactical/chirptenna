@@ -473,6 +473,29 @@ def stub_c(nombre, x, largo_total):
                                      'ancho_mm': W, 'f_n1_estimada_MHz': round(C0/(4*largo_total*1e-3*math.sqrt(EPS_EFF))/1e6, 1)}
 
 
+LARGO_LANZAMIENTO = 4.0       # línea de las estructuras de lanzamiento tras la transición del SMA [mm]
+X_S25, X_LANZ_ABIERTO, X_LANZ_CORTO = 32.5, 67.5, 85.0      # los dos huecos de 11 mm entre las zonas de muestra, y bajo el S43 (borde de abajo)
+
+
+def estructuras_referencia():
+    """Tres estructuras para separar el conector (el lanzamiento) de la εr del FR4, sin zona de muestra (se miden siempre sin plástico):
+    S25, un stub abierto corto (amplía el rango de largos de 25 a 86 mm para el ajuste de 1/f frente al largo); LANZ_A, el SMA con 4 mm de línea
+    abierta (la capacidad del pad y el conector) y LANZ_C, igual pero con la línea unida a masa por vías en su extremo (la inductancia), en el borde de abajo."""
+    stub_c('S25', X_S25, 25.0)
+    p, _, ns = sma('J_LANZ_A', 'arriba', X_LANZ_ABIERTO, 'LANZ_A')
+    tramo(p, (X_LANZ_ABIERTO, p[1] + LARGO_LANZAMIENTO), ns)
+    diseno['estructuras']['LANZ_A'] = {'tipo': 'lanzamiento_abierto_S11', 'x_mm': X_LANZ_ABIERTO, 'linea_mm': LARGO_LANZAMIENTO,
+                                       'uso': 'capacidad del pad y del conector (restar a los stubs)'}
+    # corto: la señal es la propia masa (net 1), así que el DRC no ve un cortocircuito
+    p, d, ns = sma('J_LANZ_C', 'abajo', X_LANZ_CORTO, 'GND')
+    y_fin = p[1] + d[1]*LARGO_LANZAMIENTO
+    tramo(p, (X_LANZ_CORTO, y_fin), ns)
+    for dx in (-0.9, 0.9):
+        via(X_LANZ_CORTO + dx, y_fin - d[1]*0.9)
+    diseno['estructuras']['LANZ_C'] = {'tipo': 'lanzamiento_corto_S11', 'x_mm': X_LANZ_CORTO, 'linea_mm': LARGO_LANZAMIENTO,
+                                       'uso': 'inductancia del conector y las vías (borde de abajo)'}
+
+
 def placa_C():
     """Cupón de plásticos: tres stubs abiertos medidos en S11 (modos de λ/4 a 450, 645 y 870 MHz y sus armónicos) con la zona de la muestra marcada. Se mide la
     resonancia en vacío y con el plástico encima: el desplazamiento da la εr y el aumento de la resistencia en la resonancia, la tanδ (`antenas/plastico.py`)."""
@@ -482,6 +505,7 @@ def placa_C():
     comun_placa(agujeros=[p for v in agujeros.values() for p in v])    # sin masa alrededor de los agujeros de sujeción
     for k, s in plastico.STUBS.items():
         stub_c(k, s['x'], s['L'])
+    estructuras_referencia()
     emitir_zonas()
     for k, s in plastico.STUBS.items():
         m = plastico.muestra_de(k)
@@ -500,6 +524,8 @@ def placa_C():
         '2) Poner la muestra, tuercas a mano, y repetir',
         'Calibrar OSL en el conector; puertos sin usar al aire',
         'Calculo: Medir > Asistente de materiales',
+        'S25, LANZ A (abierto), LANZ C (corto, abajo): sin',
+        '  muestra; separan el conector de la er del FR4',
     ], tam=1.0)
     diseno['muestras_mm'] = {k: plastico.muestra_de(k) for k in plastico.STUBS}
     diseno['agujeros_muestra_mm'] = {k: [list(p) for p in v] for k, v in agujeros.items()}

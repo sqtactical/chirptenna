@@ -6,19 +6,19 @@
   "muestra": null,
   "resonancias": [
     {
-      "f_MHz": 451.884,
-      "R_ohm": 2.467,
-      "dXdf_ohm_MHz": 0.1304
+      "f_MHz": 452.197,
+      "R_ohm": 2.441,
+      "dXdf_ohm_MHz": 0.1391
     },
     {
-      "f_MHz": 1358.685,
-      "R_ohm": 2.616,
-      "dXdf_ohm_MHz": 0.1865
+      "f_MHz": 1358.723,
+      "R_ohm": 2.62,
+      "dXdf_ohm_MHz": 0.1854
     },
     {
-      "f_MHz": 2261.683,
-      "R_ohm": 3.187,
-      "dXdf_ohm_MHz": 0.1929
+      "f_MHz": 2261.641,
+      "R_ohm": 3.189,
+      "dXdf_ohm_MHz": 0.1919
     }
   ]
 }

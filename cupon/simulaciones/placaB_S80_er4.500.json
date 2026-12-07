@@ -1,0 +1,21 @@
+{
+  "stub": "S80",
+  "er": 4.5,
+  "tand": 0.02,
+  "solo_el_stub": false,
+  "celdas_M": 1.96,
+  "resonancias": [
+    {
+      "f_MHz": 443.309,
+      "R_ohm": 2.329
+    },
+    {
+      "f_MHz": 1332.832,
+      "R_ohm": 2.857
+    },
+    {
+      "f_MHz": 2229.864,
+      "R_ohm": 3.582
+    }
+  ]
+}

@@ -73,6 +73,7 @@ def main():
     ap.add_argument('--fin', type=float, default=1e-6)
     ap.add_argument('--pasos', type=int, default=3000000)
     ap.add_argument('--sin-vecinas', action='store_true')
+    ap.add_argument('--celda', type=float, default=2.5, help='celda máxima de la malla en mm (la inestabilidad de la S30 sola se prueba con 1,5)')
     a = ap.parse_args()
     x_s = X_STUB[a.stub]
     pl = importar_kicad.placa(os.path.join(os.path.dirname(AQUI), 'cupon', 'cupon_B', 'cupon_B.kicad_pcb'))
@@ -86,6 +87,8 @@ def main():
         # solo la franja del stub: el pad del SMA y la línea
         franja = box(x_s - 14, -1, x_s + 14, alto + 1)
         f_cu, b_cu = f_cu.intersection(franja), b_cu.intersection(franja)
+        propio = [p for p in poligonos(f_cu) if p.buffer(0.01).contains(box(x_s - 0.1, 1.0, x_s + 0.1, 2.0))]   # solo la pieza del stub (no los vecinos de la franja)
+        f_cu = unary_union(propio)
         vias = [v for v in vias if abs(v[0] - x_s) <= 14]
     print(f'Placa {ancho} x {alto} mm, F.Cu {len(poligonos(f_cu))} piezas, B.Cu {len(poligonos(b_cu))}, vías/taladros {len(vias)}')
 
@@ -111,8 +114,11 @@ def main():
         cobre.AddPolygon([np.array(p.exterior.coords).T[0], np.array(p.exterior.coords).T[1]], norm_dir=2, elevation=H, priority=10)
     for p in pol_b:
         masa.AddPolygon([np.array(p.exterior.coords).T[0], np.array(p.exterior.coords).T[1]], norm_dir=2, elevation=0.0, priority=10)
-    masa.AddBox([0, y_a, 0], [ancho, 0.0, 0], priority=10)                 # masa de la línea de alimentación simulada
-    cobre.AddBox([x_s - W/2, y_a, H], [x_s + W/2, 0.0, H], priority=10)    # línea de 50 Ω hasta el borde
+    # masa de la línea de alimentación simulada, hasta el B.Cu de la placa (que empieza a 0,5 mm del borde): si acaba en y = 0 queda una ranura de
+    # 0,5 mm en el plano de masa bajo la alimentación (24-11: con ella la S30 sola resonaba a ~1460 MHz en vez de ~1034)
+    masa.AddBox([0, y_a, 0], [ancho, 0.5, 0], priority=10)
+    # línea de 50 Ω hasta el pie del cobre de la placa, que empieza a 0,5 mm del borde (margen de cobre): si acabara en el borde quedaría un hueco abierto
+    cobre.AddBox([x_s - W/2, y_a, H], [x_s + W/2, 0.5, H], priority=10)
     for x, y, d in vias:
         masa.AddCylinder([x, y, 0], [x, y, H], radius=max(d, 0.3)/2, priority=10)
 
@@ -131,7 +137,7 @@ def main():
     mesh.AddLine('x', fundir(xs))
     mesh.AddLine('y', fundir(ys))
     mesh.AddLine('z', np.concatenate([np.linspace(0, H, 5), [-15, H + 20]]))
-    mesh.SmoothMeshLines('all', 2.5, 1.3)
+    mesh.SmoothMeshLines('all', a.celda, 1.3)
     celdas = [len(mesh.GetLines(d)) for d in 'xyz']
     print('Malla:', celdas, '=', round(np.prod(celdas)/1e6, 2), 'M celdas')
     port = FDTD.AddMSLPort(1, cobre, [x_s - W/2, y_a, H], [x_s + W/2, y_a + 6, 0], 'y', 'z', excite=1, FeedShift=1.0,

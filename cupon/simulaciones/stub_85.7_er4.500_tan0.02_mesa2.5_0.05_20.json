@@ -1,0 +1,24 @@
+{
+  "stub": "85.7",
+  "largo_mm": 85.7,
+  "er": 4.5,
+  "tand": 0.02,
+  "muestra": null,
+  "resonancias": [
+    {
+      "f_MHz": 452.091,
+      "R_ohm": 2.455,
+      "dXdf_ohm_MHz": 0.1354
+    },
+    {
+      "f_MHz": 1358.321,
+      "R_ohm": 2.636,
+      "dXdf_ohm_MHz": 0.1823
+    },
+    {
+      "f_MHz": 2262.478,
+      "R_ohm": 3.183,
+      "dXdf_ohm_MHz": 0.1941
+    }
+  ]
+}

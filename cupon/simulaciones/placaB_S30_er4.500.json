@@ -1,0 +1,13 @@
+{
+  "stub": "S30",
+  "er": 4.5,
+  "tand": 0.02,
+  "solo_el_stub": false,
+  "celdas_M": 1.98,
+  "resonancias": [
+    {
+      "f_MHz": 1002.193,
+      "R_ohm": 1.23
+    }
+  ]
+}
