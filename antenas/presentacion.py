@@ -22,6 +22,7 @@ BANDAS = {'433': (433.05, 434.79), '868': (863.0, 870.0), '915 ISM': (902.0, 928
 SERIGRAFIA_OPCIONES = [
     ('tipo', 'Tipo de antena y frecuencia'),
     ('nombre', 'Nombre del diseño'),
+    ('haz', 'Dirección del haz (si el diseño la conoce)'),
     ('sim', 'Resultado de la simulación (banda y ganancia), si está guardada'),
     ('licencia', 'Licencia CC BY-NC 4.0 (diseños que vayas a publicar)'),
     ('fecha', 'Fecha y versión del programa'),
@@ -30,7 +31,7 @@ LOGO_OPCIONES = {'grande': 'Grande (recomendado)', 'pequeno': 'Pequeño', 'ningu
 AVISO_SIN_LOGO = ('Sin problema, el logo es opcional y la placa es tuya. Si la compartes o la vendes, nos ayudaría '
                   'mucho que menciones Chirptenna (en la descripción, con un enlace al proyecto…). '
                   'Así más gente puede encontrarlo y mejorarlo. ¡Gracias!')
-SERIGRAFIA_DEFECTO = {'logo': 'grande', 'tipo': True, 'nombre': False, 'sim': True, 'licencia': False, 'fecha': True,
+SERIGRAFIA_DEFECTO = {'logo': 'grande', 'tipo': True, 'haz': True, 'nombre': False, 'sim': True, 'licencia': False, 'fecha': True,
                       'libre': ''}
 
 ETIQUETAS_INFO = {
@@ -43,7 +44,7 @@ ETIQUETAS_INFO = {
     'ganancia_tipica_dBi': 'Ganancia típica [dBi]', 'separacion_mm': 'Separación entre elementos [mm]',
     'largo_dipolo_mm': 'Largo del dipolo [mm]', 'largo_lambda4_mm': 'Tramos λ/4 de 70,7 Ω [mm]',
     'separacion_reflector_mm': 'Separación placa–reflector [mm]', 'reflector_mm': 'Reflector [mm]',
-    'grosor_total_mm': 'Grosor del conjunto [mm]',
+    'grosor_total_mm': 'Grosor del conjunto [mm]', 'haz_estimado': 'Haz estimado (dipolos ideales en el aire)',
     'insercion_mm': 'Inserción de la alimentación [mm]', 'R_borde_estimada_ohm': 'R de borde estimada [Ω]',
     'transformador': 'Transformador λ/4', 'lineas_mm': 'Anchos de línea [mm]', 'retardo_balun_mm': 'Rodeo del balun [mm]',
     'sustrato': 'Sustrato', 'solape_pistas': 'Solape de pistas', 'avisos': 'Avisos',
@@ -122,13 +123,28 @@ def parametros_visibles(clave, p):
     return visibles
 
 
-def lineas_serigrafia(s, clave, f_MHz, nombre='', resultado_sim=None):
+def lineas_haz(info, reflector=False):
+    """Línea de serigrafía con la dirección en la que radia el diseño (vacía si no se conoce): `info['direccion_haz']` = 'y+' (en el plano, al lado
+    opuesto del conector), 'y-' (hacia el conector), 'z' (perpendicular a la placa; con reflector, por la cara de F.Cu)."""
+    cod = (info or {}).get('direccion_haz')
+    if cod == 'y+':
+        return tr('HAZ: lado opuesto al conector')
+    if cod == 'y-':
+        return tr('HAZ: lado del conector')
+    if cod == 'z':
+        return tr('HAZ: cara F.Cu (reflector detrás)') if reflector else tr('HAZ: perpendicular, 2 caras')
+    return ''
+
+
+def lineas_serigrafia(s, clave, f_MHz, nombre='', resultado_sim=None, info=None, reflector=False):
     """Líneas de texto de la serigrafía según lo elegido (la primera es la que más importa).
 
     s: selección ({'tipo': bool, …, 'libre': str}); resultado_sim: resultado.json de la simulación guardada."""
     lineas = []
     if s.get('tipo'):
         lineas.append(f"{tr(tipos.CATALOGO[clave].nombre).split(' (')[0]} {f_MHz:g} MHz")
+    if s.get('haz') and lineas_haz(info, reflector):
+        lineas.append(lineas_haz(info, reflector))
     if s.get('nombre') and nombre:
         lineas.append(nombre)
     if s.get('sim') and resultado_sim:

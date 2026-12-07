@@ -19,7 +19,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RAIZ)
 sys.path.insert(0, RAIZ)
 os.environ.setdefault('ANTENAS_GPU', '1')
-from antenas import tipos, simulacion, materiales, optimizacion   # noqa: E402
+from antenas import tipos, simulacion, materiales, optimizacion, planares   # noqa: E402
 
 F = 5e9
 ESPACIO = {'largo_ranura': ('v', (8.5, 12.0)), 'desplazamiento': ('v', (0.3, 3.0)), 'sep': ('v', (5.0, 13.0)), 'ancho_guia': ('v', (13.5, 15.5))}
@@ -40,8 +40,9 @@ def evaluar(combo, paso):
     for k, (_, v) in combo.items():
         if k != 'sep':
             p[k] = v
-    lam0 = 299.792458/5.0
-    lam_g = lam0/math.sqrt(S.er - (lam0/(2*p['ancho_guia']))**2)
+    # λg que usa el generador (con SU f de diseño, no 5 GHz): si no, la separación pedida sale ~20 % mayor
+    lam0 = 299792458/planares.estimar_f_siw(p, S.er)*1e3
+    lam_g = lam0/math.sqrt(max(S.er - (lam0/(2*p['ancho_guia']))**2, 0.05))
     p['factor_separacion'] = combo['sep'][1]/(lam_g/2)
     try:
         a = tipos.generar('antena_siw', p, nombre)

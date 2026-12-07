@@ -19,6 +19,8 @@ GRUPOS = [
                  'separadas del equipo.'),
     ('rx', 'Solo recepción (RX)', 'Para escuchar sin amplificador: banda ancha (UWB, SDR, ADS-B) o polarización circular (GNSS). '
              'Cuentan la eficiencia y la ganancia más que el S11. Sin validar.'),
+    ('superdirectiva', 'Superdirectivas', 'Elementos muy juntos (0,08–0,15 λ), con parásitos cargados o con alimentación de fase propia: más ganancia en menos espacio, a costa de banda estrecha, '
+                       'impedancia baja y mucha sensibilidad a las tolerancias. Simuladas solo en FR4 a 2,4 GHz; sin medir.'),
     ('rfid', 'RFID y NFC', 'Etiquetas y bobinas de lectura: la etiqueta UHF (868/915 MHz) se adapta al chip, no a 50 Ω; la bobina de 13,56 MHz es de campo cercano. '
              'Se calculan y se simulan donde se puede; sin medir.'),
     ('experimental', 'Experimentales', 'Más nuevas o con problemas conocidos: mira el estado de cada una.'),
@@ -85,6 +87,19 @@ TIPOS = {
                    ['largo_brazo', 'separacion', 'desfase', 'conector']),
     'dipolo_plegado': ('sin_masa', 'Dipolo de lazo cerrado con transformador λ/4: más banda que el dipolo recto. Sin validar.',
                        ['largo', 'separacion', 'conector']),
+    'dipolo_bigotes': ('sin_masa', 'Dipolo de bigotes de gato: 3 o 5 brazos por lado, el central recto y los demás abiertos y curvados. Más banda que el dipolo fino. Validado en simulación a 2,4 GHz; sin medir.',
+                       ['largo_brazo', 'brazos', 'abanico', 'curvatura', 'perfil', 'largo_exterior', 'conector']),
+    'superdirectiva': ('superdirectiva', 'Dos tiras muy juntas (0,1–0,15 λ), una excitada y otra parásita cargada con una bobina o un condensador: ~6 dBi en poco espacio, '
+                                    'con la impedancia baja y la banda estrecha. Validada en simulación a 2,4 GHz (carga inductiva, haz hacia el lado opuesto al parásito); sin medir.',
+                       ['largo', 'separacion', 'carga_X', 'factor_parasito', 'conector']),
+    'yagi_supergain': ('superdirectiva', 'Yagi con los directores a 0,08–0,15 λ (en vez de 0,3): más ganancia por longitud de placa, con la impedancia baja. Validada en simulación a 2,4 GHz (5,7 dBi, banda de ~170 MHz); sin medir.',
+                       ['largo', 'parasitos', 'separacion', 'carga_X', 'conector']),
+    'huygens_planar': ('superdirectiva', 'Dipolo + bucle parásito (campos eléctrico y magnético): diagrama en cardioide de ~4–5 dBi en muy poco espacio. Simulado a 2,4 GHz con el bucle parásito; sin medir.',
+                       ['largo', 'conexion', 'ancho_bucle', 'alto_bucle', 'carga_X', 'solape', 'conector']),
+    'bucles_superdirectivos': ('superdirectiva', 'Dos bucles (excitado y parásito cargado) a 0,1–0,15 λ: el equivalente magnético de la superdirectiva de dos tiras. No funciona en simulación (R de entrada de 2–9 Ω).',
+                               ['ancho_bucle', 'alto_bucle', 'solape', 'separacion', 'carga_X', 'conector']),
+    'array_superdirectivo': ('superdirectiva', 'Dos dipolos muy juntos alimentados a la vez con un retardo de fase: la superdirectiva con pesos propios, a costa de la red de alimentación. Con reflector y 4 dipolos en PTFE: ~11,8 dBi simulados a 2,4 GHz; sin medir.',
+                             ['largo', 'separacion', 'desfase', 'conector']),
     'moxon': ('directiva', 'Rectángulo de Moxon: dos elementos doblados, ~6 dBi y buena relación delante/atrás en poco espacio. Sin validar.',
               ['ancho', 'hueco', 'conector']),
     'lpda': ('directiva', 'Log-periódica: fila de dipolos de largo creciente, directiva y de banda ancha (más de una octava). Placa larga. Sin validar.',

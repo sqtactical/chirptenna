@@ -95,8 +95,14 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 | Inverted-F antenna (F-shaped J-pole) and PIFA | monopole | ✅ validated in simulation (868 MHz, 1.2 GHz, 2.4 and 5.8 GHz) |
 | Sleeve dipole | monopole | ✅ validated in simulation (868 MHz to 5.8 GHz) |
 | Antipodal Vivaldi | vivaldi | ✅ validated in simulation at 2.4 GHz with two profiles: wideband (−28.8 dB, 1.5–2.8 GHz, 3.9 dBi) and high gain (−12.9 dB, 2.2–2.6 GHz, 6.1 dBi); 5.8 GHz −12.3 dB (earlier design) |
+| Whisker dipole | dipolo_bigotes | ✅ 3 or 5 fanned whiskers per side (central one straight, the others opened and curved); simulated at 2.4 GHz (best 5-whisker design, checked with a fine mesh); not measured |
 | Folded dipole | dipolo_plegado | ✅ validated in simulation at 2.4 GHz (−16.4 dB, band 2305–2637 MHz, 2 dBi, η 89 %), not measured |
 | Log-periodic dipole array | lpda | ✅ validated in simulation at 2.4 GHz (−22.7 dB, band 2318–2539 MHz, 6.9 dBi, η 84 %), not measured |
+| Two-strip superdirective | superdirectiva | ✅ a driven dipole plus a parasitic strip loaded with an inductor at 0.25 λ; simulated at 2.4 GHz on FR4 (−24.7 dB, 5.9 dBi, 86 % efficiency, beam away from the parasite); not measured |
+| Supergain Yagi | yagi_supergain | ✅ a driven dipole and 1–4 directors at 0.08–0.15 λ, continuous or with a capacitor; simulated at 2.4 GHz (−12.4 dB, 5.7 dBi, 89 % efficiency, ~170 MHz band, forward beam); not measured |
+| Planar Huygens source | huygens_planar | ✅ dipole + a parasitic loop loaded with an inductor: ~4–5 dBi cardioid in little space; simulated at 2.4 GHz (−16.9 dB, 4.4 dBi, 91 % efficiency, beam towards +y); the connected loop (Egyptian axe) does not work; not measured |
+| Superdirective loop pair | bucles_superdirectivos | ❌ does not work in simulation: the input resistance comes out at 2–9 Ω and it does not match |
+| Superdirective two-dipole array | array_superdirectivo | ✅ only with a reflector: 4 dipoles on 1.52 mm PTFE, simulated at 2.4 GHz (−20.6 dB, 11.8 dBi, 97 % efficiency, beam ~20° off zenith, mesh-sensitive); 60 % efficiency on FR4; in-plane without a reflector it does not work; not measured |
 | Moxon | moxon | 🧪 simulated at 2.4 GHz: −3.6 dB with the default values; hand-optimized (front feed, isolated reflector) −16.9 dB, 5.6 dBi, F/B 19 dB; not measured |
 | Slot antenna (in the ground plane) | antena_ranura | 🧪 simulated at 2.4 GHz: barely −10.7 dB, 4.7 dBi, η 73 % |
 | Archimedean spiral (with a series coil) | espiral | 🧪 simulated at 2.4 GHz (27.7 mm radius): axial ratio 0.9 dB, η 86 %; −19.8 dB with a 3.5 nH series coil (by circuit, not checked in the FDTD or measured) |

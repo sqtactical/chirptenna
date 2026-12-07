@@ -13,6 +13,7 @@ import subprocess
 
 from shapely import affinity
 from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 
 from . import conector
 from .i18n import tr
@@ -211,7 +212,7 @@ def _ipex(conv, puerto, n_net):
     return lineas
 
 
-def placa_kicad(antena, ruta, titulo='', etiqueta=None, logo=True):
+def placa_kicad(antena, ruta, titulo='', etiqueta=None, logo=True, flecha=False):
     """Placa de prueba completa: antena + alimentación + masa + conector (SMA de canto o IPEX).
 
     Serigrafía inferior: las líneas de `etiqueta` y el logo de Chirptenna (`logo`: 'grande' por defecto,
@@ -410,7 +411,7 @@ def placa_kicad(antena, ruta, titulo='', etiqueta=None, logo=True):
     cuerpo += _componentes_ajuste(aj, conv, nets, net_en, antena.contorno.buffer(-0.6))
     # etiqueta None = el título; [] = sin texto (el usuario ha quitado todas las inscripciones)
     lineas = etiqueta if etiqueta is not None else ([titulo] if titulo else [])
-    kicad, info = _serigrafia(antena, conv, lineas, con_logo=logo)
+    kicad, info = _serigrafia(antena, conv, lineas, con_logo=logo, flecha=flecha)
     cuerpo += kicad
     _escribir_pcb(ruta, nets, cuerpo, antena)
     return info
@@ -490,6 +491,36 @@ def _caja_texto(hueco, lineas):
     return box(cx - hx, cy - hy, cx + hx, cy + hy)
 
 
+def _flecha(codigo, reflector, largo):
+    """Símbolo de la dirección del haz, centrado en (0, 0), en coordenadas del modelo: flecha hacia +y o −y (`largo` mm de punta a cola), o
+    para el haz perpendicular un círculo con una cruz (se aleja de quien mira la cara inferior: sale por F.Cu, con reflector) o con un punto
+    (viene hacia quien mira) y, sin reflector, los dos (sale por las dos caras). Trazos de al menos 0,3 mm."""
+    ancho = 0.28*largo
+    if codigo in ('y+', 'y-'):
+        cab = 0.42*largo
+        punta = [(0, largo/2), (-ancho/2, largo/2 - cab), (ancho/2, largo/2 - cab)]
+        eje = box(-0.075*largo, -largo/2, 0.075*largo, largo/2 - cab + 0.05*largo)
+        geom = unary_union([Polygon(punta), eje])
+        return affinity.scale(geom, 1, -1, origin=(0, 0)) if codigo == 'y-' else geom
+    r = largo/2
+    anillo = Point(0, 0).buffer(r, 32).difference(Point(0, 0).buffer(r - 0.4, 32))
+
+    def cruz(c):
+        a = 0.62*r
+        barra = box(-a, -0.2, a, 0.2)
+        return affinity.translate(unary_union([affinity.rotate(barra, 45, origin=(0, 0)), affinity.rotate(barra, -45, origin=(0, 0))]), *c)
+
+    def punto(c):
+        return Point(*c).buffer(0.22*r, 16)
+
+    simbolo_x = unary_union([anillo, cruz((0, 0))])
+    simbolo_p = unary_union([anillo, punto((0, 0))])
+    if reflector:
+        return simbolo_x
+    d = r + 1.0
+    return unary_union([affinity.translate(simbolo_x, -d, 0), affinity.translate(simbolo_p, d, 0)])
+
+
 def _modo_logo(logo):
     """'grande', 'pequeno' o None (sin logo). Admite también True (grande) y False (sin logo)."""
     if logo is True:
@@ -499,7 +530,7 @@ def _modo_logo(logo):
     return None
 
 
-def _serigrafia(antena, conv, lineas, con_logo='grande'):
+def _serigrafia(antena, conv, lineas, con_logo='grande', flecha=False):
     """Serigrafía inferior: logo de Chirptenna y líneas de texto, sin solaparse.
 
     con_logo: 'grande' (14 → 7 mm, y si no cabe, el pequeño), 'pequeno' (6 → 4 mm) o None (sin logo; es
@@ -547,11 +578,35 @@ def _serigrafia(antena, conv, lineas, con_logo='grande'):
                     return geom, r, (alto, disp)
         return None, None, None
 
+    cod_flecha = antena.info.get('direccion_haz') if flecha else None
+    if cod_flecha not in ('y+', 'y-', 'z'):
+        cod_flecha = None
+    lado_min = min(antena.contorno.bounds[2] - antena.contorno.bounds[0], antena.contorno.bounds[3] - antena.contorno.bounds[1])
+
+    def poner_flecha(zonas):
+        for largo in (16.0, 12.0, 9.0, 7.0, 5.5):
+            if largo > 0.5*lado_min and largo > 5.5:
+                continue
+            geom = _flecha(cod_flecha, bool(antena.reflector), largo)
+            x0, y0, x1, y1 = geom.bounds
+            for z in zonas:
+                r = _hueco_rect(z, x1 - x0, y1 - y0, False)
+                if r:
+                    return geom, (r[0], r[1])
+        return None, None
+
     opciones = []
-    for orden in (('logo', 'texto'), ('texto', 'logo')):
+    for orden in (('flecha', 'logo', 'texto'), ('flecha', 'texto', 'logo')):
         zonas = [zona, alternativa]
-        res = {'lineas': [], 'hueco': None, 'logo': None, 'alto': None}
+        res = {'lineas': [], 'hueco': None, 'logo': None, 'alto': None, 'flecha': None}
         for cosa in orden:
+            if cosa == 'flecha' and cod_flecha:
+                geom, sitio = poner_flecha(zonas)
+                if geom is not None:
+                    res['flecha'] = (geom, sitio)
+                    x0, y0, x1, y1 = geom.bounds
+                    zonas = [z.difference(box(sitio[0] + x0, sitio[1] + y0, sitio[0] + x1, sitio[1] + y1).buffer(1.0)) for z in zonas]
+                continue
             if cosa == 'texto' and lineas:
                 res['lineas'], res['hueco'] = poner_texto(zonas)
                 if res['hueco']:
@@ -591,6 +646,13 @@ def _serigrafia(antena, conv, lineas, con_logo='grande'):
                       f'(uuid "{_u()}")\n    (effects (font (size {tam:.2f} {tam:.2f}) (thickness 0.15) bold) '
                       f'(justify mirror)))')
         mejor['alto'] = (tam, 'texto')
+    if mejor['flecha']:
+        geom, (cx, cy) = mejor['flecha']
+        geom = affinity.translate(affinity.scale(geom, -1, 1, origin=(0, 0)), cx, cy)       # cara inferior: espejada en x
+        for pol in poligonos(geom):
+            for trozo in sin_agujeros(pol):
+                salida.append(f'  (gr_poly (pts {_xy(conv.anillo(trozo.exterior.coords))}) '
+                              f'(stroke (width 0) (type solid)) (fill solid) (layer "B.SilkS") (uuid "{_u()}"))')
     if mejor['logo']:
         geom, (cx, cy, girado) = mejor['logo']
         if girado:
@@ -614,7 +676,7 @@ def _serigrafia(antena, conv, lineas, con_logo='grande'):
                           f'    (effects (font (size {tam:.2f} {tam:.2f}) (thickness {max(0.15, 0.15*tam):.3f})) '
                           f'(justify mirror)))')     # 0,15 mm: trazo mínimo de serigrafía de JLC
     info = {'logo_mm': mejor['alto'][0] if mejor['alto'] else None,
-            'logo_forma': mejor['alto'][1] if mejor['alto'] else None, 'lineas': mejor['lineas'],
+            'logo_forma': mejor['alto'][1] if mejor['alto'] else None, 'lineas': mejor['lineas'], 'flecha': bool(mejor['flecha']),
             'quitadas': lineas[len(mejor['lineas']):]}
     return salida, info
 
@@ -1036,16 +1098,17 @@ def dxf_reflector(antena, ruta):
     doc.saveas(ruta)
 
 
-def exportar_todo(antena, carpeta, nombre, titulo='', etiqueta=None, logo=True):
+def exportar_todo(antena, carpeta, nombre, titulo='', etiqueta=None, logo=True, flecha=False):
     """Genera en la carpeta: placa .kicad_pcb, huella .kicad_mod, Gerber .zip, DXF y .json.
 
     etiqueta: líneas de texto para la serigrafía inferior (None = el título; [] = ninguna).
     logo: logo de Chirptenna en la serigrafía inferior: 'grande' (o True, por defecto), 'pequeno' o None/False
-    (sin logo). Si no cabe ni el grillo, la palabra «Chirptenna». rutas['serigrafia'] dice qué se puso."""
+    (sin logo). Si no cabe ni el grillo, la palabra «Chirptenna». rutas['serigrafia'] dice qué se puso.
+    flecha: dibuja en la serigrafía la dirección del haz si `antena.info['direccion_haz']` la da (flecha hacia +y/−y, o círculo con cruz/punto)."""
     os.makedirs(carpeta, exist_ok=True)
     rutas = {}
     rutas['placa'] = os.path.join(carpeta, f'{nombre}.kicad_pcb')
-    rutas['serigrafia'] = placa_kicad(antena, rutas['placa'], titulo or nombre, etiqueta, logo)
+    rutas['serigrafia'] = placa_kicad(antena, rutas['placa'], titulo or nombre, etiqueta, logo, flecha)
     rutas['huella'] = os.path.join(carpeta, 'Antenas.pretty', f'{nombre}.kicad_mod')
     huella_kicad(antena, rutas['huella'], nombre)
     rutas['dxf'] = os.path.join(carpeta, f'{nombre}.dxf')
@@ -1080,7 +1143,7 @@ def exportar_todo(antena, carpeta, nombre, titulo='', etiqueta=None, logo=True):
         rutas['modulos'] = []
         for m in antena.modulos:
             sub = exportar_todo(m['antena'], os.path.join(carpeta, 'modulos', m['nombre']), f"{nombre}_{m['nombre']}",
-                                titulo or nombre, etiqueta, logo)
+                                titulo or nombre, etiqueta, logo, flecha)
             rutas['modulos'].append({'nombre': m['nombre'], 'cantidad': m['cantidad'], 'rutas': sub})
             rutas['drc'] = rutas['drc'] + [(t, sev, f"{m['nombre']}: " + d) for t, sev, d in sub['drc']]
     return rutas

@@ -939,7 +939,13 @@ for _t3 in [
                 Parametro('ancho_pista', 'Ancho de la punta de los brazos [mm]', 1.5, 0.15, 15, 0.05),
                 Parametro('largo_alimentacion', 'Largo de la línea con tira de masa hasta cada dipolo [mm]', 20, 10, 200, 0.5,
                           ayuda='Hace de boom/balun de cada dipolo (~λg/4); el meandro del retardo va en este tramo. Con 30 mm no adaptaba (−3 dB): con 20 mm sí'),
-                Parametro('ancho_boom', 'Ancho de la tira de masa [mm]', 8, 4, 30, 0.5)],
+                Parametro('ancho_boom', 'Ancho de la tira de masa [mm]', 8, 4, 30, 0.5),
+                Parametro('separacion_reflector', 'Separación placa–reflector [λ0]', 0.25, 0.1, 0.4, 0.005,
+                          ayuda='Solo con reflector. Aire entre la cara inferior y el reflector (~λ/4: el dipolo ve su imagen en fase)'),
+                Parametro('margen_reflector', 'Reflector más grande que la placa, por lado [λ0]', 0.2, 0.0, 1.0, 0.01),
+                Parametro('reflector', 'Reflector', 0, 0, 1, 1, True,
+                          opciones={0: 'Sin reflector (radia por las dos caras)', 1: 'Con reflector (directivo)'},
+                          ayuda='Reflector trasero para el haz perpendicular a la placa (retardo ~0° y separación ~0,5 λ). No sirve con el haz en el plano. Se exporta como segunda placa. Sin validar')],
                'largo_brazo', precision='±25 % (sin calibrar)'),
     TipoAntena('helice_normal', 'Hélice de modo normal en flex',
                'Monopolo helicoidal de λ/4 de hilo sobre una placa de masa: una tira de flex enrollada en un tubo. Compacta a 868 MHz. Sin validar.',
@@ -996,6 +1002,132 @@ for _t4 in [
                 Parametro('z_transformador', 'Impedancia del transformador λ/4 [Ω]', 120, 60, 200, 1,
                           ayuda='√(50 Ω · impedancia del lazo): ~120 Ω para un lazo de ~290 Ω')] + _P_LINEA,
                'largo', precision='±25 % (sin calibrar)'),
+    TipoAntena('dipolo_bigotes', 'Dipolo de bigotes (abanico)',
+               'Un dipolo con 3 o 5 brazos por lado que salen del mismo punto, como los bigotes de un gato: el central recto y los demás más abiertos y curvados, '
+               'simétrico en los dos ejes. Un abanico de hilos se parece a un bowtie: más banda que el dipolo fino, en menos espacio. Valores por defecto: el mejor diseño simulado a 2,4 GHz en FR4 '
+               '(5 bigotes, pista de 2,3 mm; comprobado con malla fina); sin medir.', 'dipolo',
+               [Parametro('largo_brazo', 'Largo de cada bigote [mm]', 22.5082, 3, 300, 0.1,
+                          ayuda='Largo de pista de cada bigote (el central, recto, mide justo esto). Fija la frecuencia: más largo, más baja'),
+                Parametro('brazos', 'Bigotes por lado', 5, 2, 6, 1, opciones={2: '2 (uno arriba y otro abajo, sin el central)', 3: '3 (uno arriba y otro abajo del central)', 4: '4 (dos arriba y dos abajo, sin el central)', 5: '5 (dos arriba y dos abajo del central)', 6: '6 (tres arriba y tres abajo, sin el central)'},
+                          ayuda='Con más bigotes el abanico se parece más a un bowtie macizo, pero se acoplan entre sí'),
+                Parametro('abanico', 'Apertura del abanico en la base [°]', 22.6009, 0, 120, 1,
+                          ayuda='Ángulo con el que salen los bigotes más exteriores (el central sale recto). 0 = todos arrancan paralelos'),
+                Parametro('curvatura', 'Curvatura del bigote más exterior [°]', 77.5365, 0, 120, 1,
+                          ayuda='Cuánto gira, a lo largo de su pista, el bigote más exterior alejándose del eje; los demás giran proporcionalmente menos y el central nada'),
+                Parametro('perfil', 'Forma de la curva del bigote', 0, 0, 4, 1,
+                          opciones={0: 'Lineal (arco redondo)', 1: 'Polinomio (potencia)', 2: 'Exponencial', 3: 'Logarítmica', 4: 'Recto (sin curvar)'},
+                          ayuda='Cómo se reparte el giro a lo largo del bigote. Lineal: arco circular. Potencia y exponencial: recto al principio y curva al final (gancho). '
+                                'Logarítmica: curva pronto y luego se endereza'),
+                Parametro('exponente', 'Exponente de la curva', 2.0, 0.2, 6.0, 0.1, True,
+                          ayuda='Fuerza del perfil: en potencia, el exponente (2 = parábola, 3 = cúbica; < 1 curva pronto); en exponencial y logarítmica, cuánto se aleja de lineal. Sin efecto con perfil lineal'),
+                Parametro('largo_exterior', 'Largo del bigote exterior frente al central', 0.8779, 0.4, 2.0, 0.05,
+                          ayuda='1 = todos igual de largos (banda ancha). Distinto de 1: los bigotes se escalonan y cada uno resuena en una frecuencia (multibanda)'),
+                Parametro('largo_intermedio', 'Largo de los bigotes intermedios frente al central (solo con 5)', 0.0, 0.0, 2.0, 0.05, True,
+                          ayuda='Con 5 bigotes por lado, largo de los dos intermedios. 0 = a medio camino entre el central y el exterior')] + _P_LINEA,
+               'largo_brazo', precision='±30 % (sin calibrar)'),
+    TipoAntena('superdirectiva', 'Superdirectiva de dos tiras',
+               'Un dipolo excitado y, a unos 0,1–0,15 λ delante, una tira parásita cargada con una bobina o un condensador en su centro: unos 6,5–7 dBi '
+               'en menos de la mitad de espacio que una Yagi (estudio en el aire; falta simular y calibrar en FR4 y PTFE). A cambio, la impedancia de entrada '
+               'sale baja, la banda es estrecha (~1–2 %) y el diagrama es sensible a la carga. Con la carga inductiva (por defecto) el parásito hace de reflector y el haz sale hacia −y, '
+               'alejándose de él; con una carga capacitiva sale hacia +y (hacia el parásito). Simulada a 2,4 GHz en FR4 (−24,7 dB, 5,9 dBi, η 86 %); sin medir.', 'dipolo',
+               [Parametro('largo', 'Largo del dipolo excitado [mm]', 45.3248, 5, 500, 0.1),
+                Parametro('factor_parasito', 'Largo del parásito frente al excitado', 0.8, 0.7, 1.3, 0.01,
+                          ayuda='Menos de 1: el parásito es más corto y hace de director (haz hacia él). Más de 1: hace de reflector'),
+                Parametro('separacion', 'Separación entre las dos tiras [mm]', 30, 2, 120, 0.1,
+                          ayuda='~0,25 λ a 2,4 GHz (el óptimo con la carga inductiva). Más junta = más ganancia teórica, impedancia más baja, banda más estrecha y más pérdidas'),
+                Parametro('carga_X', 'Reactancia de carga del parásito [Ω]', 60, -300, 300, 1,
+                          ayuda='Positiva: bobina en serie en el centro del parásito. Negativa: condensador. 0: tira continua sin componente (Yagi de dos elementos). '
+                                'El valor es a la frecuencia de diseño (el programa da los nH o pF)'),
+                Parametro('componentes', 'Tamaño del componente de carga', 0, 0, 1, 1, True,
+                          opciones={0: '0603 (fácil de soldar)', 1: '0402'})] + _P_LINEA,
+               'largo', precision='±30 % (sin calibrar)'),
+    TipoAntena('yagi_supergain', 'Yagi supergain (directores muy juntos)',
+               'Un dipolo excitado y de 1 a 4 directores a solo 0,08–0,15 λ unos de otros (una Yagi normal los separa 0,25–0,35 λ): más ganancia por longitud de boom a costa de impedancia baja '
+               'y banda estrecha. Los directores pueden ir continuos o cargados con una bobina o un condensador en el centro. El haz sale hacia los directores (+y). Simulada a 2,4 GHz en FR4 (−12 dB, 5,7 dBi); sin medir.', 'dipolo',
+               [Parametro('largo', 'Largo del dipolo excitado [mm]', 46.5, 5, 500, 0.1),
+                Parametro('parasitos', 'Número de directores', 2, 1, 4, 1, opciones={1: '1', 2: '2', 3: '3', 4: '4'},
+                          ayuda='Cada director añade ganancia pero también largo de placa y más sensibilidad a las medidas'),
+                Parametro('factor_parasito', 'Largo del primer director frente al excitado', 0.897, 0.7, 1.3, 0.01,
+                          ayuda='Menos de 1: director. Más de 1: sería reflector'),
+                Parametro('conicidad', 'Largo de cada director frente al anterior', 0.82, 0.8, 1.1, 0.005,
+                          ayuda='1 = todos iguales. Menos de 1: los directores se acortan hacia delante, como en una Yagi normal'),
+                Parametro('separacion', 'Separación entre elementos consecutivos [mm]', 16.9, 2, 120, 0.1,
+                          ayuda='~0,125 λ a 2,4 GHz. Una Yagi normal: 0,25–0,35 λ'),
+                Parametro('carga_X', 'Reactancia de carga de cada director [Ω]', -65, -300, 300, 1,
+                          ayuda='0: directores continuos. Positiva: bobina en serie en el centro de cada uno. Negativa: condensador. A la frecuencia de diseño'),
+                Parametro('componentes', 'Tamaño del componente de carga', 0, 0, 1, 1, True,
+                          opciones={0: '0603 (fácil de soldar)', 1: '0402'})] + _P_LINEA,
+               'largo', precision='±30 % (sin calibrar)'),
+    TipoAntena('huygens_planar', 'Fuente de Huygens planar (dipolo + bucle)',
+               'Un dipolo eléctrico excitado y, delante, un bucle parásito (dipolo magnético) cargado con una bobina o un condensador: sus campos se suman por un lado y se '
+               'restan por el otro y dan un diagrama en cardioide (unos 4–5 dBi) con muy poco tamaño. Hacia dónde sale el haz (+y o −y) depende del signo de la carga. '
+               'Con el bucle parásito y la carga inductiva por defecto, simulada a 2,4 GHz en FR4 (−16,9 dB, 4,4 dBi, η 91 %, haz hacia +y); el bucle conectado (Egyptian axe) no funciona. Sin medir.', 'dipolo',
+               [Parametro('largo', 'Largo del dipolo excitado [mm]', 48.3559, 5, 500, 0.1),
+                Parametro('conexion', 'Bucle', 0, 0, 1, 1,
+                          opciones={0: 'Parásito, con componente de carga', 1: 'Conectado al dipolo (Egyptian axe), cerrado por un solape entre caras'},
+                          ayuda='Parásito: un anillo aparte delante del dipolo con una bobina o un condensador en su lado superior. Conectado: el bucle cuelga de las puntas de los '
+                                'brazos y se cierra con un condensador de placas paralelas formado por el solape de las dos caras (sin componente)'),
+                Parametro('ancho_bucle', 'Ancho del bucle parásito [mm]', 23.915, 6, 300, 0.1,
+                          ayuda='A lo largo del dipolo. Con el alto da el área del bucle: más área, más momento magnético. Con el bucle conectado vale el largo del dipolo'),
+                Parametro('alto_bucle', 'Alto del bucle [mm]', 15.3365, 4, 200, 0.1,
+                          ayuda='Con el ancho fija el área del bucle y, con ella, cuánto momento magnético aporta'),
+                Parametro('separacion', 'Separación del dipolo al borde cercano del bucle [mm]', 20, 2, 120, 0.1,
+                          ayuda='Solo con el bucle parásito'),
+                Parametro('carga_X', 'Reactancia de carga del bucle [Ω]', 150, -300, 300, 1,
+                          ayuda='Positiva: bobina en serie en su lado superior. Negativa: condensador (el bucle resuena cuando su inductancia se compensa). 0: bucle cerrado. '
+                                'Solo con el bucle parásito'),
+                Parametro('solape', 'Solape entre las dos caras del bucle conectado [mm]', 5, 1, 40, 0.1,
+                          ayuda='Con el bucle conectado: cuánto se cruzan las dos barras superiores. Más solape = más capacidad (~0,03 pF/mm en FR4 de 1,6 mm) y el bucle resuena más bajo'),
+                Parametro('componentes', 'Tamaño del componente de carga', 0, 0, 1, 1, True,
+                          opciones={0: '0603 (fácil de soldar)', 1: '0402'})] + _P_LINEA,
+               'largo', precision='±35 % (sin calibrar)'),
+    TipoAntena('bucles_superdirectivos', 'Par de bucles superdirectivo',
+               'El equivalente magnético de la superdirectiva de dos tiras: un bucle rectangular excitado y, delante a 0,1–0,15 λ, otro bucle parásito cargado con una bobina o un condensador. '
+               'El bucle excitado se cierra por un solape entre las dos caras (un condensador de placas paralelas). Los momentos magnéticos van en z y el haz sale hacia el parásito (+y). No funciona en simulación (R de entrada de unos 2 Ω): se deja por si alguien lo prueba con otro sustrato. Sin medir.', 'dipolo',
+               [Parametro('ancho_bucle', 'Ancho del bucle excitado [mm]', 12, 4, 300, 0.1,
+                          ayuda='Con el alto y el solape fija la frecuencia de resonancia del bucle: más grande o más solape, más baja'),
+                Parametro('alto_bucle', 'Alto de los bucles [mm]', 10, 4, 200, 0.1,
+                          ayuda='Los dos bucles miden lo mismo de alto; con el ancho fijan el área y la inductancia'),
+                Parametro('solape', 'Solape de cierre del bucle excitado [mm]', 4, 1, 40, 0.1,
+                          ayuda='Cuánto se cruzan las barras superiores de las dos caras. Más solape = más capacidad (~0,03 pF/mm en FR4 de 1,6 mm)'),
+                Parametro('separacion', 'Separación entre los dos bucles, de centro a centro [mm]', 16, 4, 150, 0.1,
+                          ayuda='~0,125 λ a 2,4 GHz. Debe superar el alto del bucle más el ancho de pista y 0,4 mm'),
+                Parametro('factor_parasito', 'Ancho del bucle parásito frente al excitado', 1.0, 0.5, 1.5, 0.01,
+                          ayuda='Menos de 1: el parásito resuena más alto y hace de director; más de 1, de reflector'),
+                Parametro('carga_X', 'Reactancia de carga del bucle parásito [Ω]', 0, -300, 300, 1,
+                          ayuda='Positiva: bobina en serie en su barra superior. Negativa: condensador. 0: anillo cerrado'),
+                Parametro('componentes', 'Tamaño del componente de carga', 0, 0, 1, 1, True,
+                          opciones={0: '0603 (fácil de soldar)', 1: '0402'})] + _P_LINEA,
+               'ancho_bucle', precision='±35 % (sin calibrar)'),
+    TipoAntena('array_superdirectivo', 'Array superdirectivo de dos dipolos alimentados',
+               'Dos dipolos paralelos a 0,1–0,15 λ alimentados a la vez desde un conector con una T y dos ramas de 100 Ω; la rama del dipolo de delante rodea al primero y lleva el retardo de fase '
+               '(~180° − 360·d/λ). Con el reflector (por defecto) el haz sale perpendicular a la placa y los valores por defecto son los de 4 dipolos en PTFE ZYF265D de 1,52 mm '
+               '(simulado a 2,4 GHz: −20,6 dB, 11,8 dBi, η 97 %, haz a ~20° del cénit; sensible a la malla); en FR4 la eficiencia baja al 60 %. En el plano (sin reflector, haz hacia +y) no funciona. Sin medir.', 'dipolo',
+               [Parametro('largo', 'Largo de cada dipolo [mm]', 50.4939, 5, 500, 0.1),
+                Parametro('elementos', 'Número de dipolos en línea', 4, 2, 4, 1,
+                          ayuda='2: T con dos ramas. 3 o 4: ramas sucesivas que salen del tronco, cada una con su retardo (k·desfase). Techo teórico de ganancia ~N². Con 3 o 4 la placa crece por las vueltas de las ramas y z_rama debería ser 50·N Ω. Sin validar'),
+                Parametro('columnas', 'Columnas de dipolos', 1, 1, 2, 1,
+                          ayuda='2: dos columnas de dipolos alimentadas por una T de dos líneas de 100 Ω (4 filas × 2 columnas = 8 dipolos con elementos = 4). Sin validar'),
+                Parametro('espejo', 'Segunda columna reflejada (con λg/2)', 0, 0, 2, 1,
+                          ayuda='Solo con 2 columnas. 0: la segunda columna es la primera trasladada (la separación mínima es grande, por los lazos). 1: es su imagen especular, con los lazos hacia fuera y los brazos hacia el centro. 2: imagen especular con los lazos hacia el centro (el lado de la red de alimentación) y los brazos hacia fuera. En 1 y 2 la corriente de una columna va invertida y se compensa con λg/2 de línea de más (el nodo de la T se desplaza λg/4)'),
+                Parametro('separacion_columnas', 'Separación entre columnas [mm] (0 = automática)', 0, 0, 300, 0.5,
+                          ayuda='Solo con 2 columnas. 0 = el mínimo si no se reflejan, ~λ0/2 si se reflejan. Si se pide menos que el mínimo, se sube'),
+                Parametro('separacion', 'Separación entre dipolos contiguos [mm]', 68.6064, 3, 120, 0.1,
+                          ayuda='~0,125 λ a 2,4 GHz. Con 3 o 4 dipolos tiene que ser mayor que el ancho de la tira de masa más el de los brazos'),
+                Parametro('desfase', 'Retraso entre dipolos contiguos [°]', 37.9262, 0, 360, 1,
+                          ayuda='Fase de la corriente de cada dipolo respecto al anterior (el siguiente va hacia +y). Para un haz hacia +y: ~180° − 360·separación/λ (135° a 0,125 λ); con 180° + 360·separación/λ el haz sale hacia −y. El largo de las ramas se calcula para dar este retardo'),
+                Parametro('z_rama', 'Impedancia de las ramas [Ω]', 100, 50, 150, 1,
+                          ayuda='Las ramas en paralelo deberían dar 50 Ω en el tronco: 100 Ω con dos dipolos. Con tres o cuatro, 100 Ω da 33 o 25 Ω (aceptable); 150 Ω daría líneas de ~0,2 mm en FR4 de 1,6 mm, casi imposibles de fabricar'),
+                Parametro('ancho_pista', 'Ancho de los brazos [mm]', 1.5, 0.3, 15, 0.05),
+                Parametro('largo_alimentacion', 'Largo de la línea de 50 Ω hasta el primer dipolo [mm]', 20, 6, 200, 0.5),
+                Parametro('ancho_boom', 'Ancho de la tira de masa [mm]', 8, 4, 30, 0.5),
+                Parametro('separacion_reflector', 'Separación placa–reflector [λ0]', 0.25, 0.1, 0.4, 0.005,
+                          ayuda='Solo con reflector. Aire entre la cara inferior y el reflector (~λ/4: el dipolo ve su imagen en fase)'),
+                Parametro('margen_reflector', 'Reflector más grande que la placa, por lado [λ0]', 0.2, 0.0, 1.0, 0.01),
+                Parametro('reflector', 'Reflector', 1, 0, 1, 1, True,
+                          opciones={0: 'Sin reflector (radia por las dos caras)', 1: 'Con reflector (directivo)'},
+                          ayuda='Reflector trasero para el haz perpendicular a la placa (retardo ~0° y separación ~0,5 λ). No sirve con el haz en el plano. Se exporta como segunda placa. Sin validar')],
+               'largo', precision='±30 % (sin calibrar)'),
     TipoAntena('moxon', 'Moxon (rectángulo directivo)',
                'Dos elementos doblados en rectángulo, el excitado y un reflector, con las colas enfrentadas: unos 6 dBi con muy buena relación delante/atrás en una placa '
                'compacta. El haz sale hacia el elemento excitado (+y). Sin validar.', 'dipolo',
@@ -1166,7 +1298,7 @@ for _t5 in [
     CATALOGO[_t5.clave] = _t5
 
 
-GRUPO_AJUSTE = {'bobina_nfc': 'sin_ajuste', 'etiqueta_uhf': 'sin_ajuste', 'monopolo_uwb': 'sin_ajuste', 'uwb_cpw': 'sin_ajuste', 'parche_cp': 'sin_ajuste', 'array_serie': 'sin_ajuste', 'antena_siw': 'sin_ajuste', 'dipolo_plegado': 'sin_ajuste', 'moxon': 'sin_ajuste', 'lpda': 'sin_ajuste', 'antena_ranura': 'sin_ajuste', 'espiral': 'sin_ajuste', 'torniquete': 'sin_ajuste', 'array_fase': 'sin_ajuste', 'diedro': 'sin_ajuste', 'reflector_esquina': 'sin_ajuste', 'yagi_cruz': 'sin_ajuste', 'yagi_bibanda': 'sin_ajuste', 'helice_normal': 'sin_ajuste', 'helice_cuadrifilar': 'sin_ajuste',
+GRUPO_AJUSTE = {'bobina_nfc': 'sin_ajuste', 'etiqueta_uhf': 'sin_ajuste', 'monopolo_uwb': 'sin_ajuste', 'uwb_cpw': 'sin_ajuste', 'parche_cp': 'sin_ajuste', 'array_serie': 'sin_ajuste', 'antena_siw': 'sin_ajuste', 'dipolo_plegado': 'sin_ajuste', 'dipolo_bigotes': 'sin_ajuste', 'superdirectiva': 'sin_ajuste', 'yagi_supergain': 'sin_ajuste', 'huygens_planar': 'sin_ajuste', 'bucles_superdirectivos': 'sin_ajuste', 'array_superdirectivo': 'sin_ajuste', 'moxon': 'sin_ajuste', 'lpda': 'sin_ajuste', 'antena_ranura': 'sin_ajuste', 'espiral': 'sin_ajuste', 'torniquete': 'sin_ajuste', 'array_fase': 'sin_ajuste', 'diedro': 'sin_ajuste', 'reflector_esquina': 'sin_ajuste', 'yagi_cruz': 'sin_ajuste', 'yagi_bibanda': 'sin_ajuste', 'helice_normal': 'sin_ajuste', 'helice_cuadrifilar': 'sin_ajuste',
                 'monopolo_recto': 'monopolo_pista', 'monopolo_meandro': 'monopolo_pista',
                 'monopolo_koch': 'monopolo_pista', 'monopolo_hilbert': 'monopolo_pista', 'monopolo_flecha': 'sin_ajuste',
                 'monopolo_sierpinski': 'monopolo', 'jpole': 'jpole', 'jpole_koch': 'jpole', 'yagi_koch': 'yagi',
@@ -1215,6 +1347,12 @@ ESCALABLES = {
     'dipolo_bowtie': ('ancho_pista', 'hueco', 'largo_alimentacion', 'ancho_flecha'),
     'array_fase': ('separacion', 'largo_alimentacion', 'ancho_pista'),
     'dipolo_plegado': ('separacion', 'largo_alimentacion', 'ancho_pista'),
+    'dipolo_bigotes': ('largo_alimentacion', 'ancho_pista'),
+    'superdirectiva': ('separacion', 'largo_alimentacion', 'ancho_pista'),
+    'yagi_supergain': ('separacion', 'largo_alimentacion', 'ancho_pista'),
+    'huygens_planar': ('ancho_bucle', 'alto_bucle', 'separacion', 'largo_alimentacion', 'ancho_pista'),
+    'bucles_superdirectivos': ('alto_bucle', 'separacion', 'largo_alimentacion', 'ancho_pista'),
+    'array_superdirectivo': ('separacion', 'largo_alimentacion', 'ancho_pista'),
     'moxon': ('largo_alimentacion', 'ancho_pista'),
     'lpda': ('largo_alimentacion', 'ancho_pista'),
     'antena_ranura': ('ancho_ranura', 'largo_stub'),
@@ -1648,7 +1786,7 @@ def _multiplicador_hueco_jpole(f_obj):
     return k0 + t*(k1 - k0)
 
 
-def dimensionar(clave, f_obj, parametros=None, nombre_sustrato=None, fijos=()):
+def _dimensionar_con_bandas(clave, f_obj, parametros=None, nombre_sustrato=None, fijos=()):
     """Ver `_dimensionar_una_banda`. El Sierpinski de dos bandas se ajusta a la banda baja con la apertura y la
     iteración fijas de MULTIBANDA_SIERPINSKI."""
     if clave == 'monopolo_sierpinski' and int((parametros or {}).get('multibanda', 0) or 0) == 1:
@@ -1708,4 +1846,27 @@ def dimensionar(clave, f_obj, parametros=None, nombre_sustrato=None, fijos=()):
             p['hueco'] = round(min(max(p['hueco']*_multiplicador_hueco_jpole(f_obj), par.minimo), par.maximo), 2)
         if 'toma' not in fijos:
             p['toma'] = JPOLE_TOMA
+    return p
+
+
+# Diseños superdirectivos simulados (06–07-12): la estimación por la fórmula del dipolo no los reproduce (da 47,4 mm en FR4 frente a los 45–50 mm de los
+# óptimos), así que a esa banda y sustrato se usan los valores simulados: (sustrato, f_MHz) -> parámetros; vale a ±2 % de la frecuencia.
+DISENOS_SIMULADOS = {
+    'superdirectiva': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 45.3248, 'factor_parasito': 0.8, 'separacion': 30.0, 'carga_X': 60}},
+    'huygens_planar': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 48.3559, 'ancho_bucle': 23.915, 'alto_bucle': 15.3365, 'separacion': 20.0, 'carga_X': 150}},
+    'dipolo_bigotes': {('FR4 JLC 1,6 mm', 2441.75): {'largo_brazo': 22.5082, 'ancho_pista': 2.301}},
+    'yagi_supergain': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 46.5, 'parasitos': 2, 'factor_parasito': 0.897, 'conicidad': 0.82, 'separacion': 16.9, 'carga_X': -65}},
+    'array_superdirectivo': {('PTFE ZYF265D 1,52 mm', 2441.75): {'largo': 50.4939, 'separacion': 68.6064, 'desfase': 37.9262},
+                             ('FR4 JLC 1,6 mm', 2441.75): {'largo': 50.6515, 'separacion': 53.0127, 'desfase': 7.9774}},
+}
+
+
+def dimensionar(clave, f_obj, parametros=None, nombre_sustrato=None, fijos=()):
+    """Ver `_dimensionar_con_bandas`; con un diseño de `DISENOS_SIMULADOS` para esa banda (±2 %) y sustrato se usan sus valores (salvo los de `fijos`)."""
+    p = _dimensionar_con_bandas(clave, f_obj, parametros, nombre_sustrato, fijos=fijos)
+    nombre = sustrato(nombre_sustrato).nombre
+    for (sus, f_mhz), valores in DISENOS_SIMULADOS.get(clave, {}).items():
+        if sus == nombre and abs(f_obj/1e6 - f_mhz)/f_mhz <= 0.02:
+            p.update({k: v for k, v in valores.items() if k not in fijos})
+            p.pop('_aviso', None)
     return p

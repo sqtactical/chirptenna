@@ -9,6 +9,8 @@ Las fórmulas de tamaño (`estimar_f_*`) no están calibradas: hay que centrar s
 """
 import math
 
+import numpy as np
+from shapely import affinity
 from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
@@ -88,6 +90,88 @@ def generar_plegado(p, s, eps):
     return Antena(tipo='dipolo_plegado', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=ajuste.vacio(),
                   radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50),
                   vias=[(L/2 - wp/2, y_d)], info=info)
+
+
+# ------------------------------------------------------------------ dipolo de bigotes (abanico)
+K_BIGOTES = 1.0           # f simulada / f de un dipolo recto con el largo del brazo central: sin calibrar
+
+
+def estimar_f_bigotes(p, eps):
+    """Como un dipolo recto de brazos de largo `largo_brazo` (el central, que es recto, y los demás de igual largo de pista)."""
+    return K_BIGOTES*C0/(2*2*p['largo_brazo']*1e-3*math.sqrt(eps))
+
+
+def perfil_giro(u, perfil, k):
+    """Cómo se reparte el giro a lo largo del bigote: función creciente de u = s/L ∈ [0, 1] con g(0) = 0 y g(1) = 1.
+    4 = recto (sin giro: abanico de rayos rectos).
+    0 = lineal (el rumbo cambia a ritmo constante: arco circular); 1 = potencia u^k (k > 1 curva tarde, k < 1 curva pronto);
+    2 = exponencial (e^(k·u) − 1)/(e^k − 1) (curva tarde y de golpe); 3 = logarítmica ln(1 + k·u)/ln(1 + k) (curva pronto y se endereza)."""
+    u = np.asarray(u, dtype=float)
+    k = max(float(k), 0.05)
+    perfil = int(perfil or 0)
+    if perfil == 4:          # rectos: cada bigote sale con su ángulo y no gira (la curvatura no cuenta)
+        return np.zeros_like(u)
+    if perfil == 1:
+        return u**k
+    if perfil == 2:
+        return np.expm1(k*u)/np.expm1(k)
+    if perfil == 3:
+        return np.log1p(k*u)/np.log1p(k)
+    return u
+
+
+def _bigote(n_paso, nivel, signo, p):
+    """Polilínea (n, 2) de un bigote que arranca en el origen. `nivel` ∈ [0, 1] (0 = el central, recto; 1 = el más exterior), `signo` ±1 (arriba/abajo).
+    El rumbo parte de nivel·abanico/2 y gira otros nivel·curvatura grados a lo largo del brazo (con el reparto de `perfil_giro`),
+    siempre alejándose del eje."""
+    if nivel <= 0:
+        f_largo = 1.0
+    elif nivel >= 1:
+        f_largo = float(p.get('largo_exterior', 1.0))
+    else:        # intermedios (solo con 5): propio si se pide, si no a medio camino entre el central y el exterior
+        f_int = float(p.get('largo_intermedio', 0.0) or 0.0)
+        f_largo = f_int if f_int > 0 else 1 + (float(p.get('largo_exterior', 1.0)) - 1)*nivel
+    L = p['largo_brazo']*f_largo
+    n = max(int(L/0.25), 8)
+    s = np.linspace(0, L, n + 1)
+    fi = np.radians(signo*nivel*(p['abanico']/2 + p['curvatura']*perfil_giro(s/L, p.get('perfil', 0), p.get('exponente', 2.0))))
+    x = np.concatenate([[0.0], np.cumsum(np.cos(fi[1:])*np.diff(s))])
+    y = np.concatenate([[0.0], np.cumsum(np.sin(fi[1:])*np.diff(s))])
+    return np.column_stack([x, y])
+
+
+def generar_bigotes(p, s, eps):
+    """Dipolo antipodal de «bigotes de gato»: `brazos` (2 a 6) por lado desde el punto de alimentación, simétrico en x (derecha en F.Cu, izquierda en B.Cu) y en y. Con número
+    impar hay un central recto y pares de bigotes arriba y abajo cada vez más abiertos y curvados (3: uno arriba y otro abajo; 5: dos); con número
+    par no hay central y el más cercano al eje sale ya abierto (2: uno arriba y otro abajo; 4 y 6: dos y tres pares). Sin central, el largo del
+    más exterior es `largo_brazo`·`largo_exterior`. Línea de 50 Ω
+    por el boom, como el dipolo."""
+    n_b = int(p['brazos'])
+    w, wc = p['ancho_pista'], 0.2
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wb = max(p['ancho_boom'], w50 + 3*s.h)
+    mitad = n_b//2          # pares (arriba y abajo); con número impar hay además un central recto
+    arm = [_bigote(0, 0.0, 1, p)] if n_b % 2 else []
+    for k in range(1, mitad + 1):
+        for sg in (1, -1):
+            arm.append(_bigote(0, k/mitad, sg, p))
+    # el abanico baja por debajo del punto de alimentación: el boom llega hasta él con el margen del borde
+    y_min = min(float(a[:, 1].min()) for a in arm) - w/2
+    y_d = BORDE_COBRE + p['largo_alimentacion'] - min(y_min, 0.0)
+    brazos_der = unary_union([g.engordar(a + [0.0, y_d], w) for a in arm])
+    brazos_izq = affinity.scale(brazos_der, xfact=-1, yfact=1, origin=(0, y_d))
+    cierra = lambda geo: geo.buffer(wc).buffer(-wc)       # cierra las rendijas más estrechas que ~0,4 mm entre bigotes que arrancan juntos
+    sup = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_d + w/2), cierra(brazos_der)])
+    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + w/2), cierra(brazos_izq)])
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    tips = sorted((a[-1, 1] for a in arm))
+    sep_tip = float(min(np.diff(tips))) if len(tips) > 1 else 99.0
+    x0, y0, x1, y1 = unary_union([brazos_der, brazos_izq]).bounds
+    info = _info(contorno, {'hueco_minimo_mm': round(max(sep_tip - w, 0.4), 2), 'pista_minima_mm': round(min(w50, w), 3),
+                            'radiador_mm': [round(x1 - x0, 2), round(y1 - y0, 2)], 'avisos': []})
+    return Antena(tipo='dipolo_bigotes', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=ajuste.vacio(),
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno,
+                  puerto={'borde': (0.0, 0.0), 'direccion': (0, 1), 'alimentacion': (0.0, y_d), 'ancho_linea': w50}, vias=[], info=info)
 
 
 # ------------------------------------------------------------------ Moxon
@@ -552,13 +636,449 @@ def generar_siw(p, s, eps):
                   radiador=top, contorno=contorno, zona_libre=None, puerto=_puerto_linea(w50), vias=vias, info=info)
 
 
+# ------------------------------------------------------------------ superdirectiva de dos tiras
+K_SUPERDIR = 1.0          # f simulada / f de un dipolo recto del largo `largo`: sin calibrar (estudio MoM en el aire: 0,472 λ resonante)
+
+
+def estimar_f_superdirectiva(p, eps):
+    """El dipolo excitado es resonante por sí solo (~media onda efectiva); el parásito cercano desplaza poco su frecuencia."""
+    return K_SUPERDIR*C0/(2*p['largo']*1e-3*math.sqrt(eps))
+
+
+def reactancia_a_componente(X, f_Hz):
+    """('L', nH) para X > 0 o ('C', pF) para X < 0, a la frecuencia f; (None, 0.0) si X = 0 (sin componente)."""
+    w = 2*math.pi*f_Hz
+    if X > 0:
+        return 'L', round(X/w*1e9, 2)
+    if X < 0:
+        return 'C', round(1e12/(w*-X), 2)
+    return None, 0.0
+
+
+def _carga(aj, avisos, X, f_hz, huella, x, y, w, indice):
+    """Prepara el hueco y el componente de carga de una tira horizontal de ancho `w` en (x, y). Devuelve (montado, hueco, ancho de la tira).
+    Añade a `aj` la huella, el corte y el elemento concentrado; X > 0 bobina, X < 0 condensador, 0 sin componente."""
+    largo_pad, ancho_pad, paso = ajuste.HUELLAS[huella]
+    hc = paso - largo_pad + 0.1
+    tipo_c, valor = reactancia_a_componente(X, f_hz)
+    if tipo_c is None:
+        return False, 0.0, w
+    wq = max(w, ancho_pad + 0.1)
+    if wq > w:
+        aviso = tr('La tira se ensancha a {0:.2f} mm para alojar los pads del componente.', wq)
+        if aviso not in avisos:
+            avisos.append(aviso)
+    ref = f'{tipo_c}{indice}'
+    aj['componentes'].append(ajuste._componente(ref, huella, x, y, 0, ajuste.texto_componente(tipo_c, valor), True))
+    aj['cortes'].append(g.rectangulo(x - hc/2, y - wq/2, x + hc/2, y + wq/2))
+    el = {'ref': ref, 'caja': (x - hc/2, y - wq/2, x + hc/2, y + wq/2), 'dir': 'x', 'caps': False}
+    el.update({'L_nH': valor, 'Q': ajuste.Q_BOBINA_RED} if tipo_c == 'L' else {'C_pF': valor, 'Q': ajuste.Q_CONDENSADOR_RED})
+    aj['condensadores'].append(el)
+    aj['notas'].append(tr('{0} = {1} ({2}): {3:+g} Ω a la frecuencia de diseño. Usa un componente de Q alta.', ref, ajuste.texto_componente(tipo_c, valor), huella, X))
+    if (tipo_c == 'C' and valor >= 2.0) or (tipo_c == 'L' and valor < 1.0):
+        aviso = tr('El elemento concentrado de la FDTD es poco fiable con C ≥ 2 pF o L < 1 nH: comprueba el resultado por circuito sobre la '
+                   'impedancia simulada sin carga.')
+        if aviso not in avisos:
+            avisos.append(aviso)
+    return True, hc, wq
+
+
+def generar_superdirectiva(p, s, eps, clave='superdirectiva'):
+    """Dipolo antipodal excitado (derecha en F.Cu, izquierda en B.Cu, con la línea de 50 Ω y su tira de masa) y, delante (+y, la dirección del haz),
+    `parasitos` tiras en F.Cu a `separacion` mm una de otra. El largo de la primera es `factor_parasito` × `largo` y cada siguiente es `conicidad`
+    veces la anterior. Con `carga_X` ≠ 0 cada parásito se parte por el centro y un componente en serie (bobina si X > 0, condensador si X < 0, 0603
+    o 0402) lo carga con esa reactancia a la frecuencia de diseño; con 0 son tiras continuas (una Yagi). Separaciones de 0,08–0,15 λ dan 6,5–7 dBi
+    en el aire con un parásito a costa de impedancia baja y banda estrecha (estudio MoM del 04-12); en FR4 y PTFE falta simular y calibrar."""
+    from . import tipos
+    L1, wp = p['largo'], p['ancho_pista']
+    n = int(p.get('parasitos', 1))
+    sep = p['separacion']
+    X = float(p.get('carga_X', 0) or 0)
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wb = max(p['ancho_boom'], w50 + 3*s.h)
+    huella = '0402' if int(p.get('componentes', 0)) == 1 else '0603'
+    f_est = tipos.estimar_f(clave, p, s.nombre)
+    avisos = []
+    aj = ajuste.vacio()
+    y_d = BORDE_COBRE + p['largo_alimentacion']
+    sup_d = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_d + wp/2), g.rectangulo(0.0, y_d - wp/2, L1/2, y_d + wp/2)])
+    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wp/2), g.rectangulo(-L1/2, y_d - wp/2, 0.0, y_d + wp/2)])
+    piezas, largos, w_max, hc_min = [sup_d], [], wp, 99.0
+    for k in range(1, n + 1):
+        Lk = L1*p['factor_parasito']*float(p.get('conicidad', 1.0))**(k - 1)
+        yk = y_d + k*sep
+        montado, hc, wq = _carga(aj, avisos, X, f_est, huella, 0.0, yk, wp, k)
+        w_max = max(w_max, wq)
+        if montado:
+            hc_min = min(hc_min, hc)
+            piezas += [g.rectangulo(-Lk/2, yk - wq/2, -hc/2, yk + wq/2), g.rectangulo(hc/2, yk - wq/2, Lk/2, yk + wq/2)]
+        else:
+            piezas.append(g.rectangulo(-Lk/2, yk - wp/2, Lk/2, yk + wp/2))
+        largos.append(round(Lk, 2))
+    if sep - w_max < 0.4:
+        raise ValueError(tr('La separación ({0:g} mm) es menor que el ancho de las tiras más 0,4 mm.', sep))
+    sup = unary_union(piezas)
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    info = _info(contorno, {'hueco_minimo_mm': round(min(sep - w_max, hc_min), 2), 'pista_minima_mm': round(min(w50, wp), 3),
+                            'radiador_mm': [round(max([L1] + largos) + w_max, 2), round(n*sep + w_max, 2)], 'separacion_mm': round(sep, 2),
+                            'largos_parasitos_mm': largos, 'avisos': avisos})
+    info['ajuste'] = aj['notas'] or None
+    return Antena(tipo=clave, parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=aj,
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info)
+
+
+def generar_yagi_supergain(p, s, eps):
+    return generar_superdirectiva(p, s, eps, 'yagi_supergain')
+
+
+# ------------------------------------------------------------------ fuente de Huygens planar (dipolo + bucle)
+K_HUYGENS = 1.0           # f simulada / f de un dipolo recto del largo `largo`: sin calibrar
+
+
+def estimar_f_huygens(p, eps):
+    return K_HUYGENS*C0/(2*p['largo']*1e-3*math.sqrt(eps))
+
+
+def _huygens_conectado(p, s, eps):
+    """«Egyptian axe dipole» planar (Ziolkowski, adaptado): el dipolo antipodal excitado y un bucle que cuelga de sus dos extremos (los lados suben
+    desde las puntas de los brazos) y se cierra arriba por un solape: la barra superior de la mitad de F.Cu y la de la mitad de B.Cu se cruzan
+    `solape` mm una sobre otra y forman un condensador de placas paralelas con el FR4 de por medio. No hay componente: la capacidad del bucle la
+    fija el solape (C ≈ ε0·εr·solape·ancho/h). El bucle tiene el ancho del dipolo y `alto_bucle` de alto."""
+    L1, wp, Hb = p['largo'], p['ancho_pista'], p['alto_bucle']
+    sol = min(float(p.get('solape', 5.0)), L1 - 2*wp)
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wb = max(p['ancho_boom'], w50 + 3*s.h)
+    if Hb < 2*wp + 1.0:
+        raise ValueError(tr('El bucle ({0:g} × {1:g} mm) es demasiado pequeño para el ancho de pista.', L1, Hb))
+    y_d = BORDE_COBRE + p['largo_alimentacion']
+    yt = y_d + Hb
+    sup = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_d + wp/2), g.rectangulo(0.0, y_d - wp/2, L1/2, y_d + wp/2),
+                       g.rectangulo(L1/2 - wp, y_d - wp/2, L1/2, yt + wp/2), g.rectangulo(-sol/2, yt - wp/2, L1/2, yt + wp/2)])
+    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wp/2), g.rectangulo(-L1/2, y_d - wp/2, 0.0, y_d + wp/2),
+                       g.rectangulo(-L1/2, y_d - wp/2, -L1/2 + wp, yt + wp/2), g.rectangulo(-L1/2, yt - wp/2, sol/2, yt + wp/2)])
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    c_pf = 8.854e-12*s.er*(sol*wp*1e-6)/(s.h*1e-3)*1e12
+    avisos = [tr('El bucle se cierra por un solape de {0:g} mm entre las dos caras: una capacidad de ~{1:.2f} pF (sin contar el borde) con el FR4 de {2:g} mm. '
+                 'Su valor depende del grosor y de la εr reales del sustrato.', sol, c_pf, s.h)]
+    info = _info(contorno, {'hueco_minimo_mm': round(max(Hb - 2*wp, 0.2), 2), 'pista_minima_mm': round(min(w50, wp), 3),
+                            'radiador_mm': [round(L1, 2), round(Hb + wp, 2)], 'capacidad_solape_pF': round(c_pf, 3), 'avisos': avisos})
+    return Antena(tipo='huygens_planar', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=ajuste.vacio(),
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info)
+
+
+def generar_huygens(p, s, eps):
+    """Fuente de Huygens planar: un dipolo antipodal excitado (campo E a lo largo de x) y un bucle (momento magnético a lo largo de z: E × H da un haz
+    en el eje y). Con `conexion` = 0 el bucle es un parásito rectangular de `ancho_bucle` × `alto_bucle` en F.Cu, a `separacion` mm delante, partido
+    en el centro de su lado superior y cargado con una reactancia `carga_X` (bobina si X > 0, condensador si X < 0) que le da la fase de corriente
+    que decide hacia dónde sale el haz (+y o −y); con X = 0 va cerrado. Con `conexion` = 1 es el «Egyptian axe dipole» (el bucle cuelga del propio
+    dipolo y se cierra con un solape entre caras). Cardioide de ~4–5 dBi con la placa mínima (dipolo eléctrico + magnético colocados, ka < 0,5)."""
+    if int(p.get('conexion', 0) or 0) == 1:
+        return _huygens_conectado(p, s, eps)
+    from . import tipos
+    L1, wp = p['largo'], p['ancho_pista']
+    sep, Wb, Hb = p['separacion'], p['ancho_bucle'], p['alto_bucle']
+    X = float(p.get('carga_X', 0) or 0)
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wb = max(p['ancho_boom'], w50 + 3*s.h)
+    huella = '0402' if int(p.get('componentes', 0)) == 1 else '0603'
+    if Hb < 2*wp + 1.0 or Wb < 2*wp + 3.0:
+        raise ValueError(tr('El bucle ({0:g} × {1:g} mm) es demasiado pequeño para el ancho de pista.', Wb, Hb))
+    f_est = tipos.estimar_f('huygens_planar', p, s.nombre)
+    avisos = []
+    aj = ajuste.vacio()
+    y_d = BORDE_COBRE + p['largo_alimentacion']
+    sup_d = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_d + wp/2), g.rectangulo(0.0, y_d - wp/2, L1/2, y_d + wp/2)])
+    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wp/2), g.rectangulo(-L1/2, y_d - wp/2, 0.0, y_d + wp/2)])
+    yb0 = y_d + sep
+    anillo, wq, hc = _anillo(Wb, Hb - wp, yb0 + wp/2, wp, X, f_est, huella, aj, avisos, 1)
+    if sep - max(wp, wq) < 0.4:
+        raise ValueError(tr('La separación ({0:g} mm) es menor que el ancho de las tiras más 0,4 mm.', sep))
+    sup = unary_union([sup_d, anillo])
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    info = _info(contorno, {'hueco_minimo_mm': round(min(sep - wp/2, hc if hc else 99, Hb - 2*wp, Wb - 2*wp), 2),
+                            'pista_minima_mm': round(min(w50, wp), 3), 'radiador_mm': [round(max(L1, Wb), 2), round(sep + Hb, 2)],
+                            'separacion_mm': round(sep, 2), 'avisos': avisos})
+    info['ajuste'] = aj['notas'] or None
+    return Antena(tipo='huygens_planar', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=aj,
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info)
+
+
+def _anillo(W, H, yb, wp, X, f_hz, huella, aj, avisos, indice):
+    """Anillo rectangular de F.Cu de ancho exterior W, con las barras horizontales centradas en yb (abajo) y yb + H (arriba) y de grosor wp.
+    Con X ≠ 0 se parte en el centro de la barra superior y un componente en serie lo carga. Devuelve (geometría, ancho de la tira en el hueco,
+    hueco del componente o 0)."""
+    anillo = g.rectangulo(-W/2, yb - wp/2, W/2, yb + H + wp/2).difference(g.rectangulo(-W/2 + wp, yb + wp/2, W/2 - wp, yb + H - wp/2))
+    y_top = yb + H
+    montado, hc, wq = _carga(aj, avisos, X, f_hz, huella, 0.0, y_top, wp, indice)
+    if montado:
+        anillo = anillo.difference(g.rectangulo(-hc/2, y_top - wp/2 - 0.01, hc/2, y_top + wp/2 + 0.01))
+        anillo = unary_union([anillo, g.rectangulo(-W/2, y_top - wq/2, -hc/2, y_top + wq/2), g.rectangulo(hc/2, y_top - wq/2, W/2, y_top + wq/2)])
+    return anillo, wq, (hc if montado else 0.0)
+
+
+# ------------------------------------------------------------------ par de bucles superdirectivos (el equivalente magnético)
+K_BUCLES = 1.0            # f simulada / f de la fórmula L·C del bucle: sin calibrar
+C_FRINGE_SOLAPE = 1.5     # el borde del condensador de solape suma ~50 % a la capacidad de placas paralelas: estimación
+
+
+def estimar_f_bucles(p, er, h):
+    """Resonancia serie del bucle excitado con la capacidad del solape: L del anillo equivalente de radio R (µ0·R·(ln(8R/r) − 2)), r = ancho de pista/4."""
+    W, H, wp = p['ancho_bucle'], p['alto_bucle'], p['ancho_pista']
+    R, r = math.sqrt(W*H/math.pi)*1e-3, wp*1e-3/4
+    L = 4e-7*math.pi*R*(math.log(8*R/r) - 2)
+    C = 8.854e-12*er*(float(p.get('solape', 4.0))*wp*1e-6)/(h*1e-3)*C_FRINGE_SOLAPE
+    return K_BUCLES/(2*math.pi*math.sqrt(L*C))
+
+
+def generar_bucles(p, s, eps):
+    """Dos bucles rectangulares alineados a lo largo de y (momentos magnéticos paralelos a z, el equivalente magnético del par de dipolos): el excitado
+    lleva su mitad derecha en F.Cu y la izquierda en B.Cu, con la alimentación en el centro de la barra inferior y el cierre arriba por un solape
+    (condensador de placas paralelas); el parásito, `separacion` mm delante, es un anillo de F.Cu de ancho `factor_parasito` × el del excitado, con un
+    componente de reactancia `carga_X` en el centro de su barra superior (0 = anillo cerrado). El haz sale hacia el parásito (+y)."""
+    from . import tipos
+    W, H, wp, sep = p['ancho_bucle'], p['alto_bucle'], p['ancho_pista'], p['separacion']
+    sol = min(float(p.get('solape', 4.0)), W - 2*wp)
+    W2 = W*p['factor_parasito']
+    X = float(p.get('carga_X', 0) or 0)
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wb = max(p['ancho_boom'], w50 + 3*s.h)
+    huella = '0402' if int(p.get('componentes', 0)) == 1 else '0603'
+    if H < 2*wp + 1.0 or min(W, W2) < 2*wp + 3.0:
+        raise ValueError(tr('El bucle ({0:g} × {1:g} mm) es demasiado pequeño para el ancho de pista. Con un sustrato fino el solape da mucha capacidad: reduce el solape.',
+                            min(W, W2), H))
+    if sep - H - wp < 0.4:
+        raise ValueError(tr('La separación ({0:g} mm) es menor que el alto del bucle más el ancho de la pista y 0,4 mm.', sep))
+    f_est = estimar_f_bucles(p, s.er, s.h)
+    avisos = []
+    aj = ajuste.vacio()
+    y_d = BORDE_COBRE + p['largo_alimentacion']
+    yt = y_d + H
+    sup = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_d + wp/2), g.rectangulo(0.0, y_d - wp/2, W/2, y_d + wp/2),
+                       g.rectangulo(W/2 - wp, y_d - wp/2, W/2, yt + wp/2), g.rectangulo(-sol/2, yt - wp/2, W/2, yt + wp/2)])
+    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y_d + wp/2), g.rectangulo(-W/2, y_d - wp/2, 0.0, y_d + wp/2),
+                       g.rectangulo(-W/2, y_d - wp/2, -W/2 + wp, yt + wp/2), g.rectangulo(-W/2, yt - wp/2, sol/2, yt + wp/2)])
+    anillo, wq, hc = _anillo(W2, H, y_d + sep, wp, X, f_est, huella, aj, avisos, 1)
+    sup = unary_union([sup, anillo])
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    c_pf = 8.854e-12*s.er*(sol*wp*1e-6)/(s.h*1e-3)*1e12
+    avisos.append(tr('El bucle excitado se cierra por un solape de {0:g} mm entre caras (~{1:.2f} pF sin contar el borde): su valor depende del grosor y de la εr reales.', sol, c_pf))
+    info = _info(contorno, {'hueco_minimo_mm': round(min(sep - H - wp, hc if hc else 99, H - 2*wp), 2), 'pista_minima_mm': round(min(w50, wp), 3),
+                            'radiador_mm': [round(max(W, W2), 2), round(sep + H + wp, 2)], 'separacion_mm': round(sep, 2),
+                            'capacidad_solape_pF': round(c_pf, 3), 'avisos': avisos})
+    info['ajuste'] = aj['notas'] or None
+    return Antena(tipo='bucles_superdirectivos', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=aj,
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info)
+
+
+# ------------------------------------------------------------------ array de dos dipolos alimentados con retardo de fase libre
+K_ARRAY_SD = 1.0          # f simulada / f de un dipolo recto del largo `largo`: sin calibrar
+
+
+def estimar_f_array_sd(p, eps):
+    return K_ARRAY_SD*C0/(2*p['largo']*1e-3*math.sqrt(eps))
+
+
+def _haz_array_sd(n, d_mm, desfase, lam0_mm):
+    """Dirección del máximo de n dipolos ideales en el aire (dipolos a lo largo de x, array a lo largo de y, normal z) con el retardo progresivo
+    `desfase` (°) por elemento: (código 'y+', 'y-', 'z' u 'oblicuo', texto). Sirve para avisar de a dónde apunta la configuración elegida;
+    no incluye la placa, la red de alimentación ni el reflector."""
+    th = np.linspace(0.0, math.pi, 91)
+    ph = np.linspace(0.0, 2*math.pi, 144, endpoint=False)
+    TH, PH = np.meshgrid(th, ph, indexing='ij')
+    rx, ry, rz = np.sin(TH)*np.cos(PH), np.sin(TH)*np.sin(PH), np.cos(TH)
+    kap = 2*math.pi/lam0_mm
+    af = sum(np.exp(1j*(kap*k*d_mm*ry - k*math.radians(desfase))) for k in range(n))
+    u = (1 - rx**2)*np.abs(af)**2
+    i = np.unravel_index(np.argmax(u), u.shape)
+    vx, vy, vz = rx[i], ry[i], rz[i]
+    if vy > 0.85:
+        return 'y+', tr('hacia +y (en el plano de la placa, hacia delante)')
+    if vy < -0.85:
+        return 'y-', tr('hacia −y (en el plano de la placa, hacia el conector)')
+    if abs(vz) > 0.85:
+        return 'z', tr('perpendicular a la placa (±z)')
+    return 'oblicuo', tr('oblicuo (x {0:+.2f}, y {1:+.2f}, z {2:+.2f})', vx, vy, vz)
+
+
+def _reflector_sd(contorno, p, f_est):
+    """Reflector opcional bajo la placa (para el haz perpendicular, +z → hacia arriba): lámina PEC de la placa más `margen_reflector` por lado, a
+    `separacion_reflector` λ0 por debajo de la cara inferior. Devuelve (dict de `Antena.reflector` o None, datos de `info`)."""
+    if int(p.get('reflector', 0)) != 1:
+        return None, {}
+    lam0 = C0/f_est*1e3
+    sep, mr = p['separacion_reflector']*lam0, p['margen_reflector']*lam0
+    x0, y0, x1, y1 = contorno.bounds
+    r = g.rectangulo(x0 - mr, y0 - mr, x1 + mr, y1 + mr)
+    return ({'contorno': r, 'separacion_mm': sep, 'hilos': [], 'taladros': []},
+            {'separacion_reflector_mm': round(sep, 2), 'reflector_mm': [round(r.bounds[2] - r.bounds[0], 2), round(r.bounds[3] - r.bounds[1], 2)],
+             'grosor_total_mm': round(sep, 1)})
+
+
+def generar_array_sd(p, s, eps):
+    """Dos dipolos antipodales alimentados a la vez (pesos casi libres: amplitud igual, fase `desfase`): el conector da a una T con dos ramas de
+    `z_rama` Ω (100 Ω da 50 Ω en paralelo). La rama 1 sube recta al dipolo de abajo; la rama 2 rodea ese dipolo por la izquierda, pasa por encima del
+    segundo y baja a su punto de alimentación, y su largo (con `hd`, la altura sobre el segundo dipolo) da el retardo `desfase`: el segundo dipolo
+    (el de delante, +y) va retrasado esos grados respecto al primero. Para un haz hacia +y con separación d hace falta un retraso de ~180° − 360·d/λ0
+    (~135° a 0,125 λ; con 180° + 360·d/λ0 el haz sale hacia −y, comprobado con el método de momentos el 05-12). Ambas ramas tienen su tira de masa debajo."""
+    from . import tipos
+    if int(p.get('elementos', 2)) >= 3 or int(p.get('columnas', 1)) >= 2:
+        return _generar_array_sd_n(p, s, eps)
+    L1, wp, d = p['largo'], p['ancho_pista'], p['separacion']
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wr = ancho_microstrip(max(float(p['z_rama']), 30.0), s.er, s.h)
+    wb = max(p['ancho_boom'], w50 + 3*s.h, wr + 3*s.h)
+    if d < wp + 0.4:
+        raise ValueError(tr('La separación ({0:g} mm) es menor que el ancho de las tiras más 0,4 mm.', d))
+    f_est = tipos.estimar_f('array_superdirectivo', p, s.nombre)
+    lam_g = C0/f_est*1e3/math.sqrt(eps_eff_microstrip(s.er, s.h, wr))
+    y1 = BORDE_COBRE + p['largo_alimentacion']
+    y2 = y1 + d
+    yt = y1 - max(8.0, 3*wr)
+    Xr = L1/2 + wb/2 + 2.5                                           # eje vertical de la rama 2, a la izquierda de las puntas de B.Cu
+    hd_min = max(4.0, (wr + wp)/2 + 3.0)
+    base = 2*Xr + d + 2*hd_min                                       # retardo geométrico mínimo (mm de línea de más respecto a la rama 1)
+    objetivo = (float(p['desfase']) % 360)/360*lam_g
+    n = max(0, math.ceil((base - objetivo)/lam_g - 1e-9))
+    delta = objetivo + n*lam_g
+    hd = (delta - 2*Xr - d)/2
+    avisos = []
+    if n > 0:
+        avisos.append(tr('El camino mínimo de la rama 2 ya da {0:.0f}° de retardo de más: para llegar al desfase pedido se añaden {1} vuelta(s) de línea completa (λg = {2:.1f} mm).',
+                         base/lam_g*360, n, lam_g))
+    camino2 = [(0.0, yt), (-Xr, yt), (-Xr, y2 + hd), (0.0, y2 + hd), (0.0, y2)]
+    sup = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, yt), g.rectangulo(-wr/2, yt, wr/2, y1), g.engordar(camino2, wr),
+                       g.rectangulo(0.0, y1 - wp/2, L1/2, y1 + wp/2), g.rectangulo(0.0, y2 - wp/2, L1/2, y2 + wp/2)])
+    inf = unary_union([g.rectangulo(-wb/2, BORDE_COBRE, wb/2, y1 + wp/2), g.engordar(camino2, wb),
+                       g.rectangulo(-L1/2, y1 - wp/2, 0.0, y1 + wp/2), g.rectangulo(-L1/2, y2 - wp/2, 0.0, y2 + wp/2)])
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    refl, datos_refl = _reflector_sd(contorno, p, f_est)
+    cod_haz, haz = _haz_array_sd(2, d, float(p['desfase']), C0/f_est*1e3)
+    if refl and cod_haz != 'z':
+        avisos.append(tr('El reflector solo ayuda con el haz perpendicular a la placa; con este retardo el haz sale {0}.', haz))
+    info = _info(contorno, {'hueco_minimo_mm': round(d - wp, 2), 'pista_minima_mm': round(min(w50, wr, wp), 3),
+                            'radiador_mm': [round(L1, 2), round(d + wp, 2)], 'separacion_mm': round(d, 2),
+                            'retardo_mm': round(delta, 2), 'altura_sobre_dipolo2_mm': round(hd, 2), 'lambda_g_mm': round(lam_g, 2),
+                            'haz_estimado': haz, 'direccion_haz': cod_haz, 'avisos': avisos, **datos_refl})
+    return Antena(tipo='array_superdirectivo', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=ajuste.vacio(),
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info, reflector=refl)
+
+
+def _columna_sd(p, s, eps, N):
+    """Una columna de N dipolos antipodales en línea (eje y), a `separacion` mm unos de otros, con retardo progresivo: el elemento k va retrasado
+    k·`desfase` grados respecto al 0. El conector sube por un tronco (x = 0, desde y = BORDE_COBRE) hasta el dipolo 0; en su camino salen N − 1 ramas de
+    `z_rama` Ω hacia la izquierda (la de más arriba, la más corta, va al elemento 1; cada una sale más abajo cuanto mayor es su elemento, para no
+    cruzarse), suben por fuera de las puntas de los brazos de B.Cu y entran a su dipolo por debajo, a media separación. El retardo de cada rama sale
+    de la anchura de su lazo (más vueltas de λg si el mínimo ya lo pasa). Las ramas salen en serie sobre el tronco (no en un nodo): el reparto de
+    amplitud no es exactamente igual, sin validar. Devuelve los polígonos de F.Cu y B.Cu y los datos de la red."""
+    from . import tipos
+    L1, wp, d = p['largo'], p['ancho_pista'], p['separacion']
+    w50 = ancho_microstrip(50, s.er, s.h)
+    wr = ancho_microstrip(max(float(p['z_rama']), 30.0), s.er, s.h)
+    avisos = []
+    if wr < 0.2:
+        wr = 0.2
+        avisos.append(tr('Con z_rama = {0:g} Ω la línea sale de menos de 0,2 mm en este sustrato: se dibuja de 0,2 mm (su impedancia real es menor, las ramas en paralelo quedan por debajo de 50 Ω).', float(p['z_rama'])))
+    wb = max(p['ancho_boom'], w50 + 3*s.h, wr + 3*s.h)
+    if d < wb + wp + 0.8:
+        raise ValueError(tr('Con {0} dipolos la separación ({1:g} mm) debe ser al menos el ancho del boom más el de las tiras más 0,8 mm ({2:g} mm): reduce el ancho del boom.',
+                            N, d, wb + wp + 0.8))
+    f_est = tipos.estimar_f('array_superdirectivo', p, s.nombre)
+    lam_g = C0/f_est*1e3/math.sqrt(eps_eff_microstrip(s.er, s.h, wr))
+    sep_x = wr + 3.0                                                 # hueco entre los verticales de ramas contiguas
+    paso_y = wr + 2.0                                                # y entre salidas de ramas contiguas del tronco
+    y_bajo = BORDE_COBRE + max(9.0, wb/2 + 1.0)                      # las vías del conector llegan a ~7,5 mm: la línea fina empieza después
+    y_sale = {k: y_bajo + (N - 1 - k)*paso_y for k in range(1, N)}    # la rama de mayor k sale más abajo
+    y0 = max(BORDE_COBRE + p['largo_alimentacion'], y_sale[1] + wb/2 + wp/2 + 1.0)
+    ys = [y0 + k*d for k in range(N)]
+    h = d/2
+    Xr, ant = {}, None
+    for k in range(1, N):
+        minimo = L1/2 + wb/2 + 2.5 if ant is None else ant + sep_x
+        objetivo = (k*float(p['desfase']) % 360)/360*lam_g
+        n = max(0, math.ceil((k*d + 2*minimo - objetivo)/lam_g - 1e-9))
+        Xr[k] = (objetivo + n*lam_g - k*d)/2
+        ant = Xr[k]
+        if n > 0:
+            avisos.append(tr('La rama del dipolo {0} necesita {1} vuelta(s) de línea completa (λg = {2:.1f} mm) para dar el retardo pedido.', k + 1, n, lam_g))
+    sup_p = [g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_bajo), g.rectangulo(-wr/2, y_bajo, wr/2, ys[0]),
+             g.rectangulo(0.0, ys[0] - wp/2, L1/2, ys[0] + wp/2)]
+    inf_p = [g.rectangulo(-wb/2, BORDE_COBRE, wb/2, ys[0] + wp/2), g.rectangulo(-L1/2, ys[0] - wp/2, 0.0, ys[0] + wp/2)]
+    for k in range(1, N):
+        cam = [(0.0, y_sale[k]), (-Xr[k], y_sale[k]), (-Xr[k], ys[k] - h), (0.0, ys[k] - h), (0.0, ys[k])]
+        sup_p += [g.engordar(cam, wr), g.rectangulo(0.0, ys[k] - wp/2, L1/2, ys[k] + wp/2)]
+        inf_p += [g.engordar(cam, wb), g.rectangulo(-L1/2, ys[k] - wp/2, 0.0, ys[k] + wp/2)]
+    return {'sup': unary_union(sup_p), 'inf': unary_union(inf_p), 'avisos': avisos, 'lam_g': lam_g, 'w50': w50, 'wr': wr, 'wb': wb, 'sep_x': sep_x,
+            'ancho_izq': Xr[N - 1] + wb/2, 'retardos': [round(k*d + 2*Xr[k], 2) for k in range(1, N)]}
+
+
+def _generar_array_sd_n(p, s, eps):
+    """Array superdirectivo de N × `columnas` dipolos (N = `elementos`, 2 a 4; ver `_columna_sd`). Con `columnas` = 2, una T de dos líneas de 100 Ω sale
+    del conector hacia los troncos de las dos columnas. `espejo` = 0: la columna de la derecha es la de la izquierda trasladada (los lazos de una
+    quedan frente a los brazos de la otra, así que la separación mínima es grande). `espejo` = 1: la de la derecha es la imagen especular, con los
+    lazos hacia fuera y los brazos hacia el centro (separación libre, por defecto ~λ0/2); espejo = 2: la imagen especular con los lazos hacia el centro (el lado de la red de alimentación) y los brazos hacia fuera; sus brazos de F.Cu y B.Cu cambian de lado, así que su
+    corriente va invertida, y se compensa con λg/2 de línea de más en su lado de la T (el nodo se desplaza λg/4 hacia la otra columna)."""
+    from shapely import affinity
+    from . import tipos
+    N = int(p['elementos'])
+    L1, wp, d = p['largo'], p['ancho_pista'], p['separacion']
+    col = _columna_sd(p, s, eps, N)
+    w50, wb, sep_x, avisos = col['w50'], col['wb'], col['sep_x'], list(col['avisos'])
+    extra = {}
+    if int(p.get('columnas', 1)) < 2:
+        sup, inf = col['sup'], col['inf']
+    else:
+        espejo = int(p.get('espejo', 0))
+        f_est = tipos.estimar_f('array_superdirectivo', p, s.nombre)
+        wt = ancho_microstrip(100.0, s.er, s.h)
+        wbt = max(wb, wt + 3*s.h)
+        lam_t = C0/f_est*1e3/math.sqrt(eps_eff_microstrip(s.er, s.h, wt))
+        dx_min = {0: L1/2 + col['ancho_izq'] + 3.0, 1: L1 + 4.0, 2: 2*col['ancho_izq'] + 3.0}[espejo]
+        dx_p = float(p.get('separacion_columnas', 0))
+        dx = max(dx_min, dx_p if dx_p > 0 else (C0/f_est*1e3/2 if espejo == 1 else dx_min))
+        if dx_p > 0 and dx > dx_p + 1e-9:
+            avisos.append(tr('La separación entre columnas se sube a {0:.1f} mm, el mínimo para que no se toquen.', dx))
+        if espejo == 1:                                              # el nodo de la T se desplaza λg/4: λg/2 de diferencia entre los dos lados
+            xa, xb = -(dx/2 - lam_t/4), dx/2 + lam_t/4
+        elif espejo == 2:                                            # la izquierda es la reflejada y lleva la línea más larga
+            xa, xb = -(dx/2 + lam_t/4), dx/2 - lam_t/4
+        else:
+            xa, xb = -dx/2, dx/2
+        if min(-xa, xb) < wbt + 2.0:
+            raise ValueError(tr('La separación entre columnas ({0:.1f} mm) es demasiado pequeña para la T de alimentación: aumenta `separacion_columnas`.', dx))
+        y_t = BORDE_COBRE + max(9.0, wbt/2 + 1.0)                    # tras las vías del conector
+        dy = y_t - BORDE_COBRE
+        def _col(x, refl):
+            return tuple(affinity.translate(affinity.scale(c, -1.0, 1.0, origin=(0, 0)) if refl else c, x, dy) for c in (col['sup'], col['inf']))
+        izq, der = _col(xa, espejo == 2), _col(xb, espejo == 1)
+        sup = unary_union([g.rectangulo(-w50/2, BORDE_COBRE, w50/2, y_t + wt/2), g.rectangulo(xa, y_t - wt/2, xb, y_t + wt/2), izq[0], der[0]])
+        inf = unary_union([g.rectangulo(-wbt/2, BORDE_COBRE, wbt/2, y_t + wbt/2), g.rectangulo(xa, y_t - wbt/2, xb, y_t + wbt/2), izq[1], der[1]])
+        extra = {'columnas': 2, 'espejo': espejo, 'separacion_columnas_mm': round(xb - xa, 1), 'lambda_g_T_mm': round(lam_t, 2)}
+    contorno, sup, inf = _placa_por_linea(sup, inf, p)
+    if abs(float(p['z_rama'])/N - 50) > 25:
+        avisos.append(tr('Con {0} ramas en paralelo, z_rama debería ser unos {1} Ω para dar 50 Ω.', N, 50*N))
+    f_ref = tipos.estimar_f('array_superdirectivo', p, s.nombre)
+    refl, datos_refl = _reflector_sd(contorno, p, f_ref)
+    cod_haz, haz = _haz_array_sd(N, d, float(p['desfase']), C0/f_ref*1e3)
+    if refl and cod_haz != 'z':
+        avisos.append(tr('El reflector solo ayuda con el haz perpendicular a la placa; con este retardo el haz sale {0}.', haz))
+    info = _info(contorno, {'hueco_minimo_mm': round(min(d - wp, sep_x), 2), 'pista_minima_mm': round(min(w50, col['wr'], wp), 3),
+                            'radiador_mm': [round(L1, 2), round((N - 1)*d + wp, 2)], 'separacion_mm': round(d, 2),
+                            'elementos': N, 'lambda_g_mm': round(col['lam_g'], 2), 'retardos_mm': col['retardos'], 'haz_estimado': haz,
+                            'direccion_haz': cod_haz, 'avisos': avisos, **extra, **datos_refl})
+    return Antena(tipo='array_superdirectivo', parametros=dict(p), capas={'F.Cu': sup, 'B.Cu': inf}, ajuste=ajuste.vacio(),
+                  radiador=unary_union([sup, inf]), contorno=contorno, zona_libre=contorno, puerto=_puerto_linea(w50), info=info, reflector=refl)
+
+
+
 from . import rfid                       # noqa: E402  (RFID: bobina de LF/HF y etiqueta UHF)
 generar_bobina = rfid.generar_bobina
 generar_etiqueta = rfid.generar_etiqueta
 
-TIPOS = {'dipolo_plegado': 'plegado', 'moxon': 'moxon', 'lpda': 'lpda', 'antena_ranura': 'ranura', 'espiral': 'espiral', 'torniquete': 'torniquete',
+TIPOS = {'dipolo_plegado': 'plegado', 'dipolo_bigotes': 'bigotes', 'moxon': 'moxon', 'lpda': 'lpda', 'antena_ranura': 'ranura', 'espiral': 'espiral', 'torniquete': 'torniquete',
          'monopolo_uwb': 'uwb', 'uwb_cpw': 'uwb_cpw', 'parche_cp': 'parche_cp', 'array_serie': 'array_serie', 'antena_siw': 'siw',
-         'bobina_nfc': 'bobina', 'etiqueta_uhf': 'etiqueta'}
+         'bobina_nfc': 'bobina', 'etiqueta_uhf': 'etiqueta', 'superdirectiva': 'superdirectiva',
+         'yagi_supergain': 'yagi_supergain', 'huygens_planar': 'huygens',
+         'bucles_superdirectivos': 'bucles', 'array_superdirectivo': 'array_sd'}
 
 
 def estimar_f(clave, p, er, eps, h=1.6):
@@ -575,8 +1095,18 @@ def estimar_f(clave, p, er, eps, h=1.6):
         return estimar_f_array_serie(p, er, h)
     if clave == 'antena_siw':
         return estimar_f_siw(p, er)
+    if clave in ('superdirectiva', 'yagi_supergain'):
+        return estimar_f_superdirectiva(p, eps)
+    if clave == 'huygens_planar':
+        return estimar_f_huygens(p, eps)
+    if clave == 'bucles_superdirectivos':
+        return estimar_f_bucles(p, er, h)
+    if clave == 'array_superdirectivo':
+        return estimar_f_array_sd(p, eps)
     if clave == 'dipolo_plegado':
         return estimar_f_plegado(p, eps)
+    if clave == 'dipolo_bigotes':
+        return estimar_f_bigotes(p, eps)
     if clave == 'moxon':
         return estimar_f_moxon(p, eps)
     if clave == 'lpda':

@@ -93,6 +93,8 @@ def _radiacion(r):
 
 def _bloqueo():
     """Un solo barrido con GPU a la vez: archivo de bloqueo que espera si otro lo tiene."""
+    if os.environ.get('ANTENAS_GPU_PARALELO') == '1':        # varios barridos a la vez en la GPU (solo si caben y no se estorban)
+        return None
     ruta = os.path.join(os.environ.get('LOCALAPPDATA', RAIZ), 'antenas', 'gpu.lock')
     while True:
         try:

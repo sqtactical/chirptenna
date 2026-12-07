@@ -169,7 +169,7 @@ def generar(texto):
         'comprobaciones': [(n, tr(m)) for n, m in comprobaciones],
         'visibles': presentacion.parametros_visibles(clave, p),
         'basicos': guia.basicos(clave, p),
-        'serigrafia': presentacion.lineas_serigrafia(s, clave, f_MHz, e.get('nombre', '')),
+        'serigrafia': presentacion.lineas_serigrafia(s, clave, f_MHz, e.get('nombre', ''), None, a.info, bool(a.reflector)),
         'descripcion': tr(tipos.CATALOGO[clave].descripcion),
     })
 
@@ -222,8 +222,8 @@ def exportar(texto):
     extra, salida = '', io.BytesIO()
     with tempfile.TemporaryDirectory() as tmp:
         placa = os.path.join(tmp, f'{nombre}.kicad_pcb')
-        seri = exp.placa_kicad(a, placa, titulo, presentacion.lineas_serigrafia(s, clave, f_MHz, nombre),
-                               None if modo_logo == 'ninguno' else modo_logo)
+        seri = exp.placa_kicad(a, placa, titulo, presentacion.lineas_serigrafia(s, clave, f_MHz, nombre, None, a.info, bool(a.reflector)),
+                               None if modo_logo == 'ninguno' else modo_logo, bool(s.get('haz')))
         archivos = [(placa, f'{nombre}.kicad_pcb')]
         huella = os.path.join(tmp, 'Antenas.pretty', f'{nombre}.kicad_mod')
         exp.huella_kicad(a, huella, nombre)
@@ -249,8 +249,8 @@ def exportar(texto):
         for m in a.modulos:
             # Colineal modular: una placa por módulo distinto (la primera lleva el conector); la de arriba es la cadena entera
             mp = os.path.join(tmp, f'{nombre}_{m["nombre"]}.kicad_pcb')
-            exp.placa_kicad(m['antena'], mp, titulo, presentacion.lineas_serigrafia(s, clave, f_MHz, nombre),
-                            None if modo_logo == 'ninguno' else modo_logo)
+            exp.placa_kicad(m['antena'], mp, titulo, presentacion.lineas_serigrafia(s, clave, f_MHz, nombre, None, a.info, bool(a.reflector)),
+                            None if modo_logo == 'ninguno' else modo_logo, bool(s.get('haz')))
             archivos.append((mp, f'{nombre}_{m["nombre"]}.kicad_pcb'))
             extra += f'  {nombre}_{m["nombre"]}.kicad_pcb   ' + tr('Placa a fabricar: {0} unidad(es); se unen por el canto.', m['cantidad']) + '\n'
         try:

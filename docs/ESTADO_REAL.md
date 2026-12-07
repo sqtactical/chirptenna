@@ -9,7 +9,7 @@
 
 ## Tipos de antena
 
-47 tipos: **19 validados en simulación**, 20 pendientes de validación y 8 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
+53 tipos: **24 validados en simulación**, 20 pendientes de validación y 9 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
 
 ### Validados en simulación
 
@@ -17,11 +17,14 @@
 |---|---|---|
 | Antena F invertida (J-pole en F) | `ifa` | Validada en simulación (de 868 MHz a 5,8 GHz) |
 | Antena PIFA (F invertida plana) | `pifa` | Validada en simulación (868 MHz, 2,4 y 5,8 GHz) |
+| Array superdirectivo de dos dipolos alimentados | `array_superdirectivo` | Validado en simulación a 2,4 GHz solo con reflector y 4 dipolos en PTFE ZYF265D de 1,52 mm (07-12): −20,6 dB, 11,8 dBi, η 97 %; en FR4 η 60 %; sin reflector no funciona; sin medir |
 | Colineal de dipolos en serie (línea microstrip) | `colineal_dipolos` | Validada en simulación (2,4 GHz) |
 | Dipolo bowtie (pajarita) | `dipolo_bowtie` | Validada en simulación (bowtie y bowtie de Sierpinski; de 868 MHz a 5,8 GHz) |
 | Dipolo con manga (sleeve) | `dipolo_sleeve` | Validada en simulación (de 868 MHz a 5,8 GHz) |
+| Dipolo de bigotes (abanico) | `dipolo_bigotes` | Validado en simulación a 2,4 GHz (06-12): 5 bigotes por lado, comprobado con malla fina; sin medir |
 | Dipolo impreso (recto o de Koch) | `dipolo` | Validada en simulación (recto y Koch; de 868 MHz a 5,8 GHz) |
 | Dipolo plegado | `dipolo_plegado` | Validado en simulación a 2,4 GHz: −16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %; sin medir |
+| Fuente de Huygens planar (dipolo + bucle) | `huygens_planar` | Validada en simulación a 2,4 GHz en FR4 (07-12) solo con el bucle parásito: −16,9 dB, 4,4 dBi, η 91 %, haz hacia +y; el bucle conectado no funciona; sin medir |
 | J-pole de Koch (fractal) | `jpole_koch` | Validada en simulación (868 MHz y 1,2 GHz; 2,4 GHz casi) |
 | J-pole impresa | `jpole` | Validada en simulación (de 868 MHz a 2,4 GHz) |
 | Log-periódica de dipolos | `lpda` | Validada en simulación a 2,4 GHz: −22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %; sin medir |
@@ -32,8 +35,10 @@
 | Monopolo recto (referencia) | `monopolo_recto` | Validada en simulación (de 868 MHz a 5,8 GHz) |
 | Panel de dipolos 2×2 / 4×4 sobre reflector (directivo) | `panel_dipolos` | Validada en simulación (2×2 con dipolos o Sierpinski, 2,4 GHz) |
 | Parche rectangular (referencia) | `parche_rectangular` | Validada en simulación (banda estrecha; a 5,8 GHz con ranura) |
+| Superdirectiva de dos tiras | `superdirectiva` | Validada en simulación a 2,4 GHz en FR4 (07-12): −24,7 dB, 5,9 dBi, η 86 %, haz hacia −y (carga inductiva); sin medir |
 | Vivaldi antipodal | `vivaldi` | Validada en simulación (2,4 GHz en dos perfiles, banda ancha y alta ganancia; 5,8 GHz) |
 | Yagi impresa de doble cara con boom (directiva) | `yagi_boom` | Validada en simulación con elementos rectos (868 MHz, 2,4 y 5,8 GHz) |
+| Yagi supergain (directores muy juntos) | `yagi_supergain` | Validada en simulación a 2,4 GHz (06-12): −12,4 dB, banda 2365–2535 MHz, 5,7 dBi, η 89 %, haz hacia delante; sin medir |
 
 ### Pendientes de validación
 
@@ -66,6 +71,7 @@
 |---|---|---|
 | Colineal coaxial impresa (COCO) | `colineal_coco` | No adapta bien ni radia con eficiencia en FR4 (−4 dB, η 24–35 %) |
 | Monopolo de Hilbert | `monopolo_hilbert` | No funciona sin red en π |
+| Par de bucles superdirectivo | `bucles_superdirectivos` | Simulada (06-12): R de entrada de 2–9 Ω, no adapta; sin medir |
 | Parche circular (doble alimentación) | `parche_cp` | No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar |
 | Parche con parásito acoplado (alternativa plana al apilado) | `parche_apilado` | No adapta en simulación (−0,6 dB, η 7 %) |
 | Parche con ranura en U | `parche_ranura` | No adapta en FR4 (02-12): mejor de 45 puntos −4,1 dB, η 29 %; falta probarlo en PTFE |

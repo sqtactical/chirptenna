@@ -93,8 +93,14 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 | Antena F invertida (J-pole en F) y PIFA | monopolo | ✅ validadas en simulación (868 MHz, 1,2 GHz, 2,4 y 5,8 GHz) |
 | Dipolo con manga (sleeve) | monopolo | ✅ validado en simulación (de 868 MHz a 5,8 GHz) |
 | Vivaldi antipodal | vivaldi | ✅ validado en simulación a 2,4 GHz con dos perfiles: banda ancha (−28,8 dB, 1,5–2,8 GHz, 3,9 dBi) y alta ganancia (−12,9 dB, 2,2–2,6 GHz, 6,1 dBi); 5,8 GHz −12,3 dB (diseño anterior) |
+| Dipolo de bigotes | dipolo_bigotes | ✅ 3 o 5 bigotes por lado en abanico (central recto, los demás abiertos y curvados); simulado a 2,4 GHz (mejor diseño con 5 bigotes, comprobado con malla fina); sin medir |
 | Dipolo plegado | dipolo_plegado | ✅ validado en simulación a 2,4 GHz (−16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %), sin medir |
 | Log-periódica de dipolos | lpda | ✅ validada en simulación a 2,4 GHz (−22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %), sin medir |
+| Superdirectiva de dos tiras | superdirectiva | ✅ dipolo excitado más una tira parásita cargada con una bobina a 0,25 λ; simulada a 2,4 GHz en FR4 (−24,7 dB, 5,9 dBi, η 86 %, haz hacia el lado opuesto al parásito); sin medir |
+| Yagi supergain | yagi_supergain | ✅ dipolo excitado y 1–4 directores a 0,08–0,15 λ, continuos o con condensador; simulada a 2,4 GHz (−12,4 dB, 5,7 dBi, η 89 %, banda de ~170 MHz, haz hacia delante); sin medir |
+| Fuente de Huygens planar | huygens_planar | ✅ dipolo + bucle parásito cargado con una bobina: cardioide de ~4–5 dBi en poco espacio; simulada a 2,4 GHz (−16,9 dB, 4,4 dBi, η 91 %, haz hacia +y); el bucle conectado (Egyptian axe) no funciona; sin medir |
+| Par de bucles superdirectivo | bucles_superdirectivos | ❌ no funciona en simulación: la R de entrada sale de 2–9 Ω y no adapta |
+| Array superdirectivo de dos dipolos | array_superdirectivo | ✅ solo con reflector: 4 dipolos en PTFE de 1,52 mm, simulado a 2,4 GHz (−20,6 dB, 11,8 dBi, η 97 %, haz a ~20° del cénit, sensible a la malla); en FR4 η 60 %; en el plano sin reflector no funciona; sin medir |
 | Moxon | moxon | 🧪 simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (alimentación frontal, reflector aislado) −16,9 dB, 5,6 dBi, F/B 19 dB; sin medir |
 | Antena de ranura (en la masa) | antena_ranura | 🧪 simulada a 2,4 GHz: −10,7 dB justos, 4,7 dBi, η 73 % |
 | Espiral de Arquímedes (con bobina en serie) | espiral | 🧪 simulada a 2,4 GHz (radio 27,7 mm): razón axial 0,9 dB, η 86 %; con una bobina de 3,5 nH en serie −19,8 dB (por circuito, sin comprobar en FDTD ni medida) |

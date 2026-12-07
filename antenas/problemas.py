@@ -42,6 +42,12 @@ ESTADO = {
     'bucle': ('pendiente', 'Simulado (868 MHz y 2,4 GHz): adapta con la red en L calculada; η ~40–50 %, banda estrecha'),
     'jpole_koch': ('validada', 'Validada en simulación (868 MHz y 1,2 GHz; 2,4 GHz casi)'),
     'array_fase': ('pendiente', 'Sin simular ni validar (dos dipolos con línea de retardo)'),
+    'dipolo_bigotes': ('validada', 'Validado en simulación a 2,4 GHz (06-12): 5 bigotes por lado, comprobado con malla fina; sin medir'),
+    'superdirectiva': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (07-12): −24,7 dB, 5,9 dBi, η 86 %, haz hacia −y (carga inductiva); sin medir'),
+    'yagi_supergain': ('validada', 'Validada en simulación a 2,4 GHz (06-12): −12,4 dB, banda 2365–2535 MHz, 5,7 dBi, η 89 %, haz hacia delante; sin medir'),
+    'huygens_planar': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (07-12) solo con el bucle parásito: −16,9 dB, 4,4 dBi, η 91 %, haz hacia +y; el bucle conectado no funciona; sin medir'),
+    'bucles_superdirectivos': ('no_funciona', 'Simulada (06-12): R de entrada de 2–9 Ω, no adapta; sin medir'),
+    'array_superdirectivo': ('validada', 'Validado en simulación a 2,4 GHz solo con reflector y 4 dipolos en PTFE ZYF265D de 1,52 mm (07-12): −20,6 dB, 11,8 dBi, η 97 %; en FR4 η 60 %; sin reflector no funciona; sin medir'),
     'dipolo_plegado': ('validada', 'Validado en simulación a 2,4 GHz: −16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %; sin medir'),
     'moxon': ('pendiente', 'Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados'),
     'lpda': ('validada', 'Validada en simulación a 2,4 GHz: −22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %; sin medir'),
@@ -71,6 +77,37 @@ def estado(clave):
 
 # Problemas que no dependen de los parámetros
 FIJOS = {
+    'dipolo_bigotes': [
+        ('aviso', 'Sin medir. Los valores por defecto (5 bigotes, abanico de 22,6°, curvatura de 77,5°, bigote exterior al 88 %) son los del mejor diseño simulado a 2,4 GHz en FR4 con pista de 2,3 mm; '
+                  'a otra banda o sustrato hay que centrar simulando. Con 5 bigotes por lado los vecinos se acoplan y la frecuencia se mueve.'),
+    ],
+    'superdirectiva': [
+        ('aviso', 'Simulada a 2,4 GHz en FR4 (07-12): con los valores por defecto (carga inductiva de +60 Ω, parásito al 80 %, separación de 30 mm) el parásito hace de reflector y el haz sale hacia −y '
+                  '(hacia el lado opuesto a él): −24,7 dB, 5,9 dBi, η 86 % con malla de 0,25 mm. Con malla de 0,2 mm la bobina concentrada hace divergir la simulación: tomar con cautela cualquier valor fino. '
+                  'Con la carga capacitiva el haz sale hacia +y, con menos ganancia.'),
+        ('aviso', 'El componente de carga se simula como elemento concentrado: la FDTD no es fiable con C ≥ 2 pF ni L < 1 nH (lección 77). Una tolerancia de ±10 % '
+                  'en su valor casi no mueve la ganancia, pero el cobre del hueco y la soldadura sí cuentan.'),
+    ],
+    'yagi_supergain': [
+        ('aviso', 'Simulada a 2,4 GHz en FR4 (06-12), solo con la malla de 0,2–0,3 mm: con 0,4 mm baja a −9 dB y la frecuencia cae un 2,5 %. Los valores por defecto (2 directores, '
+                  'carga de −65 Ω ≈ 1 pF) son los del mejor punto; en otras bandas hay que centrar largo y carga simulando. Con la carga en 0 son tiras continuas, con menos ganancia y banda. '
+                  'La carga admite ±10 Ω. Con 3 o 4 directores la ganancia sube solo 0,3–0,5 dB (6,0 dBi). A 868 MHz funciona (largo 141 mm, −27 dB, 5,5–5,7 dBi); '
+                  'a 5,8 GHz adapta (−18 dB, 5,3 dBi) pero el haz sale hacia atrás y abajo.'),
+    ],
+    'huygens_planar': [
+        ('aviso', 'Simulado a 2,4 GHz en FR4 (07-12) solo con el bucle parásito y la carga inductiva por defecto (+150 Ω): −16,9 dB, 4,4 dBi, η 91 %, haz hacia +y (hacia el bucle). Con más carga (220 Ω) '
+                  'la ganancia sube a 5,3 dBi y la adaptación baja a −12 dB; con X ≥ 150 Ω la FDTD con elementos concentrados es poco fiable. La opción «conectado» (Egyptian axe) no funciona (R de entrada de ~7 Ω).'),
+    ],
+    'bucles_superdirectivos': [
+        ('aviso', 'No funciona: en simulación la resistencia de entrada sale de 2–9 Ω y no adapta ni con redes en L razonables. Se deja por si alguien lo prueba con otro sustrato. '
+                  'El bucle excitado resuena con la capacidad del solape entre caras, que depende del grosor y la εr reales.'),
+    ],
+    'array_superdirectivo': [
+        ('aviso', 'Válido solo con reflector (haz perpendicular a la placa). Los valores por defecto son 4 dipolos en PTFE ZYF265D de 1,52 mm a 2,4 GHz: −20,6 dB, 11,8 dBi, η 97 %, haz a ~20° del cénit; '
+                  'depende de la malla (otro paso da −13 a −22 dB y la resonancia se mueve entre 2390 y 2600 MHz). En FR4 la eficiencia baja al 60 % (10 dBi, η 61 %); con 2 dipolos y reflector da 9,1–9,3 dBi (η 85 % en FR4, 99 % en PTFE).'),
+        ('aviso', 'En el plano (sin reflector, haz hacia +y) no funciona: el camino de la rama 2 ya da 468° y la fase real no sigue a `desfase`. Con 2 columnas el S11 queda en −8 dB. '
+                  'Las ramas en paralelo dan 50 Ω solo si cada dipolo presenta ~100 Ω.'),
+    ],
     'dipolo_plegado': [
         ('aviso', 'Sin simular ni medir. La impedancia del lazo (~290 Ω) y el transformador λ/4 son teóricos: hay que centrar simulando. El lazo queda en cortocircuito '
                   'en continua (vivo a masa por la vía) y se exporta con todo el cobre a masa, como la Yagi de dipolo plegado.'),

@@ -89,6 +89,10 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
 4. **Medidas en los textos (hecho el 24-11)**: interfaz, web, LÉEME del zip, `MANUAL`, `CONTRIBUTING` y README ya dicen
    «casi todo validado solo en simulación» y citan las medidas. Al medir más placas, actualizar esas frases, la tabla
    «Problemas conocidos» de los README y `docs/desarrollo/placas_pedidas_2G4.md`.
+4b. **Superdirectivas (cerradas el 07-12, todo en simulación, sin medir)**: validadas `superdirectiva` (X > 0, haz −y), `yagi_supergain` (2,4 GHz, 868 MHz; a 5,8 GHz el haz sale atrás),
+   `huygens_planar` (solo bucle parásito) y `array_superdirectivo` (solo con reflector; 4 dipolos en PTFE de 1,52 mm: −20,6 dB, 11,8 dBi, η 97 %); «no funciona»: `bucles_superdirectivos`,
+   el «Egyptian axe» y el array en el plano. Dipolo de bigotes con los valores de VBIG5. Detalle y trampas (óptimo dependiente de la malla, caché de 28 GB) en la lección 98 de `CLAUDE.md`.
+   Pendiente: mirar el S11 del array en toda la banda y comprobar con malla fina si el haz inclinado ~20° es físico; las `K_*` siguen sin calibrar; ajustar los defaults a otras bandas.
 5. **Capturas del README**: rehechas el 24-11 (`capturas_readme.py --lanzador herramientas/lanzar_app_claude.py`).
 6. Otras ideas y tareas sin fecha: ROADMAP («Ideas a más largo plazo» y fases 2–5).
 

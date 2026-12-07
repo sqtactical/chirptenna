@@ -29,9 +29,10 @@ def main():
     ap.add_argument('--sep', type=float, default=6.25, help='separación entre ranuras consecutivas [mm]')
     ap.add_argument('--desp', type=float, default=0.6)
     ap.add_argument('--largo-ranura', type=float, default=11.2)
+    ap.add_argument('--tand', type=float, default=0.0022, help='tanδ del sustrato (0 para ver si las pérdidas dieléctricas explican η)')
     ap.add_argument('--etiqueta', default='replica_siw')
     a = ap.parse_args()
-    nombre = materiales.nombre_personalizado(10.2, 0.0022, 0.63)
+    nombre = materiales.nombre_personalizado(10.2, a.tand, 0.63)
     S = materiales.sustrato_por_nombre(nombre)
     p = tipos.dimensionar('antena_siw', F, {}, nombre)
     p.update(ancho_guia=a.ancho, elementos=4, largo_ranura=a.largo_ranura, ancho_ranura=0.5, desplazamiento=a.desp, paso_via=1.9,
@@ -39,7 +40,10 @@ def main():
     # λg/2 a 5 GHz con la fórmula de la guía (la del generador usa su propia f de diseño)
     lam0 = 299.792458/5.0
     lam_g = lam0/math.sqrt(S.er - (lam0/(2*a.ancho))**2)
-    p['factor_separacion'] = a.sep/(lam_g/2)
+    # el generador calcula λg con SU f de diseño (1,35 × la de corte), no con 5 GHz: el factor debe salir de esa λg o la separación no es la pedida
+    lam_gen = 299792458/planares.estimar_f_siw(p, S.er)*1e3
+    lam_g_gen = lam_gen/math.sqrt(max(S.er - (lam_gen/(2*a.ancho))**2, 0.05))
+    p['factor_separacion'] = a.sep/(lam_g_gen/2)
     print(f'λg(5 GHz) = {lam_g:.2f} mm, λg/2 = {lam_g/2:.2f} mm, separación pedida {a.sep} mm, factor {p["factor_separacion"]:.3f}', flush=True)
     ant = tipos.generar('antena_siw', p, nombre)
     print('info:', {k: ant.info.get(k) for k in ('ancho_linea_50ohm_mm', 'separacion_ranuras_mm', 'numero_vias', 'avisos')}, flush=True)

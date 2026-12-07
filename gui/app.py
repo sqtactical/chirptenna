@@ -1973,7 +1973,9 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
         r = None
         if s.get('sim') and estado['diseno'] and not estado['sucio']:
             r = biblioteca.leer_simulacion(estado['diseno'], solo_resultado=True)
-        return presentacion.lineas_serigrafia(s, estado['clave'], estado['f_MHz'], nombre_actual(), r)
+        a = estado['antena']
+        return presentacion.lineas_serigrafia(s, estado['clave'], estado['f_MHz'], nombre_actual(), r,
+                                              a.info if a is not None else None, bool(a is not None and a.reflector))
 
     def mostrar_serigrafia():
         seri_vista.clear()
@@ -2237,7 +2239,7 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
             titulo = tr('{0} {1} MHz', tr(tipos.CATALOGO[a.tipo].nombre).split(' (')[0], a.info.get('f_estimada_MHz'))
             modo_logo = estado['serigrafia'].get('logo', 'grande')
             r = exportar.exportar_todo(a, carpeta, nombre, titulo, etiqueta=lineas_serigrafia(),
-                                       logo=None if modo_logo == 'ninguno' else modo_logo)
+                                       logo=None if modo_logo == 'ninguno' else modo_logo, flecha=bool(estado['serigrafia'].get('haz')))
         except Exception as ex:
             ui.notify(tr('Error al exportar: {0}', ex), type='negative', multi_line=True)
             return

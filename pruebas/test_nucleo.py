@@ -245,6 +245,8 @@ def test_dimensionar_estimar(clave, f_obj):
     p = tipos.dimensionar(clave, f_obj)
     if '_aviso' in p:
         pytest.skip('fuera de los límites del tipo a esta banda')
+    if any(abs(f_obj/1e6 - f_mhz)/f_mhz <= 0.02 for _, f_mhz in tipos.DISENOS_SIMULADOS.get(clave, {})):
+        pytest.skip('diseño simulado (tipos.DISENOS_SIMULADOS): la fórmula no lo reproduce a propósito')
     p = {k: v for k, v in p.items() if not k.startswith('_')}
     f = tipos.estimar_f(clave, p)
     assert abs(f - f_obj)/f_obj <= 0.01
