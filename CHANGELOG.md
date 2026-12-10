@@ -5,6 +5,24 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+## [0.7.0-alpha] · 2026-12-10
+
+*English summary (0.7.0-alpha): thirteen new patch and printed-antenna types inspired by RFLab (probe-fed, disc, truncated and nearly-square circular patches, E, gap, triangular, quarter-wave shorted, ILA, MIFA, dual-band monopole, plus U-slot and annular slot, which do not work), optimised with a Bayesian search in FR4 at 2.4 GHz (probe patch −17.6 dB, disc −20.5 dB, ILA −17.2 dB, MIFA −15.9 dB); RFID types (13.56 MHz NFC coil, UHF tag); validated superdirective and whisker types; Moxon with front feed; J-pole optimisation per Koch iteration; receive-only quadrifilar helix feed network. Everything is still simulation-only: the new types have not been measured. The U-slot patch, the annular slot and the straight quasi-Yagi (best −7.3 dB) do not reach −10 dB.*
+
+### Tipos nuevos (09/10-12)
+
+- **Trece tipos de parche y antena** (`antenas/parches_directos.py`, estudio en `docs/desarrollo/rflab_estudio.md`): parche con sonda, disco, CP truncado, casi cuadrado, U, E, gap, triangular, λ/4 con vías, ranura anular, ILA, MIFA y monopolo bibanda. La resistencia de borde de libro no vale en FR4 (las pérdidas la bajan a ~105 Ω): `r_con_perdidas`. En FR4 de 1,6 mm a 2,4 GHz (simulado): sonda −17,6 dB, disco −20,5 dB, CP truncado −13,0 dB (RHCP, AR 2,7 dB), casi cuadrado −22,3 dB (AR 3,3 dB), triangular −15,0 dB, E −13,8 dB, ILA −17,2 dB, MIFA −15,9 dB. No funcionan: parche U (mejor −5,6 dB) y ranura anular (−5,9 dB); λ/4 con vías y gap quedan pendientes.
+- `barrido.py --modo bayes` con `--ar-max` y `--eta-min` (penalizan razón axial y eficiencia) y los diseños optimizados en `tipos.DISENOS_SIMULADOS`.
+- **RFID**: bobina NFC de 13,56 MHz (formas rectangular, redonda y octogonal, placa ID-1 o disco) y etiqueta UHF de 868/915 MHz.
+- **Superdirectivas y bigotes** validados en simulación; Moxon con alimentación frontal; cantenna con ganancia en openEMS (8,1 dBi).
+- **J-pole recta y de Koch**: optimización por iteración y verificación con cuatro mallas y cable (lección 96).
+- Hélice cuadrifilar solo RX: red de alimentación, ruido, tolerancia y efecto de una carcasa de PLA.
+- Cupón: simulaciones de la placa B y de los stubs. Medidas del pedido de 2,4 GHz.
+
+### Documentación
+
+- Lección 99, traducciones en/fr/de de los textos nuevos (sin revisión nativa), tablas de los dos README y `docs/ESTADO_REAL.md`.
+
 - **Hélice cuadrifilar en flex: red de alimentación (28-11).** `antenas/red_cuadrifilar.py` (circuito: red L con valores E24, eficiencia con Q finito, desbalance y razón axial) y `herramientas/red_cuadrifilar.py` (simula la QHA con dos puertos, diseña la red y la evalúa). Con D 32 mm y ¼ de vuelta (`k` 0,59, a izquierdas = RHCP) cada dipolo da 15,05 + j5,23 Ω: bobina de 1,8 nH en serie + condensador de 3,0 pF en derivación (híbrido de 90° ideal) llevan la eficiencia de adaptación de 0,71 a 0,96, S11 del dipolo ≤ −10 dB de 1556 a 1594 MHz y razón axial de 0 dB en el cénit, ≈ 3 dBi RHCP. El tipo `helice_cuadrifilar` pasa a esos valores por defecto (antes D 14 mm, 0,5 vueltas y 42 mm de alto, con R de entrada de 2 Ω), `K_QHA` = 0,586 (solo para ese diseño) y avisa de la red. Es de **solo recepción**: RHCP de 2,9 dBi en el cénit, 2,1 a 60° y −0,1 a 30° de elevación, 0,19 dB de ruido añadido por la red, pero estrecha (≥ 0,9 de eficiencia en 27 MHz; ±3 % en el brazo cuesta 0,8–1,5 dB), así que se afina con la carcasa puesta; D 32 mm y ¼ de vuelta es más tolerante que D 24 mm y que D 14 mm con media vuelta. **Una carcasa de plástico la baja de frecuencia**: tubo de PLA de 1,6 mm a 1 mm de la tira −6,3 % (−16 % a 0,2 mm, −3,4 % a 4 mm, −1 % a 8 mm; más con paredes gruesas y con fibra de vidrio), y con D 32 mm el brazo ya no se puede acortar tanto: dentro de una carcasa, D ≈ 28 mm (`herramientas/carcasa_helice.py`, `helice_flex.py` con `pared`, `holgura`, `er`, `tand`). Sin medir; híbrido ideal, flex sin dieléctrico, componentes sin colocar en la placa y sin simular desde la interfaz.
 
 ## [0.6.0-alpha] · 2026-11-24

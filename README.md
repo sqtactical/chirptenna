@@ -6,7 +6,7 @@
 
 *[English version](README.en.md)*
 
-> **Estado: alpha (v0.6.0-alpha).** Validado sobre todo en simulación. Primeras medidas (22-11, NanoVNA):
+> **Estado: alpha (v0.7.0-alpha).** Validado sobre todo en simulación. Primeras medidas (22-11, NanoVNA):
 > los cupones A y B y dos antenas fabricadas, un monopolo de Sierpinski (resuena +1,0 % respecto a lo simulado) y una
 > Yagi (+3,6 %); el resto de tipos no se ha medido. **Se buscan medidas reales**: si fabricas una antena y la mides, compártela con
 > la plantilla [«Medida real»](../../issues/new/choose). Cómo colaborar: [CONTRIBUTING.md](CONTRIBUTING.md).

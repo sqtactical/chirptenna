@@ -6,7 +6,7 @@
 
 *[Versión en castellano](README.md)*
 
-> **Status: alpha (v0.6.0-alpha).** Mostly validated in simulation. First measurements (22-11,
+> **Status: alpha (v0.7.0-alpha).** Mostly validated in simulation. First measurements (22-11,
 > NanoVNA): coupons A and B and two manufactured antennas, a Sierpinski monopole (resonates 1.0 %
 > above the simulation) and a Yagi (+3.6 %); the other types have not been measured. **Real measurements wanted**: if you build an antenna and measure it, share it with
 > the [“Real measurement”](../../issues/new/choose) template. How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
