@@ -13,8 +13,12 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
   λ/4 con vías (−9,6 dB, resonancia 8 % alta: recentrar) y bibanda (banda alta de 5,4 GHz sin comprobar). Estados, README, traducciones y
   `ESTADO_REAL.md` al día; pytest verde. `herramientas/barrido.py` tiene `--ar-max` y `--eta-min` (penalizaciones del modo bayes). Pendiente:
   resultado de la quasi-Yagi recta en cola (`RF5_yagi_koch`), `comprobar_tipos.py` completo, array lineal 1×N con red corporativa y, sobre todo, medir.
-- **Versiones.** Publicada: **v0.6.0-alpha** (25-11, pre-release en GitHub sobre `c0d7bf4`, CI verde; web lite
-  publicada a mano con `web.yml`). Antes: v0.5.0-alpha (17-11).
+- **Versiones.** Publicada: **v0.7.0-alpha** (10-12, pre-release en GitHub, CI verde en `lock` y `rangos`; web lite
+  publicada a mano con `web.yml`). Novedades: 13 tipos de parche y antena de RFLab (`parches_directos.py`, lección 99;
+  no funcionan parche U y ranura anular; quasi-Yagi recta mejor −7,3 dB, λ/4 con vías y gap «pendiente»), RFID, superdirectivas,
+  J-pole optimizada por iteración y hélice cuadrifilar RX; todo simulado, nada medido. `comprobar_tipos` 202/202. **Al añadir un
+  módulo que importe el núcleo, ponerlo en `construir_web.NUCLEO`** (la 0.7.0 falló la primera CI por `parches_directos` y `rfid`).
+  Antes: v0.6.0-alpha (25-11), v0.5.0-alpha (17-11).
 - **Chirptenna Wire** (25-11): spin-off para planos de antenas de varilla con NEC2, en su propio repositorio local
   `Documentos\Chirptenna-Wire` y en GitHub `sqtactical/Chirptenna-Wire`, **público desde el 25-11 con la release
   v0.1.0-alpha** (dipolo y J-pole simulados, sin medir; fase 1 y hoja de ruta W1–W5 en su `ROADMAP.md`). No se desarrolla
@@ -84,7 +88,7 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
 
 ## Siguientes pasos
 
-1. **Release 0.6.0-alpha**: hecha el 25-11.
+1. **Release 0.7.0-alpha**: hecha el 10-12 (la 0.6.0, el 25-11).
 2. **Fase 1 (medir)**: medir Y55, Y57, Y58 y Y59; repetir la Yagi con ferrita; comparar con
    `herramientas/comparar_medida.py`; cerrar la εr del FR4 (stubs + Sierpinski apuntan a 4,2–4,6); después recalibrar
    `calibracion_estimaciones.json` y crear el estado «Medida» (ROADMAP fase 1).
