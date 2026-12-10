@@ -9,13 +9,15 @@
 
 ## Tipos de antena
 
-53 tipos: **24 validados en simulación**, 20 pendientes de validación y 9 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
+66 tipos: **32 validados en simulación**, 23 pendientes de validación y 11 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
 
 ### Validados en simulación
 
 | Tipo | Clave | Estado |
 |---|---|---|
 | Antena F invertida (J-pole en F) | `ifa` | Validada en simulación (de 868 MHz a 5,8 GHz) |
+| Antena F invertida en meandro (MIFA) | `mifa` | Validada en simulación a 2,4 GHz en FR4 (10-12): −15,9 dB, banda 2272–2741 MHz, 3 dBi, η 89 %; sin medir |
+| Antena L invertida (ILA) | `ila` | Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −17,2 dB, banda 2295–2678 MHz, 2,7 dBi, η 94 %; sin medir |
 | Antena PIFA (F invertida plana) | `pifa` | Validada en simulación (868 MHz, 2,4 y 5,8 GHz) |
 | Array superdirectivo de dos dipolos alimentados | `array_superdirectivo` | Validado en simulación a 2,4 GHz solo con reflector y 4 dipolos en PTFE ZYF265D de 1,52 mm (07-12): −20,6 dB, 11,8 dBi, η 97 %; en FR4 η 60 %; sin reflector no funciona; sin medir |
 | Colineal de dipolos en serie (línea microstrip) | `colineal_dipolos` | Validada en simulación (2,4 GHz) |
@@ -34,7 +36,13 @@
 | Monopolo en meandro (referencia compacta) | `monopolo_meandro` | Validada en simulación (de 868 MHz a 5,8 GHz) |
 | Monopolo recto (referencia) | `monopolo_recto` | Validada en simulación (de 868 MHz a 5,8 GHz) |
 | Panel de dipolos 2×2 / 4×4 sobre reflector (directivo) | `panel_dipolos` | Validada en simulación (2×2 con dipolos o Sierpinski, 2,4 GHz) |
+| Parche casi cuadrado (circular, sonda en la diagonal) | `parche_casi_cuadrado` | Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −22,3 dB, banda 2380–2538 MHz, polarización circular izquierda con razón axial de 3,3 dB, η 50 %; sin medir |
+| Parche circular (modo TM11) | `parche_disco` | Validada en simulación a 2,4 GHz en FR4 (10-12): −20,5 dB, banda 2401–2465 MHz, 6,0 dBi, η 49 %; sin medir |
+| Parche de polarización circular (esquinas cortadas, sonda) | `parche_cp_truncado` | Validada en simulación a 2,4 GHz en FR4 (10-12): −13,0 dB, banda 2421–2533 MHz, RHCP con razón axial de 2,7 dB, η 52 %; el corte es crítico (±20 % lo sube a 4,5–7 dB); sin medir |
+| Parche en E (sonda) | `parche_e` | Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −13,8 dB, banda 2421–2482 MHz, 6,5 dBi, η 54 %; sin medir |
 | Parche rectangular (referencia) | `parche_rectangular` | Validada en simulación (banda estrecha; a 5,8 GHz con ranura) |
+| Parche rectangular con sonda | `parche_sonda` | Validada en simulación a 2,4 GHz en FR4 (10-12): −17,6 dB, banda 2422–2487 MHz, 6,3 dBi, η 52 %; sin medir |
+| Parche triangular equilátero (sonda) | `parche_triangular` | Validada en simulación a 2,4 GHz en FR4 (10-12): −15,0 dB, banda 2393–2456 MHz, 5,8 dBi, η 47 %, con la sonda a 3 mm de la base; sin medir |
 | Superdirectiva de dos tiras | `superdirectiva` | Validada en simulación a 2,4 GHz en FR4 (07-12): −24,7 dB, 5,9 dBi, η 86 %, haz hacia −y (carga inductiva); sin medir |
 | Vivaldi antipodal | `vivaldi` | Validada en simulación (2,4 GHz en dos perfiles, banda ancha y alta ganancia; 5,8 GHz) |
 | Yagi impresa de doble cara con boom (directiva) | `yagi_boom` | Validada en simulación con elementos rectos (868 MHz, 2,4 y 5,8 GHz) |
@@ -57,9 +65,12 @@
 | Hélice cuadrifilar en flex (GPS) | `helice_cuadrifilar` | Solo geometría, vista 3D y tira de flex: no se simula desde la interfaz |
 | Hélice de modo normal en flex | `helice_normal` | Sin simular ni validar (hilo helicoidal; tira de flex) |
 | Monopolo UWB con línea coplanar (CPW) | `uwb_cpw` | Recién añadido, sin simular ni validar: falta el puerto coplanar en el simulador |
+| Monopolo de dos tiras (dos bandas) | `monopolo_bibanda` | Simulado a 2,4 GHz (10-12): −12,4 dB, banda 2310–2512 MHz, η 96 %; la banda alta (5,4 GHz) sin comprobar |
 | Monopolo plano de banda ancha (UWB) | `monopolo_uwb` | Simulado a 2,4 GHz (23-11): −18,0 dB, banda 1763–3418 MHz, 3,2 dBi, η 97 %. En banda ancha (24-11, radio 14,2 mm): de 2,4 a 8 GHz S11 ≤ −8,6 dB, sin llegar a −10 dB en 5–8 GHz. Sin medir |
 | Moxon (rectángulo directivo) | `moxon` | Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados |
+| Parche con parásito acoplado por el borde (sonda o muesca) | `parche_gap` | Simulado a 2,4 GHz en FR4 (10-12): −15,7 dB, banda 2417–2469 MHz, pero η 37 % y el haz sale inclinado ~24° del cénit; sin medir |
 | Parche de Minkowski | `parche_minkowski` | Pendiente de validación (eficiencia baja en FR4) |
+| Parche de λ/4 con vías (mitad de área) | `parche_corto` | Simulado (10-12): −9,6 dB justos con la resonancia un 8 % alta (2659 MHz), 4,5 dBi, η 32 %; falta recentrar el largo |
 | Ranuras en guía SIW | `antena_siw` | Simulada en FR4 a 2,4 GHz (02-12): adapta (−14,5 dB) pero η 13 % y 0,2 dBi: no sirve en FR4; falta probarla en PTFE |
 | Reflector de esquina (dipolo + 2 placas) | `reflector_esquina` | Sin simular ni validar (tres placas; modelo de placas giradas) |
 | Torniquete (dipolos cruzados) | `torniquete` | Simulado a 2,4 GHz: −21,8 dB, η 97 %, pero razón axial de 12 dB: adapta sin dar polarización circular; la asimetría con el largo recentrado no lo arregla (24-11): hace falta un retardo real |
@@ -75,8 +86,10 @@
 | Parche circular (doble alimentación) | `parche_cp` | No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar |
 | Parche con parásito acoplado (alternativa plana al apilado) | `parche_apilado` | No adapta en simulación (−0,6 dB, η 7 %) |
 | Parche con ranura en U | `parche_ranura` | No adapta en FR4 (02-12): mejor de 45 puntos −4,1 dB, η 29 %; falta probarlo en PTFE |
+| Parche con ranura en U (sonda) | `parche_u` | No adapta en FR4 de 1,6 mm (10-12): −5,6 dB como mejor de 40 puntos; la resonancia baja un 20 % y la sonda no encuentra los 50 Ω |
 | Parche de polarización circular (esquinas cortadas) | `parche_circular` | No adapta ni da polarización circular en simulación (−4 a −6 dB, razón axial ≥ 6 dB) |
 | Quasi-Yagi impresa con dipolo de Koch (directiva) | `yagi_koch` | No funciona: radia hacia atrás |
+| Ranura anular alimentada por microstrip | `ranura_anular` | No adapta (10-12): −5,9 dB como mejor de 35 puntos (η 90 %, 4 dBi); falta probarla con otra alimentación |
 | Yagi bibanda (2,4 + 5,8 GHz en una placa) | `yagi_bibanda` | Simulada (24-11): a 5,8 GHz adapta (−10,5 a −20,5 dB) pero a 2,4 GHz no (−1,7 dB en 9 variantes): el tramo de línea hasta el dipolo alto hace de stub sobre el bajo |
 
 ## Límites conocidos

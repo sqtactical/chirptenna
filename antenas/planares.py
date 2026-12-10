@@ -299,6 +299,41 @@ def generar_ranura(p, s, eps):
                                         'avisos': avisos}))
 
 
+# ------------------------------------------------------------------ ranura anular
+K_RANURA_ANULAR = 1.2     # como la ranura recta: la formula de λ0/√((εr+1)/2) se queda corta un ~20 % (sin calibrar para el anillo)
+
+
+def estimar_f_ranura_anular(p, er):
+    """Circunferencia media del anillo = una longitud de onda de ranura: 2π·r = K·λ0/√((εr+1)/2)."""
+    return K_RANURA_ANULAR*C0/(2*math.pi*p['radio']*1e-3*math.sqrt((er + 1)/2))
+
+
+def generar_ranura_anular(p, s, eps):
+    """Anillo sin cobre en la masa (B.Cu) y una microstrip (F.Cu) que lo cruza por abajo y acaba en un stub abierto dentro de la isla. Radia por las
+    dos caras con polarización lineal. La isla del centro se une a la masa con dos puentes finos en los nulos del campo."""
+    rm, ws, stub, margen = p['radio'], p['ancho_ranura'], p['largo_stub'], max(p['margen_masa'], 6*s.h)
+    ro, ri = rm + ws/2, rm - ws/2
+    g_ = 2*(ro + margen)
+    w50 = ancho_microstrip(50, s.er, s.h)
+    contorno = g.rectangulo(-g_/2, -g_/2, g_/2, g_/2)
+    anillo = Point(0, 0).buffer(ro, 96).difference(Point(0, 0).buffer(ri, 96))
+    # dos puentes de 0,8 mm en los lados (φ = 0° y 180°, donde la ranura de la microstrip de abajo tiene un nulo del campo) unen la isla a la masa:
+    # sin ellos KiCad da «isolated_copper»
+    pb = max(0.8, 2*BORDE_COBRE)
+    puentes = unary_union([g.rectangulo(ri - 0.3, -pb/2, ro + 0.3, pb/2), g.rectangulo(-ro - 0.3, -pb/2, -ri + 0.3, pb/2)])
+    masa = contorno.buffer(-BORDE_COBRE, join_style='mitre').difference(anillo.difference(puentes))
+    y_fin = -rm + stub
+    linea = g.rectangulo(-w50/2, -g_/2 + BORDE_COBRE, w50/2, y_fin)
+    puerto = {'borde': (0.0, -g_/2), 'direccion': (0, 1), 'alimentacion': (0.0, -g_/2 + BORDE_COBRE), 'ancho_linea': w50, 'largo_linea_mm': g_/2 - rm}
+    avisos = []
+    if stub > 2*ri:
+        avisos.append(tr('El stub ({0:.1f} mm) es más largo que el diámetro interior del anillo: acaba fuera de la isla.', stub))
+    return Antena(tipo='ranura_anular', parametros=dict(p), capas={'F.Cu': linea, 'B.Cu': masa}, ajuste=ajuste.vacio(), radiador=linea,
+                  contorno=contorno, zona_libre=contorno, puerto=puerto,
+                  info=_info(contorno, {'hueco_minimo_mm': ws, 'pista_minima_mm': round(w50, 3), 'radiador_mm': [round(2*ro, 2), round(2*ro, 2)],
+                                        'circunferencia_media_mm': round(2*math.pi*rm, 2), 'avisos': avisos}))
+
+
 # ------------------------------------------------------------------ espiral y torniquete (alimentación vertical en el centro)
 def _puerto_central(w_puerto):
     return {'tipo': 'pasante', 'borde': (0.0, 0.0), 'direccion': (0, 1), 'alimentacion': (0.0, 0.0), 'ancho_linea': w_puerto,
@@ -1074,7 +1109,19 @@ from . import rfid                       # noqa: E402  (RFID: bobina de LF/HF y 
 generar_bobina = rfid.generar_bobina
 generar_etiqueta = rfid.generar_etiqueta
 
-TIPOS = {'dipolo_plegado': 'plegado', 'dipolo_bigotes': 'bigotes', 'moxon': 'moxon', 'lpda': 'lpda', 'antena_ranura': 'ranura', 'espiral': 'espiral', 'torniquete': 'torniquete',
+from . import parches_directos           # noqa: E402  (parches con sonda y variantes)
+generar_sonda = parches_directos.generar_sonda
+generar_disco = parches_directos.generar_disco
+generar_cp_truncado = parches_directos.generar_cp_truncado
+generar_casi_cuadrado = parches_directos.generar_casi_cuadrado
+generar_u = parches_directos.generar_u
+generar_e = parches_directos.generar_e
+generar_gap = parches_directos.generar_gap
+generar_triangular = parches_directos.generar_triangular
+generar_corto = parches_directos.generar_corto
+
+TIPOS = {**parches_directos.TIPOS, 'ranura_anular': 'ranura_anular',
+         'dipolo_plegado': 'plegado', 'dipolo_bigotes': 'bigotes', 'moxon': 'moxon', 'lpda': 'lpda', 'antena_ranura': 'ranura', 'espiral': 'espiral', 'torniquete': 'torniquete',
          'monopolo_uwb': 'uwb', 'uwb_cpw': 'uwb_cpw', 'parche_cp': 'parche_cp', 'array_serie': 'array_serie', 'antena_siw': 'siw',
          'bobina_nfc': 'bobina', 'etiqueta_uhf': 'etiqueta', 'superdirectiva': 'superdirectiva',
          'yagi_supergain': 'yagi_supergain', 'huygens_planar': 'huygens',
@@ -1083,6 +1130,10 @@ TIPOS = {'dipolo_plegado': 'plegado', 'dipolo_bigotes': 'bigotes', 'moxon': 'mox
 
 def estimar_f(clave, p, er, eps, h=1.6):
     """Frecuencia estimada (Hz) del tipo `clave`; `er` es la εr del sustrato y `eps` la εeff de una pista impresa."""
+    if clave in parches_directos.TIPOS:
+        return parches_directos.estimar_f(clave, p, er, h)
+    if clave == 'ranura_anular':
+        return estimar_f_ranura_anular(p, er)
     if clave == 'bobina_nfc':
         return rfid.estimar_f_bobina(p, er, h)
     if clave == 'etiqueta_uhf':

@@ -108,6 +108,19 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 | Monopolo plano de banda ancha (UWB) | monopolo_uwb | 🧪 simulado: −18 dB a 2,4 GHz (η 97 %) y ≤ −8,6 dB de 2,4 a 8 GHz (no llega a −10 dB en 5–8 GHz); sin medir |
 | Monopolo UWB con línea coplanar (CPW) | uwb_cpw | 🧪 generador y DRC listos; sin simular (falta el puerto coplanar) |
 | Parche circular de doble alimentación | parche_cp | ❌ simulado: no adapta (GNSS L1 −5,4 dB, η 26 %, razón axial 10 dB; 2,4 GHz −1,2 dB) |
+| Parche rectangular con sonda | parche_sonda | ✅ simulado a 2,4 GHz en FR4: −17,6 dB, 6,3 dBi, η 52 %; sin medir |
+| Parche circular con sonda (TM11) | parche_disco | ✅ simulado: −20,5 dB, 6,0 dBi, η 49 %; sin medir |
+| Parche de polarización circular (esquinas cortadas, sonda) | parche_cp_truncado | ✅ simulado: −13,0 dB, RHCP con razón axial 2,7 dB, η 52 %; el corte es crítico; sin medir |
+| Parche casi cuadrado (circular, sonda en la diagonal) | parche_casi_cuadrado | ✅ simulado y optimizado (modo bayesiano): −22,3 dB, razón axial 3,3 dB (izquierda), η 50 %; sin medir |
+| Parche triangular con sonda | parche_triangular | ✅ simulado: −15,0 dB, 5,8 dBi, η 47 %; sin medir |
+| Parche en E con sonda | parche_e | ✅ simulado y optimizado: −13,8 dB, 6,5 dBi, η 54 % (la banda ancha pide sustrato grueso); sin medir |
+| Parche con ranura en U | parche_u | ❌ simulado: no adapta en FR4 de 1,6 mm (−5,6 dB) |
+| Parche con parásito acoplado | parche_gap | 🧪 simulado: −15,7 dB, pero η 37 % y haz inclinado ~24°; sin medir |
+| Parche λ/4 con vías | parche_corto | 🧪 simulado: −9,6 dB con la resonancia un 8 % alta; falta recentrar |
+| Ranura anular | ranura_anular | ❌ simulado: no adapta (−5,9 dB, η 90 %) |
+| Antena L invertida (ILA) | ila | ✅ simulado y optimizado: −17,2 dB, banda 2295–2678 MHz, η 94 %; sin medir |
+| Antena F invertida en meandro (MIFA) | mifa | ✅ simulado: −15,9 dB, banda 2272–2741 MHz, η 89 %; sin medir |
+| Monopolo de dos tiras (dos bandas) | monopolo_bibanda | 🧪 simulado: −12,4 dB en la banda baja (η 96 %); la alta (5,4 GHz) sin comprobar |
 | Array de parches en serie | array_serie | 🧪 simulado en FR4: adapta (−15,8 dB) pero η 32 %, no vale en FR4; probar en PTFE |
 | Ranuras en guía SIW | antena_siw | 🧪 simulada en FR4: adapta (−14,5 dB) pero η 13 %, no vale en FR4; probar en PTFE |
 | Bobina RFID de 13,56 MHz (NFC / HF) | bobina_nfc | 🧪 se calcula (L, Q, condensador, alcance), no se simula; DRC limpio; sin medir |

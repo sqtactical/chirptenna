@@ -67,6 +67,20 @@ ESTADO = {
     'yagi_cruz': ('pendiente', 'Solo geometría y vista 3D: dos placas con dos conectores, no se simula desde la interfaz'),
     'helice_normal': ('pendiente', 'Sin simular ni validar (hilo helicoidal; tira de flex)'),
     'helice_cuadrifilar': ('pendiente', 'Solo geometría, vista 3D y tira de flex: no se simula desde la interfaz'),
+    # Parches con alimentación por sonda y antenas pequeñas (tipos de RFLab, 10-12; simulados en FR4 de 1,6 mm a 2,4 GHz, sin medir)
+    'parche_sonda': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −17,6 dB, banda 2422–2487 MHz, 6,3 dBi, η 52 %; sin medir'),
+    'parche_disco': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −20,5 dB, banda 2401–2465 MHz, 6,0 dBi, η 49 %; sin medir'),
+    'parche_cp_truncado': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −13,0 dB, banda 2421–2533 MHz, RHCP con razón axial de 2,7 dB, η 52 %; el corte es crítico (±20 % lo sube a 4,5–7 dB); sin medir'),
+    'parche_casi_cuadrado': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −22,3 dB, banda 2380–2538 MHz, polarización circular izquierda con razón axial de 3,3 dB, η 50 %; sin medir'),
+    'parche_triangular': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −15,0 dB, banda 2393–2456 MHz, 5,8 dBi, η 47 %, con la sonda a 3 mm de la base; sin medir'),
+    'parche_corto': ('pendiente', 'Simulado (10-12): −9,6 dB justos con la resonancia un 8 % alta (2659 MHz), 4,5 dBi, η 32 %; falta recentrar el largo'),
+    'parche_gap': ('pendiente', 'Simulado a 2,4 GHz en FR4 (10-12): −15,7 dB, banda 2417–2469 MHz, pero η 37 % y el haz sale inclinado ~24° del cénit; sin medir'),
+    'parche_e': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −13,8 dB, banda 2421–2482 MHz, 6,5 dBi, η 54 %; sin medir'),
+    'parche_u': ('no_funciona', 'No adapta en FR4 de 1,6 mm (10-12): −5,6 dB como mejor de 40 puntos; la resonancia baja un 20 % y la sonda no encuentra los 50 Ω'),
+    'ranura_anular': ('no_funciona', 'No adapta (10-12): −5,9 dB como mejor de 35 puntos (η 90 %, 4 dBi); falta probarla con otra alimentación'),
+    'ila': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −17,2 dB, banda 2295–2678 MHz, 2,7 dBi, η 94 %; sin medir'),
+    'mifa': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −15,9 dB, banda 2272–2741 MHz, 3 dBi, η 89 %; sin medir'),
+    'monopolo_bibanda': ('pendiente', 'Simulado a 2,4 GHz (10-12): −12,4 dB, banda 2310–2512 MHz, η 96 %; la banda alta (5,4 GHz) sin comprobar'),
 }
 ESTADO_TEXTO = {'validada': 'Validada', 'pendiente': 'Pendiente de validación', 'no_funciona': 'No funciona'}
 

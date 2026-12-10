@@ -31,7 +31,7 @@ from . import bibanda
 from . import bucle
 from . import dipolos
 from . import tridimensional
-from . import arrays_fase, planares
+from . import arrays_fase, parches_directos, planares
 from . import ajuste
 from . import conector
 from . import integracion
@@ -162,6 +162,41 @@ def _radiador_monopolo(clave, p):
                            g.rectangulo(-wf/2, 0, wf/2, h + w/2),
                            g.rectangulo(-d - wc/2, -sd, -d + wc/2, h + w/2)])
         return geo, geo.area/w, None
+    if clave == 'ila':
+        # L invertida: tramo vertical desde la alimentación hasta la altura h y brazo horizontal, sin cortocircuito a masa
+        L, h, wf = p['largo_brazo'], p['altura'], min(p['ancho_pista'], 2.0)
+        geo = unary_union([g.rectangulo(-wf/2, 0, wf/2, h + w/2), g.rectangulo(-wf/2, h - w/2, L, h + w/2)])
+        return geo, geo.area/w, None
+    if clave == 'mifa':
+        # F invertida con el brazo en meandro: la toma en (0,0), el cortocircuito a `separacion_toma` a la izquierda y, a partir de la toma, un
+        # zigzag de largo desplegado `largo_brazo` (tramos verticales de `amplitud` cada `paso`)
+        L, h, d, wf = p['largo_brazo'], p['altura'], p['separacion_toma'], min(p['ancho_pista'], 2.0)
+        wc, sd, A, paso = p['ancho_corto'], PROFUNDIDAD_CORTO, p['amplitud'], p['paso']
+        pts = [(-d, h), (0.0, h)]
+        resto, x, arriba = L - d, 0.0, True
+        for _ in range(400):
+            if resto <= 1e-6:
+                break
+            tramo = min(A, resto)
+            pts.append((x, h + (tramo if arriba else 0.0)))
+            resto -= tramo
+            arriba = not arriba
+            if resto <= 1e-6:
+                break
+            tramo = min(paso, resto)
+            x += tramo
+            pts.append((x, pts[-1][1]))
+            resto -= tramo
+        geo = unary_union([g.engordar(pts, w), g.rectangulo(-wf/2, 0, wf/2, h + w/2),
+                           g.rectangulo(-d - wc/2, -sd, -d + wc/2, h + w/2)])
+        return geo, geo.area/w, None
+    if clave == 'monopolo_bibanda':
+        # dos tiras λ/4 (la larga para la banda baja y la corta para la alta) unidas por una barra en la alimentación
+        L1, razon, sep = p['alto'], p['razon_bandas'], p['separacion']
+        xl, xc = -(sep + w)/2, (sep + w)/2
+        geo = unary_union([g.rectangulo(xl - w/2, 0, xc + w/2, w), g.rectangulo(xl - w/2, 0, xl + w/2, L1),
+                           g.rectangulo(xc - w/2, 0, xc + w/2, L1/razon), g.rectangulo(-w/2, 0, w/2, w)])
+        return geo, geo.area/w, None
     if clave in ('monopolo_recto', 'dipolo_sleeve'):
         pts = np.array([(0, 0), (0, p['alto'])], float)
         return g.engordar(pts, w), p['alto'], pts
@@ -197,9 +232,9 @@ PROFUNDIDAD_CORTO = 2.0      # el cortocircuito de la F invertida entra tanto en
 
 
 def _longitud_equivalente(clave, p):
-    if clave in ('ifa', 'pifa'):
+    if clave in ('ifa', 'pifa', 'ila', 'mifa'):
         return p['largo_brazo'] + p['altura']
-    if clave in ('monopolo_recto', 'dipolo_sleeve'):
+    if clave in ('monopolo_recto', 'dipolo_sleeve', 'monopolo_bibanda'):
         return p['alto']
     if clave == 'monopolo_meandro':
         _, l_total, _ = _radiador_monopolo(clave, p)
@@ -277,6 +312,8 @@ def _generar_monopolo(tipo, p, sustrato):
     # Huecos conocidos por construcción (para la malla de la simulación)
     huecos = {'monopolo_flecha': lambda: p['alto']/2**int(p['iteracion'])*math.sin(math.radians(60)) - p['ancho_pista'],
               'monopolo_hilbert': lambda: p['lado']/(2**int(p['orden']) - 1) - p['ancho_pista'],
+              'mifa': lambda: p['paso'] - p['ancho_pista'],
+              'monopolo_bibanda': lambda: p['separacion'],
               'monopolo_meandro': lambda: (p['alto'] - p['tramo_inicial'])/(2*int(p['vueltas'])) - p['ancho_pista']}
     hueco = huecos[tipo.clave]() if tipo.clave in huecos else None
     avisos = []
@@ -542,6 +579,35 @@ CATALOGO = {t.clave: t for t in [
                 Parametro('ancho_pista', 'Ancho del brazo [mm]', 7, 0.3, 20, 0.05),
                 Parametro('ancho_corto', 'Ancho del cortocircuito [mm]', 4, 0.5, 20, 0.05)] + PARAMS_MASA, 'largo_brazo',
                precision='±20 % (sin calibrar)'),
+    TipoAntena('ila', 'Antena L invertida (ILA)',
+               'Un tramo vertical y un brazo horizontal paralelo a la masa, sin cortocircuito: la F invertida sin el cortocircuito. Resistencia de entrada baja '
+               '(15–30 Ω), el brazo más corto y menos banda. Sin validar.', 'monopolo',
+               [Parametro('largo_brazo', 'Largo del brazo horizontal [mm]', 20, 3, 200, 0.1),
+                Parametro('altura', 'Altura del brazo sobre la masa [mm]', 5, 1, 50, 0.1,
+                          ayuda='Con más altura sube la resistencia de entrada; con poca altura no adapta'),
+                Parametro('ancho_pista', 'Ancho del brazo [mm]', 1.0, 0.3, 10, 0.05)] + PARAMS_MASA, 'largo_brazo',
+               precision='±20 % (sin calibrar)'),
+    TipoAntena('mifa', 'Antena F invertida en meandro (MIFA)',
+               'La F invertida con el brazo en zigzag: más compacta que la IFA a costa de ancho de banda y eficiencia. Sin validar.', 'monopolo',
+               [Parametro('largo_brazo', 'Largo desplegado del brazo [mm]', 20, 3, 200, 0.1),
+                Parametro('altura', 'Altura del brazo sobre la masa [mm]', 3, 1, 50, 0.1),
+                Parametro('amplitud', 'Amplitud del meandro [mm]', 2.5, 0.5, 30, 0.1),
+                Parametro('paso', 'Paso del meandro [mm]', 1.2, 0.4, 15, 0.05,
+                          ayuda='Distancia entre tramos verticales: el hueco entre ellos es paso − ancho; con huecos menores de 0,3 mm la placa no se fabrica'),
+                Parametro('separacion_toma', 'Distancia entre el cortocircuito y la toma [mm]', 2.5, 1, 30, 0.1,
+                          ayuda='Fija la impedancia: más separada, más impedancia'),
+                Parametro('ancho_pista', 'Ancho del brazo [mm]', 0.5, 0.3, 10, 0.05),
+                Parametro('ancho_corto', 'Ancho del cortocircuito [mm]', 1.0, 0.5, 10, 0.05)] + PARAMS_MASA, 'largo_brazo',
+               precision='±25 % (sin calibrar)'),
+    TipoAntena('monopolo_bibanda', 'Monopolo de dos tiras (dos bandas)',
+               'Dos tiras λ/4 de distinto largo unidas en la alimentación: la larga resuena en la banda baja y la corta en la alta (razón ~2,2). '
+               'Más sencillo que las bibandas de J-pole e IFA. Sin validar: las dos tiras se acoplan y cada una mueve la otra banda.', 'monopolo',
+               [Parametro('alto', 'Largo de la tira larga (banda baja) [mm]', 23.6, 3, 200, 0.1),
+                Parametro('razon_bandas', 'Razón entre la banda alta y la baja', 2.2, 1.5, 3.5, 0.05,
+                          ayuda='La tira corta mide el largo de la larga dividido por esta razón (2,2: 2,44 y 5,4 GHz)'),
+                Parametro('separacion', 'Hueco entre las dos tiras [mm]', 3.0, 0.5, 20, 0.1),
+                Parametro('ancho_pista', 'Ancho de las tiras [mm]', 1.5, 0.3, 10, 0.05)] + PARAMS_MASA, 'alto',
+               precision='±25 % (sin calibrar)'),
     TipoAntena('dipolo_sleeve', 'Dipolo con manga (sleeve)',
                'Tira λ/4 arriba y manga λ/4 de masa debajo: un dipolo alimentado con la línea por dentro de la manga.', 'monopolo',
                [Parametro('alto', 'Largo de la tira [mm]', 23.6, 3, 200, 0.1),
@@ -1297,13 +1363,100 @@ for _t5 in [
 ]:
     CATALOGO[_t5.clave] = _t5
 
+# Parches con alimentación directa (sonda coaxial por detrás) y variantes de banda ancha y polarización circular (parches_directos.py, 09-12): sin validar
+_P_SONDA = Parametro('posicion_sonda', 'Posición de la sonda desde el borde [mm] (0 = estimada)', 0, 0, 500, 0.1,
+                     ayuda='Distancia de la sonda al borde radiante de abajo. 0 la calcula con la resistencia de borde (R(d) = R·cos²(πd/L) = 50 Ω); '
+                           'más lejos del borde baja la resistencia, más cerca la sube')
+_P_PARCHE = [Parametro('largo', 'Largo del parche (dimensión resonante) [mm]', 28.9, 3, 400, 0.1),
+             Parametro('ancho', 'Ancho del parche [mm]', 37.4, 3, 400, 0.1)]
+for _t6 in [
+    TipoAntena('parche_sonda', 'Parche rectangular con sonda',
+               'Parche rectangular alimentado por un coaxial que sube por detrás hasta el punto del parche donde la resistencia vale 50 Ω: sin línea que '
+               'radie ni transformador. Directivo (~5–7 dBi), banda estrecha (~1 %). Sin validar.', 'plano',
+               _P_PARCHE + [_P_SONDA, _P_MARGEN], 'largo', escala_conjunta=('ancho',), precision='±8 % (modelo de línea de transmisión)'),
+    TipoAntena('parche_disco', 'Parche circular (modo TM11)',
+               'Disco que resuena en el modo TM11, alimentado por un coaxial por detrás a un radio donde la resistencia vale 50 Ω (a partir de una '
+               'resistencia de borde supuesta). Polarización lineal. Sin validar.', 'plano',
+               [Parametro('radio', 'Radio del parche [mm]', 16.7, 2, 200, 0.1),
+                Parametro('r_borde', 'Resistencia de borde supuesta [Ω]', 200, 50, 600, 5,
+                          ayuda='Un disco no tiene fórmula cerrada para la resistencia de borde (típicamente 150–300 Ω): simula una vez y mueve la sonda'),
+                Parametro('posicion_sonda', 'Posición de la sonda desde el centro [mm] (0 = estimada)', 0, 0, 200, 0.1), _P_MARGEN],
+               'radio', precision='±8 % (modelo de cavidad)'),
+    TipoAntena('parche_cp_truncado', 'Parche de polarización circular (esquinas cortadas, sonda)',
+               'Parche cuadrado con dos esquinas opuestas cortadas y un solo coaxial por detrás: los dos modos quedan a 90° y la polarización es circular. '
+               'La banda de razón axial es estrecha (~1 %). Sin validar.', 'plano',
+               [Parametro('lado', 'Lado del parche [mm]', 29.2, 3, 400, 0.1),
+                Parametro('corte', 'Esquinas cortadas (fracción del lado; 0 = estimada)', 0, 0, 0.3, 0.005,
+                          ayuda='Catetos c = a/√(2·Q0) (~11 % del lado en FR4 de 1,6 mm a 2,4 GHz): afínalo de 0,1 mm en 0,1 mm midiendo la razón axial'),
+                Parametro('diagonal', 'Esquinas cortadas', 0, 0, 1, 1, True, opciones={0: 'Abajo-izquierda y arriba-derecha', 1: 'Abajo-derecha y arriba-izquierda'},
+                          ayuda='Elige el sentido de giro (derecha o izquierda)'),
+                _P_SONDA, _P_MARGEN], 'lado', precision='±8 % (modelo de línea de transmisión)'),
+    TipoAntena('parche_casi_cuadrado', 'Parche casi cuadrado (circular, sonda en la diagonal)',
+               'Parche de lados a(1 ± 1/(2·Q0)) con la sonda en la diagonal: la forma más sencilla de polarización circular con un solo coaxial. Sin validar.',
+               'plano',
+               [Parametro('lado', 'Lado medio del parche [mm]', 29.2, 3, 400, 0.1),
+                Parametro('asimetria', 'Diferencia relativa entre lados (0 = estimada 1/(2·Q0))', 0, 0, 0.2, 0.001,
+                          ayuda='Un lado mide a(1 + δ) y el otro a(1 − δ). Con FR4 de 1,6 mm a 2,4 GHz la diferencia es de solo ~0,8 mm: la tolerancia de fabricación pesa mucho'),
+                Parametro('diagonal', 'Diagonal de la sonda', 0, 0, 1, 1, True, opciones={0: 'Abajo-izquierda', 1: 'Abajo-derecha'}, ayuda='Elige el sentido de giro'),
+                _P_SONDA, _P_MARGEN], 'lado', precision='±8 % (modelo de línea de transmisión)'),
+    TipoAntena('parche_u', 'Parche con ranura en U (sonda)',
+               'Parche con una ranura en U en su centro y un coaxial por dentro de la U: la segunda resonancia ensancha la banda al 15–30 % con sustratos gruesos; '
+               'con FR4 de 1,6 mm la mejora es pequeña. Sin validar.', 'plano',
+               _P_PARCHE + [Parametro('k_ranura', 'Largo de la ranura (× λ0/(2√((εr+1)/2)))', 1.0, 0.5, 1.6, 0.02),
+                            Parametro('ancho_ranura', 'Ancho de la ranura [mm]', 1.5, 0.3, 10, 0.1),
+                            Parametro('ancho_u', 'Ancho exterior de la U (fracción del ancho del parche)', 0.45, 0.2, 0.8, 0.01),
+                            Parametro('base', 'Distancia de la base de la U al borde de la sonda (fracción del largo)', 0.25, 0.1, 0.6, 0.01),
+                            _P_SONDA, _P_MARGEN], 'largo', escala_conjunta=('ancho',), precision='±10 % (modelo de línea de transmisión)'),
+    TipoAntena('parche_e', 'Parche en E (sonda)',
+               'Parche con dos ranuras paralelas que parten del borde radiante de arriba (forma de E): dos resonancias cercanas dan 20–30 % de banda con '
+               'sustratos gruesos. Sin validar.', 'plano',
+               [Parametro('largo', 'Largo del parche [mm]', 27.5, 3, 400, 0.1),
+                Parametro('ancho', 'Ancho del parche [mm]', 37.4, 3, 400, 0.1),
+                Parametro('largo_ranura', 'Largo de las ranuras (fracción del largo del parche)', 0.5, 0.2, 0.85, 0.01),
+                Parametro('pos_ranura', 'Posición de las ranuras (fracción del ancho, desde el eje)', 0.2, 0.08, 0.4, 0.01),
+                Parametro('ancho_ranura', 'Ancho de las ranuras [mm]', 1.5, 0.3, 10, 0.1),
+                _P_SONDA, _P_MARGEN], 'largo', escala_conjunta=('ancho',), precision='±10 % (modelo de línea de transmisión)'),
+    TipoAntena('parche_gap', 'Parche con parásito acoplado por el borde (sonda o muesca)',
+               'Un parche excitado y otro parásito un 4 % más largo, pegado a su borde radiante: dos resonancias solapadas ensanchan la banda (~2 % frente a ~1 %). '
+               'Se alimenta con sonda o con muesca. Sin validar.', 'plano',
+               _P_PARCHE + [Parametro('factor_parasito', 'Largo del parásito (× el del excitado)', 1.04, 0.9, 1.3, 0.01),
+                            Parametro('hueco_acople', 'Hueco entre los dos parches [mm]', 1.0, 0.2, 10, 0.1,
+                                      ayuda='Más pequeño acopla más fuerte; si no, la respuesta muestra dos mínimos separados'),
+                            Parametro('alimentacion', 'Alimentación', 0, 0, 1, 1, True, opciones={0: 'Sonda (coaxial por detrás)', 1: 'Muesca (línea microstrip desde abajo)'}),
+                            Parametro('hueco_muesca', 'Hueco de la muesca [mm]', 0.5, 0.2, 5, 0.1),
+                            Parametro('largo_alimentacion', 'Largo de la línea de 50 Ω (con muesca) [mm]', 12, 4, 100, 0.5),
+                            _P_SONDA, _P_MARGEN], 'largo', escala_conjunta=('ancho',), precision='±10 % (modelo de línea de transmisión)'),
+    TipoAntena('parche_triangular', 'Parche triangular equilátero (sonda)',
+               'Triángulo equilátero con la sonda en su eje: un 45 % del área de un parche cuadrado. Polarización lineal. Sin validar.', 'plano',
+               [Parametro('lado', 'Lado del triángulo [mm]', 38.3, 3, 500, 0.1),
+                Parametro('posicion_sonda', 'Posición de la sonda desde la base [mm] (0 = un tercio de la altura)', 0, 0, 400, 0.1,
+                          ayuda='No hay fórmula cerrada para los 50 Ω de un triángulo: se parte del tercio de la altura y se mueve simulando'),
+                _P_MARGEN], 'lado', precision='±10 % (modelo de cavidad)'),
+    TipoAntena('parche_corto', 'Parche de λ/4 con vías (mitad de área)',
+               'Un borde del parche, con una fila de vías a masa, es una pared eléctrica: el parche resuena con la mitad de largo (la mitad de área), '
+               'con 3–5 dBi y menos banda. Alimentado con coaxial. Sin validar.', 'plano',
+               [Parametro('largo', 'Largo del parche, del borde abierto a las vías [mm]', 14.5, 2, 200, 0.1),
+                Parametro('ancho', 'Ancho del parche [mm]', 37.4, 3, 400, 0.1),
+                Parametro('paso_via', 'Paso entre las vías [mm]', 2.6, 1.0, 10, 0.05,
+                          ayuda='Menos de λg/20 para que la fila sea una pared; no menos de 1 mm para taladrar de 0,3 mm'),
+                _P_SONDA, _P_MARGEN], 'largo', escala_conjunta=('ancho',), precision='±10 % (modelo de línea de transmisión)'),
+    TipoAntena('ranura_anular', 'Ranura anular alimentada por microstrip',
+               'Un anillo sin cobre en el plano de masa, de circunferencia media λ0/√εe, alimentado por una microstrip que lo cruza y acaba en un stub abierto '
+               'de λg/4. Radia por las dos caras con polarización lineal. Sin validar.', 'plano',
+               [Parametro('radio', 'Radio medio del anillo [mm]', 14.3, 2, 200, 0.1),
+                Parametro('ancho_ranura', 'Ancho del anillo [mm]', 2.0, 0.4, 20, 0.1),
+                Parametro('largo_stub', 'Largo del stub tras el cruce [mm]', 16.7, 2, 200, 0.5),
+                _P_MARGEN], 'radio', precision='±25 % (sin calibrar)'),
+]:
+    CATALOGO[_t6.clave] = _t6
 
-GRUPO_AJUSTE = {'bobina_nfc': 'sin_ajuste', 'etiqueta_uhf': 'sin_ajuste', 'monopolo_uwb': 'sin_ajuste', 'uwb_cpw': 'sin_ajuste', 'parche_cp': 'sin_ajuste', 'array_serie': 'sin_ajuste', 'antena_siw': 'sin_ajuste', 'dipolo_plegado': 'sin_ajuste', 'dipolo_bigotes': 'sin_ajuste', 'superdirectiva': 'sin_ajuste', 'yagi_supergain': 'sin_ajuste', 'huygens_planar': 'sin_ajuste', 'bucles_superdirectivos': 'sin_ajuste', 'array_superdirectivo': 'sin_ajuste', 'moxon': 'sin_ajuste', 'lpda': 'sin_ajuste', 'antena_ranura': 'sin_ajuste', 'espiral': 'sin_ajuste', 'torniquete': 'sin_ajuste', 'array_fase': 'sin_ajuste', 'diedro': 'sin_ajuste', 'reflector_esquina': 'sin_ajuste', 'yagi_cruz': 'sin_ajuste', 'yagi_bibanda': 'sin_ajuste', 'helice_normal': 'sin_ajuste', 'helice_cuadrifilar': 'sin_ajuste',
+
+GRUPO_AJUSTE = {**{_c: 'sin_ajuste' for _c in parches_directos.TIPOS}, 'ranura_anular': 'sin_ajuste', 'bobina_nfc': 'sin_ajuste', 'etiqueta_uhf': 'sin_ajuste', 'monopolo_uwb': 'sin_ajuste', 'uwb_cpw': 'sin_ajuste', 'parche_cp': 'sin_ajuste', 'array_serie': 'sin_ajuste', 'antena_siw': 'sin_ajuste', 'dipolo_plegado': 'sin_ajuste', 'dipolo_bigotes': 'sin_ajuste', 'superdirectiva': 'sin_ajuste', 'yagi_supergain': 'sin_ajuste', 'huygens_planar': 'sin_ajuste', 'bucles_superdirectivos': 'sin_ajuste', 'array_superdirectivo': 'sin_ajuste', 'moxon': 'sin_ajuste', 'lpda': 'sin_ajuste', 'antena_ranura': 'sin_ajuste', 'espiral': 'sin_ajuste', 'torniquete': 'sin_ajuste', 'array_fase': 'sin_ajuste', 'diedro': 'sin_ajuste', 'reflector_esquina': 'sin_ajuste', 'yagi_cruz': 'sin_ajuste', 'yagi_bibanda': 'sin_ajuste', 'helice_normal': 'sin_ajuste', 'helice_cuadrifilar': 'sin_ajuste',
                 'monopolo_recto': 'monopolo_pista', 'monopolo_meandro': 'monopolo_pista',
                 'monopolo_koch': 'monopolo_pista', 'monopolo_hilbert': 'monopolo_pista', 'monopolo_flecha': 'sin_ajuste',
                 'monopolo_sierpinski': 'monopolo', 'jpole': 'jpole', 'jpole_koch': 'jpole', 'yagi_koch': 'yagi',
                 'yagi_boom': 'sin_ajuste',
-                'parche_rectangular': 'parche_rect', 'parche_minkowski': 'parche', 'parche_circular': 'sin_ajuste', 'parche_ranura': 'sin_ajuste', 'parche_apilado': 'sin_ajuste', 'ifa': 'sin_ajuste', 'pifa': 'sin_ajuste', 'dipolo_sleeve': 'sin_ajuste', 'vivaldi': 'sin_ajuste', 'colineal_dipolos': 'sin_ajuste', 'array_parches': 'array',
+                'parche_rectangular': 'parche_rect', 'parche_minkowski': 'parche', 'parche_circular': 'sin_ajuste', 'parche_ranura': 'sin_ajuste', 'parche_apilado': 'sin_ajuste', 'ifa': 'sin_ajuste', 'pifa': 'sin_ajuste', 'ila': 'sin_ajuste', 'mifa': 'sin_ajuste', 'monopolo_bibanda': 'sin_ajuste', 'dipolo_sleeve': 'sin_ajuste', 'vivaldi': 'sin_ajuste', 'colineal_dipolos': 'sin_ajuste', 'array_parches': 'array',
                 'panel_dipolos': 'sin_ajuste', 'dipolo': 'sin_ajuste', 'dipolo_bowtie': 'sin_ajuste', 'colineal_coco': 'sin_ajuste',
                 'colineal_franklin': 'sin_ajuste', 'bucle': 'bucle'}
 
@@ -1331,6 +1484,13 @@ ESCALABLES = {
     'parche_apilado': ('largo_alimentacion', 'parasito_hueco'),
     'ifa': ('ancho_pista', 'ancho_corto', 'altura', 'separacion_toma') + _MASA,
     'pifa': ('ancho_pista', 'ancho_corto', 'altura', 'separacion_toma') + _MASA,
+    'parche_u': ('ancho_ranura',),
+    'parche_e': ('ancho_ranura',),
+    'parche_gap': ('hueco_acople', 'hueco_muesca', 'largo_alimentacion'),
+    'ranura_anular': ('ancho_ranura', 'largo_stub'),
+    'ila': ('ancho_pista', 'altura') + _MASA,
+    'mifa': ('ancho_pista', 'ancho_corto', 'altura', 'separacion_toma', 'amplitud', 'paso') + _MASA,
+    'monopolo_bibanda': ('ancho_pista', 'separacion') + _MASA,
     'dipolo_sleeve': ('ancho_pista',) + _MASA,
     'vivaldi': ('largo_alimentacion',),
     'colineal_dipolos': ('ancho_brazo', 'largo_entrada', 'separacion_patas'),
@@ -1386,7 +1546,8 @@ for _t in CATALOGO.values():
                                      else [] if _t.familia in ('panel', 'plano')      # rectangular, con los taladros (o circular, o cuadrada)
                                      else PARAMS_CONTORNO[:1]) + [PARAM_ESCALADO]
     # J-pole y panel van con coaxial soldado; la COCO, con SMA (el IPEX no encaja con sus dos tiras)
-    if _t.familia not in ('jpole', 'panel') and _t.clave not in ('colineal_coco', 'espiral', 'torniquete', 'bobina_nfc', 'etiqueta_uhf'):
+    if _t.familia not in ('jpole', 'panel') and _t.clave not in ('colineal_coco', 'espiral', 'torniquete', 'bobina_nfc', 'etiqueta_uhf') \
+            and not (_t.clave in parches_directos.TIPOS and _t.clave != 'parche_gap'):
         _t.parametros = _t.parametros + [PARAM_CONECTOR]
     _t.parametros = _t.parametros + ajuste.parametros_para(GRUPO_AJUSTE[_t.clave])
     if _t.familia in ('yagi', 'panel'):
@@ -1450,7 +1611,7 @@ def generar(clave, parametros=None, nombre_sustrato=None):
                             'en el resto de tipos la masa está en la cara inferior.'))
     if tipo.familia == 'monopolo':
         a = _generar_monopolo(tipo, p, s)
-        if clave in ('ifa', 'pifa'):
+        if clave in ('ifa', 'pifa', 'mifa'):
             lg = largo_masa_monopolo(p, _longitud_equivalente(clave, p), clave)
             a.vias = [(-p['separacion_toma'], lg - PROFUNDIDAD_CORTO/2)]
             if clave == 'ifa' and int(p.get('multibanda', 0) or 0) == 1:
@@ -1852,12 +2013,20 @@ def _dimensionar_con_bandas(clave, f_obj, parametros=None, nombre_sustrato=None,
 # Diseños superdirectivos simulados (06–07-12): la estimación por la fórmula del dipolo no los reproduce (da 47,4 mm en FR4 frente a los 45–50 mm de los
 # óptimos), así que a esa banda y sustrato se usan los valores simulados: (sustrato, f_MHz) -> parámetros; vale a ±2 % de la frecuencia.
 DISENOS_SIMULADOS = {
+    # parches con sonda, ILA y MIFA (09/10-12, barridos RF3/RF5; los dos últimos y el casi cuadrado, optimizados con `barrido.py --modo bayes`)
+    'parche_cp_truncado': {('FR4 JLC 1,6 mm', 2441.75): {'lado': 27.07, 'corte': 0.114, 'posicion_sonda': 6.0}},
+    'parche_casi_cuadrado': {('FR4 JLC 1,6 mm', 2441.75): {'lado': 27.1188, 'asimetria': 0.0254, 'posicion_sonda': 6.8917}},
+    'parche_triangular': {('FR4 JLC 1,6 mm', 2441.75): {'lado': 35.938, 'posicion_sonda': 3.0}},
+    'parche_e': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 27.347, 'largo_ranura': 0.5668, 'pos_ranura': 0.1291, 'posicion_sonda': 7.0641}},
+    'parche_gap': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 27.602, 'factor_parasito': 1.1, 'hueco_acople': 0.9339, 'posicion_sonda': 6.7172}},
+    'ila': {('FR4 JLC 1,6 mm', 2441.75): {'largo_brazo': 13.574, 'altura': 11.247, 'ancho_pista': 2.0}},
+    'mifa': {('FR4 JLC 1,6 mm', 2441.75): {'largo_brazo': 36.225, 'separacion_toma': 4.0}},
     'superdirectiva': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 45.3248, 'factor_parasito': 0.8, 'separacion': 30.0, 'carga_X': 60}},
     'huygens_planar': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 48.3559, 'ancho_bucle': 23.915, 'alto_bucle': 15.3365, 'separacion': 20.0, 'carga_X': 150}},
     'dipolo_bigotes': {('FR4 JLC 1,6 mm', 2441.75): {'largo_brazo': 22.5082, 'ancho_pista': 2.301}},
     'yagi_supergain': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 46.5, 'parasitos': 2, 'factor_parasito': 0.897, 'conicidad': 0.82, 'separacion': 16.9, 'carga_X': -65}},
-    'array_superdirectivo': {('PTFE ZYF265D 1,52 mm', 2441.75): {'largo': 50.4939, 'separacion': 68.6064, 'desfase': 37.9262},
-                             ('FR4 JLC 1,6 mm', 2441.75): {'largo': 50.6515, 'separacion': 53.0127, 'desfase': 7.9774}},
+    # en FR4 el punto simulado (largo 50,65, separación 53,01, desfase 7,98) daba −31 dB a 2441,75 MHz pero resonaba en 3026 MHz (banda 2968–3086): se descartó (09-12)
+    'array_superdirectivo': {('PTFE ZYF265D 1,52 mm', 2441.75): {'largo': 50.4939, 'separacion': 68.6064, 'desfase': 37.9262}},
 }
 
 

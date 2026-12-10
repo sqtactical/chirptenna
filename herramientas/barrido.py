@@ -22,6 +22,8 @@ Opciones:
   --evals N         (modo bayes) simulaciones en total, las iniciales incluidas (20)
   --iniciales N     (modo bayes) puntos iniciales en hipercubo latino (el mayor de 4 y 2 × parámetros)
   --semilla N       (modo bayes) semilla; con la misma, un barrido cortado repite los mismos puntos (1)
+  --ar-max X        (modo bayes, con --radiacion) penaliza 1,5 dB por cada dB de razón axial en el cénit por encima de X (polarización circular)
+  --eta-min P       (modo bayes, con --radiacion) penaliza 0,15 dB por cada punto de eficiencia (%) por debajo de P
   --corte N         se para si las N primeras configuraciones salen todas peor de −3 dB (por defecto 3; 0 = nunca)
   --bw MHz          ancho de la banda objetivo (por defecto el de la banda; 5 MHz si f es un número suelto)
   --sustrato S      por defecto «FR4 JLC 1,6 mm»
@@ -54,6 +56,20 @@ import numpy as np
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RAIZ)
 sys.path.insert(0, RAIZ)
+
+
+def _objetivo(fila, opt):
+    """Valor que minimiza el modo bayes: el peor S11 en la banda [dB], más penalizaciones opcionales (con --radiacion): `--ar-max X` suma 1,5 dB por cada
+    dB de razón axial en el cénit por encima de X, y `--eta-min P` suma 0,15 dB por cada punto de eficiencia (%) por debajo de P."""
+    v = fila.get('peor_banda_dB', 0.0)
+    rad = fila.get('radiacion') or {}
+    if 'ar-max' in opt and rad.get('ar_dB_theta0') is not None:
+        v += 1.5*max(0.0, float(rad['ar_dB_theta0']) - float(opt['ar-max']))
+    elif 'ar-max' in opt:
+        v += 15.0
+    if 'eta-min' in opt and rad.get('eficiencia_%') is not None:
+        v += 0.15*max(0.0, float(opt['eta-min']) - float(rad['eficiencia_%']))
+    return v
 
 
 def _opciones(argv):
@@ -361,7 +377,7 @@ def main():
             reservas = 0
             while len(filas_cr) < n_evals:
                 X = np.array([espacio.codificar(cr) for cr, _ in filas_cr])
-                y = np.array([f.get('peor_banda_dB', 0.0) for _, f in filas_cr])       # fallos: 0 dB (el peor caso)
+                y = np.array([_objetivo(f, opt) for _, f in filas_cr])       # fallos: 0 dB (el peor caso)
                 nuevo = None
                 for u in optimizacion.proponer(X, y, semilla):
                     cr = espacio.decodificar(u)

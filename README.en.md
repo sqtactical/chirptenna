@@ -109,6 +109,19 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 | Turnstile (crossed dipoles) | torniquete | 🧪 simulated at 2.4 GHz: −21.8 dB, η 97 %, but axial ratio 12 dB (not circular; asymmetry does not fix it) |
 | Wideband planar monopole (UWB) | monopolo_uwb | 🧪 simulated: −18 dB at 2.4 GHz (η 97 %) and ≤ −8.6 dB from 2.4 to 8 GHz (does not reach −10 dB at 5–8 GHz); not measured |
 | UWB monopole with coplanar line (CPW) | uwb_cpw | 🧪 generator and DRC ready; not simulated (coplanar port missing) |
+| Probe-fed rectangular patch | parche_sonda | ✅ simulated at 2.4 GHz on FR4: −17.6 dB, 6.3 dBi, η 52 %; not measured |
+| Probe-fed circular patch (TM11) | parche_disco | ✅ simulated: −20.5 dB, 6.0 dBi, η 49 % ; not measured |
+| Circularly polarised patch (truncated corners, probe) | parche_cp_truncado | ✅ simulated: −13.0 dB, RHCP with 2.7 dB axial ratio, η 52 %; the cut is critical; not measured |
+| Nearly square patch (circular, probe on the diagonal) | parche_casi_cuadrado | ✅ simulated and optimised (Bayesian mode): −22.3 dB, 3.3 dB axial ratio (left-hand), η 50 %; not measured |
+| Probe-fed triangular patch | parche_triangular | ✅ simulated: −15.0 dB, 5.8 dBi, η 47 %; not measured |
+| Probe-fed E-patch | parche_e | ✅ simulated and optimised: −13.8 dB, 6.5 dBi, η 54 % (wide band needs a thick substrate); not measured |
+| U-slot patch | parche_u | ❌ simulated: does not match on 1.6 mm FR4 (−5.6 dB) |
+| Patch with a coupled parasitic | parche_gap | 🧪 simulated: −15.7 dB, but η 37 % and a beam tilted ~24°; not measured |
+| λ/4 patch with vias | parche_corto | 🧪 simulated: −9.6 dB with the resonance 8 % high; needs recentring |
+| Annular slot | ranura_anular | ❌ simulated: does not match (−5.9 dB, η 90 %) |
+| Inverted-L antenna (ILA) | ila | ✅ simulated and optimised: −17.2 dB, band 2295–2678 MHz, η 94 %; not measured |
+| Meandered inverted-F antenna (MIFA) | mifa | ✅ simulated: −15.9 dB, band 2272–2741 MHz, η 89 %; not measured |
+| Two-strip monopole (dual band) | monopolo_bibanda | 🧪 simulated: −12.4 dB in the low band (η 96 %); the high band (5.4 GHz) not checked |
 | Dual-feed circular patch | parche_cp | ❌ simulated: does not match (GNSS L1 −5.4 dB, η 26 %, axial ratio 10 dB; 2.4 GHz −1.2 dB) |
 | Series-fed patch array | array_serie | 🧪 simulated in FR4: matches (−15.8 dB) but η 32 %, not good in FR4; to try in PTFE |
 | SIW waveguide slot array | antena_siw | 🧪 simulated in FR4: matches (−14.5 dB) but η 13 %, not good in FR4; to try in PTFE |

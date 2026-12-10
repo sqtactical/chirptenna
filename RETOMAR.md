@@ -7,6 +7,12 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
 
 ## Estado
 
+- **Tipos de RFLab (09/10-12, sin commitear)**: 13 tipos nuevos (parches con sonda en `antenas/parches_directos.py`, `ranura_anular`, `ila`, `mifa`,
+  `monopolo_bibanda`), simulados en FR4 a 2,4 GHz; estudio y tabla de resultados en `docs/desarrollo/rflab_estudio.md`. Funcionan: sonda, disco,
+  CP truncado (RHCP, AR 2,7 dB), casi cuadrado (AR 3,3 dB), triangular, E, ILA, MIFA. No: U y ranura anular. Parciales: gap (η 37 %, haz inclinado),
+  λ/4 con vías (−9,6 dB, resonancia 8 % alta: recentrar) y bibanda (banda alta de 5,4 GHz sin comprobar). Estados, README, traducciones y
+  `ESTADO_REAL.md` al día; pytest verde. `herramientas/barrido.py` tiene `--ar-max` y `--eta-min` (penalizaciones del modo bayes). Pendiente:
+  resultado de la quasi-Yagi recta en cola (`RF5_yagi_koch`), `comprobar_tipos.py` completo, array lineal 1×N con red corporativa y, sobre todo, medir.
 - **Versiones.** Publicada: **v0.6.0-alpha** (25-11, pre-release en GitHub sobre `c0d7bf4`, CI verde; web lite
   publicada a mano con `web.yml`). Antes: v0.5.0-alpha (17-11).
 - **Chirptenna Wire** (25-11): spin-off para planos de antenas de varilla con NEC2, en su propio repositorio local
