@@ -2018,7 +2018,9 @@ DISENOS_SIMULADOS = {
     'parche_casi_cuadrado': {('FR4 JLC 1,6 mm', 2441.75): {'lado': 27.1188, 'asimetria': 0.0254, 'posicion_sonda': 6.8917}},
     'parche_triangular': {('FR4 JLC 1,6 mm', 2441.75): {'lado': 35.938, 'posicion_sonda': 3.0}},
     'parche_e': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 27.347, 'largo_ranura': 0.5668, 'pos_ranura': 0.1291, 'posicion_sonda': 7.0641}},
-    'parche_gap': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 27.602, 'factor_parasito': 1.1, 'hueco_acople': 0.9339, 'posicion_sonda': 6.7172}},
+    'parche_gap': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 27.602, 'factor_parasito': 1.1, 'hueco_acople': 0.9339, 'posicion_sonda': 6.7172},
+                   # PTFE: búsqueda bayesiana RF10 (15 puntos) y verificado con mallas de 0,13, 0,155 y 0,18 mm (14-12)
+                   ('PTFE ZYF265D 1,52 mm', 2441.75): {'largo': 36.3362, 'factor_parasito': 0.9666, 'hueco_acople': 2.3054, 'posicion_sonda': 9.2886}},
     'ila': {('FR4 JLC 1,6 mm', 2441.75): {'largo_brazo': 13.574, 'altura': 11.247, 'ancho_pista': 2.0}},
     'mifa': {('FR4 JLC 1,6 mm', 2441.75): {'largo_brazo': 36.225, 'separacion_toma': 4.0}},
     'superdirectiva': {('FR4 JLC 1,6 mm', 2441.75): {'largo': 45.3248, 'factor_parasito': 0.8, 'separacion': 30.0, 'carga_X': 60}},

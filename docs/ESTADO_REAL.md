@@ -9,7 +9,7 @@
 
 ## Tipos de antena
 
-66 tipos: **32 validados en simulación**, 23 pendientes de validación y 11 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
+66 tipos: **33 validados en simulación**, 22 pendientes de validación y 11 que no funcionan. «Validada» significa que openEMS la da adaptada (S11 ≤ −10 dB en la banda) y radiando; no significa medida.
 
 ### Validados en simulación
 
@@ -38,6 +38,7 @@
 | Panel de dipolos 2×2 / 4×4 sobre reflector (directivo) | `panel_dipolos` | Validada en simulación (2×2 con dipolos o Sierpinski, 2,4 GHz) |
 | Parche casi cuadrado (circular, sonda en la diagonal) | `parche_casi_cuadrado` | Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −22,3 dB, banda 2380–2538 MHz, polarización circular izquierda con razón axial de 3,3 dB, η 50 %; sin medir |
 | Parche circular (modo TM11) | `parche_disco` | Validada en simulación a 2,4 GHz en FR4 (10-12): −20,5 dB, banda 2401–2465 MHz, 6,0 dBi, η 49 %; sin medir |
+| Parche con parásito acoplado por el borde (sonda o muesca) | `parche_gap` | Validada en simulación a 2,4 GHz solo en PTFE ZYF265D de 1,52 mm (14-12): −11 a −15 dB con tres mallas, banda 2409–2481 MHz, 8,1 dBi, η 93 %, haz a ~15° del cénit. En FR4 solo da η 37 % (−15,7 dB, haz a 24°); sin medir |
 | Parche de polarización circular (esquinas cortadas, sonda) | `parche_cp_truncado` | Validada en simulación a 2,4 GHz en FR4 (10-12): −13,0 dB, banda 2421–2533 MHz, RHCP con razón axial de 2,7 dB, η 52 %; el corte es crítico (±20 % lo sube a 4,5–7 dB); sin medir |
 | Parche en E (sonda) | `parche_e` | Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −13,8 dB, banda 2421–2482 MHz, 6,5 dBi, η 54 %; sin medir |
 | Parche rectangular (referencia) | `parche_rectangular` | Validada en simulación (banda estrecha; a 5,8 GHz con ranura) |
@@ -68,7 +69,6 @@
 | Monopolo de dos tiras (dos bandas) | `monopolo_bibanda` | Simulado a 2,4 GHz (10-12): −12,4 dB, banda 2310–2512 MHz, η 96 %; la banda alta (5,4 GHz) sin comprobar |
 | Monopolo plano de banda ancha (UWB) | `monopolo_uwb` | Simulado a 2,4 GHz (23-11): −18,0 dB, banda 1763–3418 MHz, 3,2 dBi, η 97 %. En banda ancha (24-11, radio 14,2 mm): de 2,4 a 8 GHz S11 ≤ −8,6 dB, sin llegar a −10 dB en 5–8 GHz. Sin medir |
 | Moxon (rectángulo directivo) | `moxon` | Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados |
-| Parche con parásito acoplado por el borde (sonda o muesca) | `parche_gap` | Simulado a 2,4 GHz en FR4 (10-12): −15,7 dB, banda 2417–2469 MHz, pero η 37 % y el haz sale inclinado ~24° del cénit; sin medir |
 | Parche de Minkowski | `parche_minkowski` | Pendiente de validación (eficiencia baja en FR4) |
 | Parche de λ/4 con vías (mitad de área) | `parche_corto` | Simulado (10-12): −9,6 dB justos con la resonancia un 8 % alta (2659 MHz), 4,5 dBi, η 32 %; falta recentrar el largo |
 | Ranuras en guía SIW | `antena_siw` | Simulada en FR4 a 2,4 GHz (02-12): adapta (−14,5 dB) pero η 13 % y 0,2 dBi: no sirve en FR4; falta probarla en PTFE |

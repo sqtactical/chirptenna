@@ -74,7 +74,7 @@ ESTADO = {
     'parche_casi_cuadrado': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −22,3 dB, banda 2380–2538 MHz, polarización circular izquierda con razón axial de 3,3 dB, η 50 %; sin medir'),
     'parche_triangular': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −15,0 dB, banda 2393–2456 MHz, 5,8 dBi, η 47 %, con la sonda a 3 mm de la base; sin medir'),
     'parche_corto': ('pendiente', 'Simulado (10-12): −9,6 dB justos con la resonancia un 8 % alta (2659 MHz), 4,5 dBi, η 32 %; falta recentrar el largo'),
-    'parche_gap': ('pendiente', 'Simulado a 2,4 GHz en FR4 (10-12): −15,7 dB, banda 2417–2469 MHz, pero η 37 % y el haz sale inclinado ~24° del cénit; sin medir'),
+    'parche_gap': ('validada', 'Validada en simulación a 2,4 GHz solo en PTFE ZYF265D de 1,52 mm (14-12): −11 a −15 dB con tres mallas, banda 2409–2481 MHz, 8,1 dBi, η 93 %, haz a ~15° del cénit. En FR4 solo da η 37 % (−15,7 dB, haz a 24°); sin medir'),
     'parche_e': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −13,8 dB, banda 2421–2482 MHz, 6,5 dBi, η 54 %; sin medir'),
     'parche_u': ('no_funciona', 'No adapta en FR4 de 1,6 mm (10-12): −5,6 dB como mejor de 40 puntos; la resonancia baja un 20 % y la sonda no encuentra los 50 Ω'),
     'ranura_anular': ('no_funciona', 'No adapta (10-12): −5,9 dB como mejor de 35 puntos (η 90 %, 4 dBi); falta probarla con otra alimentación'),

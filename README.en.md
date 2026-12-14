@@ -116,7 +116,7 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 | Probe-fed triangular patch | parche_triangular | ✅ simulated: −15.0 dB, 5.8 dBi, η 47 %; not measured |
 | Probe-fed E-patch | parche_e | ✅ simulated and optimised: −13.8 dB, 6.5 dBi, η 54 % (wide band needs a thick substrate); not measured |
 | U-slot patch | parche_u | ❌ simulated: does not match on 1.6 mm FR4 (−5.6 dB) |
-| Patch with a coupled parasitic | parche_gap | 🧪 simulated: −15.7 dB, but η 37 % and a beam tilted ~24°; not measured |
+| Patch with a coupled parasitic | parche_gap | 🧪 simulated: on 1.52 mm PTFE ZYF265D −11 to −15 dB with three meshes, 8.1 dBi, η 93 %; on FR4 only η 37 %; not measured |
 | λ/4 patch with vias | parche_corto | 🧪 simulated: −9.6 dB with the resonance 8 % high; needs recentring |
 | Annular slot | ranura_anular | ❌ simulated: does not match (−5.9 dB, η 90 %) |
 | Inverted-L antenna (ILA) | ila | ✅ simulated and optimised: −17.2 dB, band 2295–2678 MHz, η 94 %; not measured |

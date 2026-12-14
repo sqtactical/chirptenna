@@ -89,6 +89,12 @@ publicado en cada versión, en [`CHANGELOG.md`](CHANGELOG.md). El diario antiguo
 ## Siguientes pasos
 
 1. **Release 0.7.0-alpha**: hecha el 10-12 (la 0.6.0, el 25-11).
+   **Pendiente (12-12): revisar `monopolo_bibanda`.** Simulado con `doble_banda.py` (`RF7_bibanda`, 9 puntos de `alto` ×
+   `razon_bandas`): banda baja −10,3 a −10,9 dB (`alto` 22,99 mm), banda alta 5,15–5,85 GHz solo −3 dB (resuena hacia 7 GHz y
+   `razon_bandas` casi no la mueve). Hay que rediseñar la tira alta antes de anunciarlo como bibanda.
+   **Gap en PTFE (14-12)**: la η mala era del FR4. Búsqueda bayesiana `RF10_gap_ptfe_bayes` (15 puntos) → largo 36,34, parásito 0,967, hueco 2,305, sonda 9,29:
+   −15,5 dB (malla 0,155), −11,4 (0,13) y −12,3 (0,18), resonancia ±0,7 %, banda 2409–2481, 8,1 dBi, η 93 %, haz a 15°. Ya en `DISENOS_SIMULADOS` (PTFE ZYF265D) y «validada».
+   Quasi-Yagi recta: el −13 dB de RF7 no aguantó la malla (−3,2 y −3,9 dB con 0,108 y 0,146 mm): sigue «pendiente», sin registrar. λ/4 con vías en PTFE: η 88 %, sin adaptar (−2 dB).
 2. **Fase 1 (medir)**: medir Y55, Y57, Y58 y Y59; repetir la Yagi con ferrita; comparar con
    `herramientas/comparar_medida.py`; cerrar la εr del FR4 (stubs + Sierpinski apuntan a 4,2–4,6); después recalibrar
    `calibracion_estimaciones.json` y crear el estado «Medida» (ROADMAP fase 1).
