@@ -69,7 +69,7 @@
 | Monopolo de dos tiras (dos bandas) | `monopolo_bibanda` | Simulado a 2,4 GHz (10-12): −12,4 dB, banda 2310–2512 MHz, η 96 %; la banda alta (5,4 GHz) sin comprobar |
 | Monopolo plano de banda ancha (UWB) | `monopolo_uwb` | Simulado a 2,4 GHz (23-11): −18,0 dB, banda 1763–3418 MHz, 3,2 dBi, η 97 %. En banda ancha (24-11, radio 14,2 mm): de 2,4 a 8 GHz S11 ≤ −8,6 dB, sin llegar a −10 dB en 5–8 GHz. Sin medir |
 | Moxon (rectángulo directivo) | `moxon` | Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados |
-| Parche de Minkowski | `parche_minkowski` | Pendiente de validación (eficiencia baja en FR4) |
+| Parche de Minkowski | `parche_minkowski` | Pendiente de validación (eficiencia baja en FR4; en PTFE η 80–90 % pero no adapta: −3,4 dB como mejor de 60 puntos) |
 | Parche de λ/4 con vías (mitad de área) | `parche_corto` | Simulado (10-12): −9,6 dB justos con la resonancia un 8 % alta (2659 MHz), 4,5 dBi, η 32 %; falta recentrar el largo |
 | Ranuras en guía SIW | `antena_siw` | Simulada en FR4 a 2,4 GHz (02-12): adapta (−14,5 dB) pero η 13 % y 0,2 dBi: no sirve en FR4; falta probarla en PTFE |
 | Reflector de esquina (dipolo + 2 placas) | `reflector_esquina` | Sin simular ni validar (tres placas; modelo de placas giradas) |
@@ -86,7 +86,7 @@
 | Parche circular (doble alimentación) | `parche_cp` | No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar |
 | Parche con parásito acoplado (alternativa plana al apilado) | `parche_apilado` | No adapta en simulación (−0,6 dB, η 7 %) |
 | Parche con ranura en U | `parche_ranura` | No adapta en FR4 (02-12): mejor de 45 puntos −4,1 dB, η 29 %; falta probarlo en PTFE |
-| Parche con ranura en U (sonda) | `parche_u` | No adapta en FR4 de 1,6 mm (10-12): −5,6 dB como mejor de 40 puntos; la resonancia baja un 20 % y la sonda no encuentra los 50 Ω |
+| Parche con ranura en U (sonda) | `parche_u` | No adapta (10-12 y 18-12): en FR4 de 1,6 mm −5,6 dB como mejor de 40 puntos; en PTFE ZYF265D de 1,52 mm η 92 % y 6,5 dBi pero −4,8 dB como mejor de 100 puntos (−8,1 dB solo en el objetivo) |
 | Parche de polarización circular (esquinas cortadas) | `parche_circular` | No adapta ni da polarización circular en simulación (−4 a −6 dB, razón axial ≥ 6 dB) |
 | Quasi-Yagi impresa con dipolo de Koch (directiva) | `yagi_koch` | No funciona: radia hacia atrás |
 | Ranura anular alimentada por microstrip | `ranura_anular` | No adapta (10-12): −5,9 dB como mejor de 35 puntos (η 90 %, 4 dBi); falta probarla con otra alimentación |

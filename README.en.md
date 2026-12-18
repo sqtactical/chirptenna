@@ -115,7 +115,7 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 | Nearly square patch (circular, probe on the diagonal) | parche_casi_cuadrado | ✅ simulated and optimised (Bayesian mode): −22.3 dB, 3.3 dB axial ratio (left-hand), η 50 %; not measured |
 | Probe-fed triangular patch | parche_triangular | ✅ simulated: −15.0 dB, 5.8 dBi, η 47 %; not measured |
 | Probe-fed E-patch | parche_e | ✅ simulated and optimised: −13.8 dB, 6.5 dBi, η 54 % (wide band needs a thick substrate); not measured |
-| U-slot patch | parche_u | ❌ simulated: does not match on 1.6 mm FR4 (−5.6 dB) |
+| U-slot patch | parche_u | ❌ simulated: does not match on 1.6 mm FR4 (−5.6 dB) nor on PTFE (−4.8 dB, η 92 %) |
 | Patch with a coupled parasitic | parche_gap | 🧪 simulated: on 1.52 mm PTFE ZYF265D −11 to −15 dB with three meshes, 8.1 dBi, η 93 %; on FR4 only η 37 %; not measured |
 | λ/4 patch with vias | parche_corto | 🧪 simulated: −9.6 dB with the resonance 8 % high; needs recentring |
 | Annular slot | ranura_anular | ❌ simulated: does not match (−5.9 dB, η 90 %) |

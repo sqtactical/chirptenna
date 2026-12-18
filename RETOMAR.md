@@ -127,3 +127,7 @@ Instalar o recrear el entorno: `instalar.bat` (guía en [`INSTALAR.md`](INSTALAR
 5. `gh workflow run web.yml --ref main`: el flujo que lanza la release falla siempre («Tag … is not allowed to deploy to
    github-pages»: el entorno solo acepta `main`), así que la web se publica a mano. Si la CI falla al descargar KiCad
    (504 de GitHub), relanzar con `gh run rerun <id> --failed`.
+
+## Minkowski y parche en U en PTFE (18-12)
+
+Todo en PTFE ZYF265D 1,52 mm a 2,4 GHz, búsquedas bayesianas (`salidas/_barridos/RF13`–`RF17`). **Minkowski** (RF13, RF14; 60 puntos): mejor −3,4 dB de peor S11 (−4,2 en el objetivo), η 89 %, 6,5 dBi; el optimizador baja la profundidad del fractal al mínimo (parche casi liso): no adapta. **Parche en U** (RF15–RF17; 100 puntos): mejor −4,8 dB (−8,1 en el objetivo), η 92 %, 6,5 dBi, largo 34,3, ancho 37,1, ranura 2,7, U 0,204, sonda 8,6; estrechar la U ayudó solo en el objetivo. Los dos se quedan como no adaptados (`problemas.py`, README, ESTADO_REAL). Sin push: el commit 4611447 y estos cambios siguen locales hasta la 0.7.1.

@@ -114,7 +114,7 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 | Parche casi cuadrado (circular, sonda en la diagonal) | parche_casi_cuadrado | ✅ simulado y optimizado (modo bayesiano): −22,3 dB, razón axial 3,3 dB (izquierda), η 50 %; sin medir |
 | Parche triangular con sonda | parche_triangular | ✅ simulado: −15,0 dB, 5,8 dBi, η 47 %; sin medir |
 | Parche en E con sonda | parche_e | ✅ simulado y optimizado: −13,8 dB, 6,5 dBi, η 54 % (la banda ancha pide sustrato grueso); sin medir |
-| Parche con ranura en U | parche_u | ❌ simulado: no adapta en FR4 de 1,6 mm (−5,6 dB) |
+| Parche con ranura en U | parche_u | ❌ simulado: no adapta en FR4 de 1,6 mm (−5,6 dB) ni en PTFE (−4,8 dB, η 92 %) |
 | Parche con parásito acoplado | parche_gap | 🧪 simulado: en PTFE ZYF265D de 1,52 mm −11 a −15 dB con tres mallas, 8,1 dBi y η 93 %; en FR4 solo η 37 %; sin medir |
 | Parche λ/4 con vías | parche_corto | 🧪 simulado: −9,6 dB con la resonancia un 8 % alta; falta recentrar |
 | Ranura anular | ranura_anular | ❌ simulado: no adapta (−5,9 dB, η 90 %) |
