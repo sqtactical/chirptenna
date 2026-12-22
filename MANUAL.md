@@ -6,8 +6,8 @@ Este manual explica cómo usar Chirptenna de principio a fin: diseñar una anten
 fabricar, medirla y **ajustarla** una vez fabricada, con marcas de corte, puentes y la **red en π**.
 
 > **Antes de nada:** Chirptenna está en alpha y casi todo lo que calcula está validado **solo en simulación**
-> (hasta ahora se han medido los cupones de εr y dos antenas: un monopolo de Sierpinski, a +1 % de lo simulado,
-> y una Yagi, a +3,6 %). La
+> (hasta ahora se han medido seis antenas de 2,4 GHz: tres cubren toda la banda, dos solo una parte y una no adapta;
+> solo el S11, nunca la ganancia). La
 > placa real casi nunca sale exactamente en la frecuencia: el FR4 varía de un lote a otro, y la caja, la
 > batería y el cable la desplazan. Por eso las antenas llevan opciones de ajuste y por eso **hay que medir**
 > antes de fiarse.
@@ -42,8 +42,8 @@ Si nunca has usado Chirptenna, haz este recorrido una vez; el resto del manual e
    navegador en `http://localhost:8080`. Mantén abierta la ventana negra mientras lo uses. Si no lo has instalado,
    mira [INSTALAR.md](INSTALAR.md).
 2. **Elige la antena.** Sale la pestaña **Elegir antena**. Para un nodo Meshtastic de 868 MHz, pincha **Monopolo de
-   Koch**; para 2,4 GHz, **Monopolo de Sierpinski**. Los tipos con la etiqueta **Validada** son los que se han
-   comprobado en simulación; los de **Experimental** tienen problemas conocidos.
+   Koch**; para 2,4 GHz, **Monopolo de Sierpinski**. Los tipos con la etiqueta **Medida** tienen una placa
+   fabricada y medida que cubre la banda; los de **Validada en simulación** solo se han comprobado en el simulador; los de **Experimentales** tienen problemas conocidos.
 
    ![Galería de tipos de antena](docs/capturas/galeria.png)
 
@@ -121,8 +121,15 @@ Diseño ──► Simulación ──► Fabricar ──► (JLC) ──► monta
 ## 3. La barra del diseño
 
 Al abrir el programa sale la pestaña **Elegir antena**: los tipos agrupados por uso (nodo portátil, enlace fijo, sin
-plano de masa y experimentales), cada uno con un dibujo, una descripción y su estado: **Validada** (en simulación),
-**Pendiente de validación** o **No funciona**. Al pinchar uno se dimensiona para la banda elegida y se pasa a Diseño.
+plano de masa y experimentales), cada uno con un dibujo, una descripción y su estado:
+
+- **Medida**: hay una placa fabricada y medida con S11 ≤ −10 dB en toda la banda.
+- **Validada en simulación**: el simulador la da adaptada en toda la banda y radiando; no se ha medido.
+- **Banda incompleta**: adapta y radia, pero solo en una parte de la banda (por ejemplo, los parches en FR4).
+- **Pendiente de validación**: sin simular, con pocas simulaciones o con algo importante sin resolver.
+- **No funciona**: simulada; no adapta, no radia o no hace lo que promete.
+
+Al pinchar uno se dimensiona para la banda elegida y se pasa a Diseño.
 
 La barra está siempre arriba:
 
@@ -641,17 +648,17 @@ Para compartir un diseño, comprime su carpeta. Otra persona puede copiarla en s
 
 | Para… | Recomendado | Por qué |
 |---|---|---|
-| Un nodo Meshtastic portátil (868/915 MHz) | **Monopolo de Koch** o **meandro**, con ajuste y red en π | Compactos, omnidireccionales, validados a 868 MHz |
+| Un nodo Meshtastic portátil (868/915 MHz) | **Monopolo de Koch** o **meandro**, con ajuste y red en π | Compactos, omnidireccionales, validados en simulación a 868 MHz (a esa frecuencia no se ha medido ninguna placa) |
 | La antena de referencia para comparar | **Monopolo recto** | El más predecible: si este no sale, el problema es la medida o el material |
-| 2,4 GHz compacto | **Monopolo de Koch** o **Sierpinski** | Validados a 2,4 GHz; el Sierpinski tiene más ancho de banda y es el mejor contrastado: una placa fabricada resonó a +1 % de lo simulado |
+| 2,4 GHz compacto | **Monopolo de Koch** o **Sierpinski** | Los dos medidos a 2,4 GHz y cubren toda la banda; el Sierpinski es el mejor contrastado: +1 % de lo simulado y −20 dB en el peor punto |
 | LoRa y 2,4 GHz con una sola antena | **Monopolo de Sierpinski** con **Bandas = Dos bandas** | Cubre 868/915 MHz y 2,4 GHz en simulación; placa de ~96 × 115 mm |
-| Un enlace punto a punto | **Yagi con boom** (elementos rectos) o **panel 2×2/4×4** | 6–7 dBi la Yagi, 12–17 dBi el panel, en simulación; una Yagi fabricada resonó un 3,6 % por encima y con la mitad de banda |
-| Una antena sin plano de masa | **J-pole de Koch** o **dipolo** | No dependen de la placa a la que se conectan |
+| Un enlace punto a punto | **Yagi con boom** (elementos rectos) o **panel 2×2/4×4** | 6–7 dBi la Yagi, 12–17 dBi el panel, en simulación; la Yagi fabricada resonó un 3,6 % por encima y se queda en −8 dB en la parte baja de la banda: déjale margen |
+| Una antena sin plano de masa | **Dipolo** con coaxial | Medido a 2,4 GHz: cubre toda la banda. La J-pole de Koch que se fabricó no adapta: no la uses a 2,4 GHz |
 | Más ganancia omnidireccional que un dipolo | **Colineal de dipolos**, con **Construcción = módulos** | ~4 dBi con 4 dipolos en FR4 (η 61 %); el modular se une por placas, por ejemplo a 868 MHz |
 | Recibir GNSS, ADS-B o SDR (sin transmitir) | Grupo **Solo recepción**: **dipolo bowtie** o **espiral** | El bowtie adapta de −19 a −28 dB en UAT 978, ADS-B, GPS L5 y GNSS L1; la espiral da polarización circular (razón axial ~1,5 dB) con una bobina de 3,5 nH en serie. Ninguno medido |
-| Experimentar | Hilbert, Minkowski, quasi-Yagi, COCO, Franklin, Moxon, torniquete; sin simular: Yagi en cruz, Yagi bibanda, parche de doble alimentación | Tienen problemas conocidos o no se han simulado: léelos antes |
+| Experimentar | Hilbert, Minkowski, quasi-Yagi, COCO, Franklin, Moxon, torniquete, parches en U; sin simular: Yagi en cruz y UWB coplanar | Tienen problemas conocidos o no se han simulado: léelos antes |
 
-La tabla completa de qué está validado está en el [README](README.md#tipos-de-antena).
+La tabla completa, con el estado de cada tipo, está en el [README](README.md#tipos-de-antena); qué se ha medido, en [`docs/ESTADO_REAL.md`](docs/ESTADO_REAL.md).
 
 ---
 
@@ -660,7 +667,7 @@ La tabla completa de qué está validado está en el [README](README.md#tipos-de
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
 | La resonancia medida está un 3–8 % por **debajo** de la simulada | εr del FR4 real distinta de 4,5, caja de plástico, flux | Normal en alpha. Cierra menos puentes o corta por las marcas. Si te pasa siempre, compártelo en una issue «Medida real»: sirve para calibrar el programa |
-| Sale por **encima** | Placa más fina de lo pedido, conector mal soldado | Revisa el grosor y las soldaduras; cierra puentes |
+| Sale por **encima** | Es lo que ha pasado en cuatro de las seis placas medidas (+1 a +6 %); también una placa más fina o un conector mal soldado | Revisa el grosor y las soldaduras; cierra puentes de uno en uno, midiendo (cada uno baja menos de lo que calcula el programa) |
 | **Dos o más mínimos** en S11 | Plano de masa pequeño, o el latiguillo radia | Fíate del que esté cerca de la frecuencia esperada. Prueba con un latiguillo más corto o ferritas |
 | La curva cambia al tocar el cable | La malla del coaxial radia | Latiguillo corto, ferritas, o medir con la placa del nodo conectada |
 | S11 bueno pero el alcance es malo | Eficiencia baja (FR4) o antena tapada | Mira la η simulada; aleja la antena de la batería y de los metales |

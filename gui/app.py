@@ -90,7 +90,7 @@ def _titulo_card(texto, icono=None):
 
 PESTANAS_URL = ('galeria', 'diseno', 'simulacion', 'fabricar', 'medir', 'disenos')
 DIR_MINIATURAS = os.path.join(RAIZ, 'antenas', 'miniaturas')
-COLOR_ESTADO = {'validada': 'positive', 'pendiente': 'orange-8', 'no_funciona': 'negative'}
+COLOR_ESTADO = {'medida': 'positive', 'validada': 'positive', 'parcial': 'orange-8', 'pendiente': 'orange-8', 'no_funciona': 'negative'}
 
 
 def _orden_galeria():
@@ -123,12 +123,12 @@ SLOT_OPCION_TIPO = r'''
     <q-item-label>
       {{ props.opt.label.split('|')[0] }}
       <q-badge v-if="props.opt.label.split('|')[2] !== 'validada'" class="q-ml-xs"
-               :color="props.opt.label.split('|')[2] === 'no_funciona' ? 'negative' : 'orange-8'">
+               :color="{medida: 'positive', no_funciona: 'negative'}[props.opt.label.split('|')[2]] || 'orange-8'">
         {{ props.opt.label.split('|')[4] }}
       </q-badge>
     </q-item-label>
     <q-item-label caption>{{ props.opt.label.split('|')[1] }}</q-item-label>
-    <q-item-label caption v-if="props.opt.label.split('|')[2] !== 'validada'">⚠ {{ props.opt.label.split('|')[3] }}</q-item-label>
+    <q-item-label caption v-if="props.opt.label.split('|')[2] !== 'validada'">{{ props.opt.label.split('|')[2] === 'medida' ? '✓' : '⚠' }} {{ props.opt.label.split('|')[3] }}</q-item-label>
   </q-item-section>
 </q-item>'''
 SLOT_ELEGIDO_TIPO = r'''<span>{{ props.opt.label.split('|')[0] }}</span>'''

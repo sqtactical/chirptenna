@@ -122,11 +122,13 @@ table.info td:last-child { text-align: right; font-weight: 500; }
 .ficha .chapa { margin-top: auto; }
 .chapa { display: inline-block; align-self: flex-start; font-size: .72rem; padding: .05rem .45rem; border-radius: 4px;
   border: 1px solid currentColor; font-weight: 600; }
-.chapa.validada { color: var(--exito); }
-.chapa.pendiente { color: var(--aviso); }
+.chapa.validada, .chapa.medida { color: var(--exito); }
+.chapa.medida { font-weight: 700; }
+.chapa.pendiente, .chapa.parcial { color: var(--aviso); }
 .chapa.no_funciona { color: var(--error); }
 .comentario { font-size: .78rem; }
-.comentario.pendiente { color: var(--aviso); }
+.comentario.medida { color: var(--exito); }
+.comentario.pendiente, .comentario.parcial { color: var(--aviso); }
 .comentario.no_funciona { color: var(--error); }
 .primario-compacto { background: var(--primario); color: var(--primario-txt); }
 

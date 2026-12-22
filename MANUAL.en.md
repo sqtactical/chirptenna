@@ -7,8 +7,8 @@ This manual explains how to use Chirptenna from start to finish: design an anten
 manufactured, measure it and **tune** it once built, with cut marks, bridges and the **π network**.
 
 > **First of all:** Chirptenna is in alpha and almost everything it computes is validated **in simulation only**
-> (so far the εr coupons and two antennas have been measured: a Sierpinski monopole, +1 % from simulation,
-> and a Yagi, +3.6 %). The real
+> (so far six 2.4 GHz antennas have been measured: three cover the whole band, two only part of it and one does not match;
+> S11 only, never the gain). The real
 > board almost never comes out exactly on frequency: FR4 varies from batch to batch, and the case, the
 > battery and the cable shift it. That is why the antennas have tuning options and why **you have to measure**
 > before trusting them.
@@ -43,8 +43,8 @@ If you have never used Chirptenna, do this walk-through once; the rest of the ma
    `http://localhost:8080`. Keep the black window open while you use it. If you have not installed it yet, see
    [INSTALL.en.md](INSTALL.en.md).
 2. **Pick the antenna.** The **Choose antenna** tab opens. For a Meshtastic node at 868 MHz, click **Koch monopole**; for
-   2.4 GHz, **Sierpinski monopole**. Types labelled **Validated** have been checked in simulation; those under
-   **Experimental** have known problems.
+   2.4 GHz, **Sierpinski monopole**. Types labelled **Measured** have a board that was
+   built, measured and covers the band; those labelled **Validated in simulation** have only been checked in the simulator; those under **Experimental** have known problems.
 
    ![Antenna type gallery](docs/capturas/galeria.png)
 
@@ -122,8 +122,15 @@ Design ──► Simulation ──► Manufacture ──► (JLC) ──► asse
 ## 3. The design bar
 
 When you open the program you get the **Choose antenna** tab: the types grouped by use (portable node, fixed link, no
-ground plane and experimental), each with a drawing, a description and its status: **Validated** (in simulation),
-**Pending validation** or **Does not work**. Clicking one sizes it for the chosen band and moves to Design.
+ground plane and experimental), each with a drawing, a description and its status:
+
+- **Measured**: there is a board, built and measured, with S11 ≤ −10 dB over the whole band.
+- **Validated in simulation**: the simulator shows it matched over the whole band and radiating; it has not been measured.
+- **Incomplete band**: it matches and radiates, but only over part of the band (FR4 patches, for example).
+- **Pending validation**: not simulated, with few simulations or with something important unsolved.
+- **Does not work**: simulated; it does not match, does not radiate or does not do what it promises.
+
+Clicking one sizes it for the chosen band and moves to Design.
 
 The bar is always at the top:
 
@@ -572,17 +579,17 @@ To share a design, compress its folder. Another person can copy it into their li
 
 | For… | Recommended | Why |
 |---|---|---|
-| A portable Meshtastic node (868/915 MHz) | **Koch monopole** or **meander**, with tuning and π network | Compact, omnidirectional, validated at 868 MHz |
+| A portable Meshtastic node (868/915 MHz) | **Koch monopole** or **meander**, with tuning and π network | Compact, omnidirectional, validated in simulation at 868 MHz (no board has been measured at that frequency) |
 | The reference antenna for comparison | **Straight monopole** | The most predictable: if this one does not work out, the problem is the measurement or the material |
-| Compact 2.4 GHz | **Koch monopole** or **Sierpinski** | Validated at 2.4 GHz; the Sierpinski has more bandwidth and is the best checked: a manufactured board resonated +1 % from simulation |
+| Compact 2.4 GHz | **Koch monopole** or **Sierpinski** | Both measured at 2.4 GHz and covering the whole band; the Sierpinski is the best checked: +1 % from simulation and −20 dB at the worst point |
 | LoRa and 2.4 GHz with a single antenna | **Sierpinski monopole** with **Bands = Two bands** | Covers 868/915 MHz and 2.4 GHz in simulation; ~96 × 115 mm board |
-| A point-to-point link | **Yagi with boom** (straight elements) or **2×2/4×4 panel** | 6–7 dBi the Yagi, 12–17 dBi the panel, in simulation; a manufactured Yagi resonated 3.6 % higher and with half the bandwidth |
-| An antenna without a ground plane | **Koch J-pole** or **dipole** | They do not depend on the board they are connected to |
+| A point-to-point link | **Yagi with boom** (straight elements) or **2×2/4×4 panel** | 6–7 dBi the Yagi, 12–17 dBi the panel, in simulation; the Yagi we built resonated 3.6 % higher and stays at −8 dB in the lower part of the band: leave it some margin |
+| An antenna without a ground plane | **Dipole** with coax | Measured at 2.4 GHz: it covers the whole band. The Koch J-pole we built does not match: do not use it at 2.4 GHz |
 | More omnidirectional gain than a dipole | **Dipole collinear**, with **Construction = modules** | ~4 dBi with 4 dipoles in FR4 (η 61 %); the modular one is joined from boards, for example at 868 MHz |
 | Receiving GNSS, ADS-B or SDR (no transmitting) | **Receive only** group: **bowtie dipole** or **spiral** | The bowtie matches at −19 to −28 dB on UAT 978, ADS-B, GPS L5 and GNSS L1; the spiral gives circular polarisation (axial ratio ~1.5 dB) with a 3.5 nH series coil. None measured |
-| Experimenting | Hilbert, Minkowski, quasi-Yagi, COCO, Franklin, Moxon, turnstile; not simulated: crossed Yagi, dual-band Yagi, dual-feed patch | They have known problems or have not been simulated: read them first |
+| Experimenting | Hilbert, Minkowski, quasi-Yagi, COCO, Franklin, Moxon, turnstile, U-slot patches; not simulated: crossed Yagi and coplanar UWB | They have known problems or have not been simulated: read them first |
 
-The full table of what is validated is in the [README](README.en.md#antenna-types).
+The full table, with the status of each type, is in the [README](README.en.md#antenna-types); what has been measured is in [`docs/ESTADO_REAL.md`](docs/ESTADO_REAL.md) (in Spanish).
 
 ---
 
@@ -591,7 +598,7 @@ The full table of what is validated is in the [README](README.en.md#antenna-type
 | Symptom | Probable cause | What to do |
 |---|---|---|
 | The measured resonance is 3–8 % **below** the simulated one | Real FR4 εr different from 4.5, plastic case, flux | Normal in alpha. Close fewer bridges or cut at the marks. If it always happens to you, share it in a «Real measurement» issue: it helps calibrate the program |
-| It comes out **above** | Board thinner than ordered, badly soldered connector | Check the thickness and the solder joints; close bridges |
+| It comes out **above** | It is what happened on four of the six measured boards (+1 to +6 %); also a thinner board or a badly soldered connector | Check the thickness and the solder joints; close bridges one at a time, measuring (each one lowers the frequency less than the program computes) |
 | **Two or more minima** in S11 | Small ground plane, or the patch cable radiates | Trust the one near the expected frequency. Try a shorter patch cable or ferrites |
 | The curve changes when you touch the cable | The coax braid radiates | Short patch cable, ferrites, or measure with the node board connected |
 | Good S11 but poor range | Low efficiency (FR4) or covered antenna | Look at the simulated η; move the antenna away from the battery and metals |

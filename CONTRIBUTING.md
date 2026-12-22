@@ -3,7 +3,7 @@
 *English summary at the end.*
 
 Gracias por querer ayudar. Chirptenna está en **alpha**: funciona de principio a fin, pero casi todo está
-validado solo en simulación (de momento se han medido dos antenas y los cupones de εr). Por eso hay dos formas de colaborar, y la primera no requiere programar.
+validado solo en simulación (de momento se han medido seis antenas de 2,4 GHz y los cupones de εr; nada a 868 MHz ni a 5,8 GHz). Por eso hay dos formas de colaborar, y la primera no requiere programar.
 
 Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md). Los fallos de seguridad se avisan en
 privado ([SECURITY.md](SECURITY.md)) y las dudas van a [Discussions](https://github.com/sqtactical/chirptenna/discussions).
@@ -84,7 +84,7 @@ Una sola medida bien documentada vale más que muchas líneas de código ahora m
 
 ## English summary
 
-Chirptenna is in **alpha**: validated in simulation only. The most valuable contribution right now is a
+Chirptenna is in **alpha**: almost everything is validated in simulation only (six 2.4 GHz antennas measured so far). The most valuable contribution right now is a
 **real measurement**: build an antenna, measure it with a VNA and open a “Real measurement” issue with the
 `.s1p`, the `diseno.json` and a photo.
 

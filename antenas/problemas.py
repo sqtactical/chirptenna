@@ -2,87 +2,97 @@
 
 `problemas(clave, parametros, f_MHz)` devuelve [(nivel, texto)] con nivel en
 {'grave', 'aviso', 'info'}: 'grave' = con esta configuración no ha funcionado bien en simulación;
-'aviso' = funciona con limitaciones; 'info' = falta validarlo. Mantener al día con README.md /
+'aviso' = funciona con limitaciones; 'info' = dato útil o falta validarlo. Mantener al día con README.md /
 README.en.md («Problemas conocidos») y con las lecciones de CLAUDE.md.
 """
 from .i18n import tr
 
 # Tipos validados en simulación también a 868 MHz (el resto solo a 2,4 GHz)
 VALIDADOS_868 = {'monopolo_recto', 'monopolo_meandro', 'monopolo_koch', 'monopolo_sierpinski', 'jpole', 'jpole_koch', 'dipolo', 'dipolo_bowtie',
-                 'yagi_boom', 'colineal_franklin'}
+                 'yagi_boom', 'colineal_franklin', 'ifa', 'pifa', 'dipolo_sleeve', 'yagi_supergain'}
+# Tipos que en FR4 llegan a −10 dB en toda la banda de 5,8 GHz en simulación (con el diseño centrado)
+SIMULADOS_58 = {'monopolo_recto', 'monopolo_meandro', 'monopolo_koch', 'monopolo_sierpinski', 'parche_rectangular', 'ifa', 'pifa', 'dipolo_sleeve', 'vivaldi',
+                'colineal_dipolos', 'yagi_boom', 'dipolo', 'dipolo_bowtie'}
 
-# Estado de cada tipo para el selector y la galería: (estado, comentario breve). Estados: 'validada' (en
-# simulación), 'pendiente' (pendiente de validación) y 'no_funciona'. Mantener al día con FIJOS y los README.
+# Estado de cada tipo para el selector, la galería, los README y docs/ESTADO_REAL.md: (estado, comentario breve). Estados:
+#   'medida'       hay una placa fabricada y medida con el NanoVNA que da S11 ≤ −10 dB en toda la banda (solo S11: ni ganancia ni eficiencia)
+#   'validada'     en simulación, S11 ≤ −10 dB en toda la banda objetivo (en 2,4 GHz, 2400–2483,5 MHz) y radiando hacia donde debe
+#   'parcial'      adapta y radia, pero solo en parte de la banda (medido o simulado)
+#   'pendiente'    sin simular, con una simulación suelta o con algo importante sin resolver
+#   'no_funciona'  simulado: no adapta, no radia o no hace lo que promete
+# Las ganancias son ganancia (con pérdidas), no directividad. Mantener al día con FIJOS; al cambiarlo, `herramientas/estado_real.py`.
 ESTADO = {
     'monopolo_recto': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
     'monopolo_meandro': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
-    'monopolo_koch': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
+    'monopolo_koch': ('medida', 'Fabricado y medido a 2,4 GHz (28-11): S11 ≤ −11 dB en toda la banda ISM; resuena algo más alto que en simulación. Simulado de 868 MHz a 5,8 GHz'),
     'monopolo_hilbert': ('no_funciona', 'No funciona sin red en π'),
     'monopolo_flecha': ('validada', 'Validada en simulación a 2,4 GHz con la iteración 1 (las iteraciones 2 y 3 no adaptan)'),
-    'monopolo_sierpinski': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
-    'parche_rectangular': ('validada', 'Validada en simulación (banda estrecha; a 5,8 GHz con ranura)'),
-    'parche_minkowski': ('pendiente', 'Pendiente de validación (eficiencia baja en FR4; en PTFE η 80–90 % pero no adapta: −3,4 dB como mejor de 60 puntos)'),
-    'parche_circular': ('no_funciona', 'No adapta ni da polarización circular en simulación (−4 a −6 dB, razón axial ≥ 6 dB)'),
-    'parche_ranura': ('no_funciona', 'No adapta en FR4 (02-12): mejor de 45 puntos −4,1 dB, η 29 %; falta probarlo en PTFE'),
-    'parche_apilado': ('no_funciona', 'No adapta en simulación (−0,6 dB, η 7 %)'),
-    'ifa': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
-    'pifa': ('validada', 'Validada en simulación (868 MHz, 2,4 y 5,8 GHz)'),
+    'monopolo_sierpinski': ('medida', 'Fabricado y medido a 2,4 GHz (22-11): 2502 MHz, +1,0 % sobre lo simulado, y S11 ≤ −20 dB en toda la banda ISM. Simulado de 868 MHz a 5,8 GHz'),
+    'parche_rectangular': ('parcial', 'Fabricado y medido a 2,4 GHz (28-11): 2419 MHz, −0,8 % sobre lo simulado, pero con 21 MHz de banda no cubre la ISM. A 5,8 GHz con ranura sí adapta (solo simulado)'),
+    'parche_minkowski': ('parcial', 'Simulado a 2,4 GHz: adapta en ~40 MHz con η ~33 % en FR4; en PTFE η 89 % pero no adapta (−3,4 dB)'),
+    'parche_circular': ('no_funciona', 'No adapta ni da polarización circular en simulación (FR4: −4 a −6 dB, razón axial ≥ 6 dB; PTFE: −3,7 dB)'),
+    'parche_ranura': ('no_funciona', 'No adapta en simulación: −4,1 dB en FR4 (η 29 %) y −1,5 dB en PTFE (η 83 %)'),
+    'parche_apilado': ('parcial', 'Simulado a 2,4 GHz: en PTFE adapta de 2425 a 2465 MHz (7,3 dBi, η 91 %), sin cubrir la ISM; en FR4 no adapta (−2,8 dB)'),
+    'ifa': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz en FR4; en PTFE a 2,4 GHz, −19 dB)'),
+    'pifa': ('validada', 'Validada en simulación (868 MHz, 1,2, 2,4 y 5,8 GHz en FR4; en PTFE a 2,4 GHz, −17 dB)'),
     'dipolo_sleeve': ('validada', 'Validada en simulación (de 868 MHz a 5,8 GHz)'),
     'vivaldi': ('validada', 'Validada en simulación (2,4 GHz en dos perfiles, banda ancha y alta ganancia; 5,8 GHz)'),
     'colineal_dipolos': ('validada', 'Validada en simulación (2,4 GHz)'),
-    'yagi_koch': ('no_funciona', 'No funciona: radia hacia atrás'),
-    'yagi_boom': ('validada', 'Validada en simulación con elementos rectos (868 MHz, 2,4 y 5,8 GHz)'),
-    'array_parches': ('pendiente', 'Pendiente de validación'),
+    'yagi_koch': ('pendiente', 'Con Koch (por defecto) radia hacia atrás. Recta (iteración 0) y optimizada: −9,7 dB y 6,8 dBi en FR4, −11,5 dB y 7,7 dBi en PTFE, con una sola malla'),
+    'yagi_boom': ('parcial', 'Fabricada y medida a 2,4 GHz (22-11, recta): 2534 MHz, +3,6 % sobre lo simulado, y −8 dB en la parte baja de la ISM. En simulación adapta a 868 MHz, 2,4 y 5,8 GHz (en PTFE, −19 dB y 5,8 dBi)'),
+    'array_parches': ('pendiente', 'Sin terminar de validar: en FR4 resuena un 16 % baja con η ~22 %; en PTFE solo hay un punto, sin centrar (−0,1 dB)'),
     'panel_dipolos': ('validada', 'Validada en simulación (2×2 con dipolos o Sierpinski, 2,4 GHz)'),
-    'dipolo': ('validada', 'Validada en simulación (recto y Koch; de 868 MHz a 5,8 GHz)'),
+    'dipolo': ('medida', 'Fabricado y medido a 2,4 GHz (28-11, recto con coaxial): 2542 MHz, +3,2 % sobre lo simulado, y S11 ≤ −13 dB en toda la banda ISM. Simulado de 868 MHz a 5,8 GHz'),
     'dipolo_bowtie': ('validada', 'Validada en simulación (bowtie y bowtie de Sierpinski; de 868 MHz a 5,8 GHz)'),
     'colineal_coco': ('no_funciona', 'No adapta bien ni radia con eficiencia en FR4 (−4 dB, η 24–35 %)'),
-    'colineal_franklin': ('pendiente', 'Adapta, pero con poca banda y poca ganancia'),
-    'jpole': ('validada', 'Validada en simulación (de 868 MHz a 2,4 GHz)'),
+    'colineal_franklin': ('parcial', 'Simulada a 2,4 GHz: adapta en 62 MHz, sin cubrir la ISM, y con poca ganancia (~2,8 dBi)'),
+    'jpole': ('validada', 'Validada en simulación (de 868 MHz a 2,4 GHz; a 2,4 GHz, justa: de −6 a −12 dB según la malla). Sin masa: el cable influye'),
     'bucle': ('pendiente', 'Simulado (868 MHz y 2,4 GHz): adapta con la red en L calculada; η ~40–50 %, banda estrecha'),
-    'jpole_koch': ('validada', 'Validada en simulación (868 MHz y 1,2 GHz; 2,4 GHz casi)'),
-    'array_fase': ('pendiente', 'Sin simular ni validar (dos dipolos con línea de retardo)'),
-    'dipolo_bigotes': ('validada', 'Validado en simulación a 2,4 GHz (06-12): 5 bigotes por lado, comprobado con malla fina; sin medir'),
-    'superdirectiva': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (07-12): −24,7 dB, 5,9 dBi, η 86 %, haz hacia −y (carga inductiva); sin medir'),
-    'yagi_supergain': ('validada', 'Validada en simulación a 2,4 GHz (06-12): −12,4 dB, banda 2365–2535 MHz, 5,7 dBi, η 89 %, haz hacia delante; sin medir'),
-    'huygens_planar': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (07-12) solo con el bucle parásito: −16,9 dB, 4,4 dBi, η 91 %, haz hacia +y; el bucle conectado no funciona; sin medir'),
-    'bucles_superdirectivos': ('no_funciona', 'Simulada (06-12): R de entrada de 2–9 Ω, no adapta; sin medir'),
-    'array_superdirectivo': ('validada', 'Validado en simulación a 2,4 GHz solo con reflector y 4 dipolos en PTFE ZYF265D de 1,52 mm (07-12): −20,6 dB, 11,8 dBi, η 97 %; en FR4 η 60 %; sin reflector no funciona; sin medir'),
-    'dipolo_plegado': ('validada', 'Validado en simulación a 2,4 GHz: −16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %; sin medir'),
-    'moxon': ('pendiente', 'Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (1-12; alimentación frontal con el reflector aislado, pistas distintas y colas inclinadas) −16,9 dB, 5,6 dBi, F/B 19 dB, banda 2358–2636 MHz con tres mallas; sin medir, y los valores por defecto aún no son los optimizados'),
-    'lpda': ('validada', 'Validada en simulación a 2,4 GHz: −22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %; sin medir'),
-    'antena_ranura': ('pendiente', 'Simulada a 2,4 GHz: −10,7 dB justos (banda 2364–2479 MHz, 4,7 dBi, η 73 %); sin medir'),
+    'jpole_koch': ('pendiente', 'La placa de 2,4 GHz, fabricada y medida (28-11), no adapta (−0,3 a −1,5 dB). Hay diseños optimizados solo simulados. A 868 MHz y 1,2 GHz adapta en simulación'),
+    'array_fase': ('no_funciona', 'Simulado (17-11): sin desfase adapta (−12 dB, 3,3 dBi), pero el retardo no inclina el haz y lo desadapta'),
+    'dipolo_bigotes': ('validada', 'Validada en simulación con varias mallas a 2,4 GHz (FR4, −17 a −27 dB; PTFE, −20 a −25 dB); en PTFE, también a 868 MHz y 5,8 GHz'),
+    'superdirectiva': ('validada', 'Validada en simulación a 2,4 GHz: en FR4 −13,6 dB, 5,3 dBi y haz hacia −y; en PTFE −10 a −18 dB según la malla, 4,5 dBi y haz hacia +y'),
+    'yagi_supergain': ('validada', 'Validada en simulación: a 2,4 GHz −12,5 dB, 5,3 dBi, η 90 %; a 868 MHz −24 dB, 5,2 dBi. A 5,8 GHz el haz sale hacia atrás'),
+    'huygens_planar': ('validada', 'Validada en simulación a 2,4 GHz con el bucle parásito: FR4 −12 dB, 4,0 dBi, η 91 %; PTFE −12 a −18 dB, 3,4 dBi. El bucle conectado no funciona'),
+    'bucles_superdirectivos': ('no_funciona', 'Simulada (06-12): R de entrada de 2–9 Ω, no adapta'),
+    'array_superdirectivo': ('validada', 'Validada en simulación a 2,4 GHz solo con reflector y 4 dipolos en PTFE de 1,52 mm: −11 dB, 11,7 dBi, η 97 %. En FR4, 8 dBi y η 61 %; sin reflector no funciona'),
+    'dipolo_plegado': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (−14 dB, 2,0 dBi, η 89 %); en PTFE se queda en −9,2 dB a 2,4 GHz y adapta a 868 MHz (−12 dB)'),
+    'moxon': ('pendiente', 'Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano −16,9 dB, 5,6 dBi, F/B 19 dB con tres mallas. Los valores por defecto aún no son los optimizados. En PTFE no adapta (−4,3 dB)'),
+    'lpda': ('validada', 'Validada en simulación a 2,4 GHz: FR4 −16,6 dB, 6,9 dBi, η 84 %; PTFE −17 a −27 dB con tres mallas, 7,0–7,5 dBi'),
+    'antena_ranura': ('pendiente', 'Simulada a 2,4 GHz en FR4: optimizada llega a −24,7 dB en toda la ISM (4,8 dBi, η 73 %, una sola malla), pero los valores por defecto aún no son esos. En PTFE no adapta (−3,7 dB)'),
     'espiral': ('pendiente', 'Simulada a 2,4 GHz (24-11): radio de 27,7 mm, razón axial 0,9 dB, η 86 %; adapta con una bobina en serie de 3,5 nH (−19,8 dB por circuito, sin comprobar en FDTD ni medido)'),
-    'torniquete': ('pendiente', 'Simulado a 2,4 GHz: −21,8 dB, η 97 %, pero razón axial de 12 dB: adapta sin dar polarización circular; la asimetría con el largo recentrado no lo arregla (24-11): hace falta un retardo real'),
-    'monopolo_uwb': ('pendiente', 'Simulado a 2,4 GHz (23-11): −18,0 dB, banda 1763–3418 MHz, 3,2 dBi, η 97 %. En banda ancha (24-11, radio 14,2 mm): de 2,4 a 8 GHz S11 ≤ −8,6 dB, sin llegar a −10 dB en 5–8 GHz. Sin medir'),
+    'torniquete': ('pendiente', 'Simulado a 2,4 GHz: adapta (FR4 −17 dB; PTFE −16 a −24 dB con tres mallas), pero la razón axial es de 9–13 dB: no da polarización circular'),
+    'monopolo_uwb': ('parcial', 'Simulado: a 2,4 GHz −18 dB, 3,2 dBi, η 97 %; en banda ancha se queda en −8,6 dB entre 5 y 8 GHz'),
     'uwb_cpw': ('pendiente', 'Recién añadido, sin simular ni validar: falta el puerto coplanar en el simulador'),
     'parche_cp': ('no_funciona', 'No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar'),
-    'array_serie': ('pendiente', 'Simulado en FR4 (02-12): adapta (−15,8 dB, 2375–2533 MHz) pero η 32 % y 6,4 dBi: la pérdida del FR4 no deja nada útil; falta probarlo en PTFE'),
-    'antena_siw': ('pendiente', 'Simulada en FR4 a 2,4 GHz (02-12): adapta (−14,5 dB) pero η 13 % y 0,2 dBi: no sirve en FR4; falta probarla en PTFE'),
+    'array_serie': ('pendiente', 'Simulado a 2,4 GHz: en FR4 adapta (−15,8 dB) pero con η 32 %; en PTFE de 1,65 mm, −10,5 dB justos, 9,8 dBi y η 90 %, con el haz a 24° y una sola malla'),
+    'antena_siw': ('no_funciona', 'Simulada a 2,4 GHz: en FR4 adapta pero con η 12 %; en PTFE η 78 % y 7,7 dBi, pero no adapta (−2,1 dB)'),
     'bobina_nfc': ('pendiente', 'Cálculo con la fórmula de Mohan (02-12), sin simular ni medir; Q y capacidad parásita orientativas'),
     'etiqueta_uhf': ('pendiente', 'Recién añadida (02-12): geometría y figura de mérito, sin simular ni medir'),
-    'diedro': ('pendiente', 'Sin simular ni validar (tres placas; modelo de placas giradas)'),
-    'reflector_esquina': ('pendiente', 'Sin simular ni validar (tres placas; modelo de placas giradas)'),
+    'diedro': ('pendiente', 'Simulado a 2,4 GHz con una sola malla (alas de 15 a 40°: −16 a −20 dB, 2,4–2,8 dBi); la unión soldada no está modelada'),
+    'reflector_esquina': ('pendiente', 'Una sola simulación a 2,4 GHz, con 90° (−14 dB, 11 dBi, η 95 %); falta repetirla con otras mallas'),
     'yagi_bibanda': ('no_funciona', 'Simulada (24-11): a 5,8 GHz adapta (−10,5 a −20,5 dB) pero a 2,4 GHz no (−1,7 dB en 9 variantes): el tramo de línea hasta el dipolo alto hace de stub sobre el bajo'),
     'yagi_cruz': ('pendiente', 'Solo geometría y vista 3D: dos placas con dos conectores, no se simula desde la interfaz'),
-    'helice_normal': ('pendiente', 'Sin simular ni validar (hilo helicoidal; tira de flex)'),
+    'helice_normal': ('pendiente', 'Simulada a 2,4 GHz sin centrar: no adapta (−2 a −6 dB)'),
     'helice_cuadrifilar': ('pendiente', 'Solo geometría, vista 3D y tira de flex: no se simula desde la interfaz'),
-    # Parches con alimentación por sonda y antenas pequeñas (tipos de RFLab, 10-12; simulados en FR4 de 1,6 mm a 2,4 GHz, sin medir)
-    'parche_sonda': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −17,6 dB, banda 2422–2487 MHz, 6,3 dBi, η 52 %; sin medir'),
-    'parche_disco': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −20,5 dB, banda 2401–2465 MHz, 6,0 dBi, η 49 %; sin medir'),
-    'parche_cp_truncado': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −13,0 dB, banda 2421–2533 MHz, RHCP con razón axial de 2,7 dB, η 52 %; el corte es crítico (±20 % lo sube a 4,5–7 dB); sin medir'),
-    'parche_casi_cuadrado': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −22,3 dB, banda 2380–2538 MHz, polarización circular izquierda con razón axial de 3,3 dB, η 50 %; sin medir'),
-    'parche_triangular': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −15,0 dB, banda 2393–2456 MHz, 5,8 dBi, η 47 %, con la sonda a 3 mm de la base; sin medir'),
-    'parche_corto': ('pendiente', 'Simulado (10-12): −9,6 dB justos con la resonancia un 8 % alta (2659 MHz), 4,5 dBi, η 32 %; falta recentrar el largo'),
-    'parche_gap': ('validada', 'Validada en simulación a 2,4 GHz solo en PTFE ZYF265D de 1,52 mm (14-12): −11 a −15 dB con tres mallas, banda 2409–2481 MHz, 8,1 dBi, η 93 %, haz a ~15° del cénit. En FR4 solo da η 37 % (−15,7 dB, haz a 24°); sin medir'),
-    'parche_e': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −13,8 dB, banda 2421–2482 MHz, 6,5 dBi, η 54 %; sin medir'),
-    'parche_u': ('no_funciona', 'No adapta (10-12 y 18-12): en FR4 de 1,6 mm −5,6 dB como mejor de 40 puntos; en PTFE ZYF265D de 1,52 mm η 92 % y 6,5 dBi pero −4,8 dB como mejor de 100 puntos (−8,1 dB solo en el objetivo)'),
-    'ranura_anular': ('no_funciona', 'No adapta (10-12): −5,9 dB como mejor de 35 puntos (η 90 %, 4 dBi); falta probarla con otra alimentación'),
-    'ila': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12), optimizada con el modo bayesiano: −17,2 dB, banda 2295–2678 MHz, 2,7 dBi, η 94 %; sin medir'),
-    'mifa': ('validada', 'Validada en simulación a 2,4 GHz en FR4 (10-12): −15,9 dB, banda 2272–2741 MHz, 3 dBi, η 89 %; sin medir'),
-    'monopolo_bibanda': ('pendiente', 'Simulado a 2,4 GHz (10-12): −12,4 dB, banda 2310–2512 MHz, η 96 %; la banda alta (5,4 GHz) sin comprobar'),
+    # Parches con alimentación por sonda y antenas pequeñas (tipos de RFLab; simulados a 2,4 GHz, sin medir). En FR4 de 1,6 mm la banda de un
+    # parche (40–80 MHz) no llega a los 83,5 MHz de la ISM; los barridos RF5 del parche en E, el gap y el casi cuadrado se evaluaron en 20 MHz.
+    'parche_sonda': ('parcial', 'Simulado a 2,4 GHz en FR4: adapta de 2422 a 2487 MHz (−17,6 dB, 3,5 dBi, η 52 %), sin cubrir toda la ISM; en PTFE no adapta'),
+    'parche_disco': ('parcial', 'Simulado a 2,4 GHz en FR4: adapta de 2401 a 2465 MHz (−20,5 dB, 2,9 dBi, η 49 %), sin cubrir toda la ISM; en PTFE no adapta'),
+    'parche_cp_truncado': ('parcial', 'Simulado a 2,4 GHz en FR4: adapta de 2421 a 2533 MHz (−13,0 dB, 3,4 dBi, η 52 %), circular a derechas con razón axial de 2,7 dB; el corte es crítico. En PTFE no adapta'),
+    'parche_casi_cuadrado': ('validada', 'Validada en simulación a 2,4 GHz en FR4, con una sola malla: banda 2380–2538 MHz, circular a izquierdas con razón axial de 3,3 dB, 3,1 dBi, η 50 %. En PTFE no adapta (−6,4 dB)'),
+    'parche_triangular': ('parcial', 'Simulado a 2,4 GHz en FR4: adapta de 2393 a 2456 MHz (−15,0 dB, 2,5 dBi, η 47 %), sin cubrir toda la ISM; en PTFE no adapta'),
+    'parche_corto': ('no_funciona', 'Simulado a 2,4 GHz: en FR4 adapta en ~40 MHz pero casi no radia (η 32 %, −0,4 dBi); en PTFE η 90 % pero no adapta (−2,7 dB)'),
+    'parche_gap': ('parcial', 'Simulado a 2,4 GHz: en PTFE de 1,52 mm adapta en 40–70 MHz según la malla (7,7 dBi, η 93 %, haz a 15°), sin cubrir toda la ISM; en FR4 η 37 %'),
+    'parche_e': ('parcial', 'Simulado a 2,4 GHz en FR4: adapta de 2421 a 2482 MHz (−19 dB, 3,8 dBi, η 54 %), sin cubrir toda la ISM; en PTFE, −7,5 dB en el peor punto, 7 dBi y η 94 %'),
+    'parche_u': ('no_funciona', 'No adapta en simulación: −5,6 dB en FR4 de 1,6 mm y −4,8 dB en PTFE (η 92 %, 6,5 dBi)'),
+    'ranura_anular': ('no_funciona', 'No adapta en simulación (−5,6 dB en FR4 y −5,0 dB en PTFE), aunque radia bien (~4 dBi, η ≥ 90 %)'),
+    'ila': ('validada', 'Validada en simulación a 2,4 GHz en FR4: −17,2 dB, banda 2295–2678 MHz, 2,4 dBi, η 94 %. En PTFE se queda en −7,4 dB'),
+    'mifa': ('validada', 'Validada en simulación a 2,4 GHz en FR4: −15,3 dB, banda 2272–2741 MHz, 2,5 dBi, η 89 %. En PTFE no adapta (−3 dB)'),
+    'monopolo_bibanda': ('parcial', 'Simulado: la banda de 2,4 GHz va (FR4, −10 a −13 dB con cuatro mallas), pero la de 5–6 GHz no (−3 dB): todavía no es de dos bandas'),
 }
-ESTADO_TEXTO = {'validada': 'Validada', 'pendiente': 'Pendiente de validación', 'no_funciona': 'No funciona'}
+ESTADO_TEXTO = {'medida': 'Medida', 'validada': 'Validada en simulación', 'parcial': 'Banda incompleta', 'pendiente': 'Pendiente de validación',
+                'no_funciona': 'No funciona'}
 
 
 def estado(clave):
@@ -97,7 +107,7 @@ FIJOS = {
     ],
     'superdirectiva': [
         ('aviso', 'Simulada a 2,4 GHz en FR4 (07-12): con los valores por defecto (carga inductiva de +60 Ω, parásito al 80 %, separación de 30 mm) el parásito hace de reflector y el haz sale hacia −y '
-                  '(hacia el lado opuesto a él): −24,7 dB, 5,9 dBi, η 86 % con malla de 0,25 mm. Con malla de 0,2 mm la bobina concentrada hace divergir la simulación: tomar con cautela cualquier valor fino. '
+                  '(hacia el lado opuesto a él): −24,7 dB en el centro, 5,3 dBi, η 86 % con malla de 0,25 mm. Con malla de 0,2 mm la bobina concentrada hace divergir la simulación: tomar con cautela cualquier valor fino. '
                   'Con la carga capacitiva el haz sale hacia +y, con menos ganancia.'),
         ('aviso', 'El componente de carga se simula como elemento concentrado: la FDTD no es fiable con C ≥ 2 pF ni L < 1 nH (lección 77). Una tolerancia de ±10 % '
                   'en su valor casi no mueve la ganancia, pero el cobre del hueco y la soldadura sí cuentan.'),
@@ -105,25 +115,25 @@ FIJOS = {
     'yagi_supergain': [
         ('aviso', 'Simulada a 2,4 GHz en FR4 (06-12), solo con la malla de 0,2–0,3 mm: con 0,4 mm baja a −9 dB y la frecuencia cae un 2,5 %. Los valores por defecto (2 directores, '
                   'carga de −65 Ω ≈ 1 pF) son los del mejor punto; en otras bandas hay que centrar largo y carga simulando. Con la carga en 0 son tiras continuas, con menos ganancia y banda. '
-                  'La carga admite ±10 Ω. Con 3 o 4 directores la ganancia sube solo 0,3–0,5 dB (6,0 dBi). A 868 MHz funciona (largo 141 mm, −27 dB, 5,5–5,7 dBi); '
-                  'a 5,8 GHz adapta (−18 dB, 5,3 dBi) pero el haz sale hacia atrás y abajo.'),
+                  'La carga admite ±10 Ω. Con 3 o 4 directores la ganancia casi no sube (5,4–5,5 dBi). A 868 MHz funciona (largo 141 mm, −24 dB, 5,2–5,4 dBi); '
+                  'a 5,8 GHz adapta (−18 dB, 4,2 dBi) pero el haz sale hacia atrás y abajo.'),
     ],
     'huygens_planar': [
-        ('aviso', 'Simulado a 2,4 GHz en FR4 (07-12) solo con el bucle parásito y la carga inductiva por defecto (+150 Ω): −16,9 dB, 4,4 dBi, η 91 %, haz hacia +y (hacia el bucle). Con más carga (220 Ω) '
-                  'la ganancia sube a 5,3 dBi y la adaptación baja a −12 dB; con X ≥ 150 Ω la FDTD con elementos concentrados es poco fiable. La opción «conectado» (Egyptian axe) no funciona (R de entrada de ~7 Ω).'),
+        ('aviso', 'Simulado a 2,4 GHz en FR4 (07-12) solo con el bucle parásito y la carga inductiva por defecto (+150 Ω): −16,9 dB en el centro, 4,0 dBi, η 91 %, haz hacia +y (hacia el bucle). Con más carga (220 Ω) '
+                  'la ganancia sube a 4,4 dBi y la adaptación baja a −12 dB; con X ≥ 150 Ω la FDTD con elementos concentrados es poco fiable. La opción «conectado» (Egyptian axe) no funciona (R de entrada de ~7 Ω).'),
     ],
     'bucles_superdirectivos': [
         ('aviso', 'No funciona: en simulación la resistencia de entrada sale de 2–9 Ω y no adapta ni con redes en L razonables. Se deja por si alguien lo prueba con otro sustrato. '
                   'El bucle excitado resuena con la capacidad del solape entre caras, que depende del grosor y la εr reales.'),
     ],
     'array_superdirectivo': [
-        ('aviso', 'Válido solo con reflector (haz perpendicular a la placa). Los valores por defecto son 4 dipolos en PTFE ZYF265D de 1,52 mm a 2,4 GHz: −20,6 dB, 11,8 dBi, η 97 %, haz a ~20° del cénit; '
-                  'depende de la malla (otro paso da −13 a −22 dB y la resonancia se mueve entre 2390 y 2600 MHz). En FR4 la eficiencia baja al 60 % (10 dBi, η 61 %); con 2 dipolos y reflector da 9,1–9,3 dBi (η 85 % en FR4, 99 % en PTFE).'),
+        ('aviso', 'Válido solo con reflector (haz perpendicular a la placa). Los valores por defecto son 4 dipolos en PTFE ZYF265D de 1,52 mm a 2,4 GHz: −20,6 dB en el centro (−11 dB en el borde de la ISM), 11,7 dBi, η 97 %, haz a ~20° del cénit; '
+                  'depende de la malla (otro paso da −13 a −22 dB y la resonancia se mueve entre 2390 y 2600 MHz). En FR4 la eficiencia baja al 61 % (8 dBi); con 2 dipolos y reflector en PTFE da 9,1–9,7 dBi (η 99 %).'),
         ('aviso', 'En el plano (sin reflector, haz hacia +y) no funciona: el camino de la rama 2 ya da 468° y la fase real no sigue a `desfase`. Con 2 columnas el S11 queda en −8 dB. '
                   'Las ramas en paralelo dan 50 Ω solo si cada dipolo presenta ~100 Ω.'),
     ],
     'dipolo_plegado': [
-        ('aviso', 'Sin simular ni medir. La impedancia del lazo (~290 Ω) y el transformador λ/4 son teóricos: hay que centrar simulando. El lazo queda en cortocircuito '
+        ('aviso', 'Simulado a 2,4 GHz en FR4, sin medir. El transformador λ/4 es teórico: en otra banda hay que centrar simulando. El lazo queda en cortocircuito '
                   'en continua (vivo a masa por la vía) y se exporta con todo el cobre a masa, como la Yagi de dipolo plegado.'),
     ],
     'moxon': [
@@ -135,23 +145,22 @@ FIJOS = {
                   '−16,9 dB, 5,6 dBi, F/B 19 dB, placa de unos 47 × 56 mm. Un director aislado delante del excitado no mejora el resultado.'),
     ],
     'lpda': [
-        ('aviso', 'Sin simular ni medir. El haz sale hacia los dipolos pequeños, o sea hacia el conector: el cable queda delante de la antena. '
+        ('aviso', 'Simulada a 2,4 GHz, sin medir. El haz sale hacia los dipolos pequeños, o sea hacia el conector: el cable queda delante de la antena. '
                   'La línea de dos caras es una microstrip de 50 Ω, no la línea de impedancia más alta que usan las log-periódicas de hilo.'),
     ],
     'antena_ranura': [
-        ('aviso', 'Sin simular ni medir. La fórmula de la ranura (λ0/(2√((εr+1)/2))) resonaba un ~20 % alta en una simulación de prueba (08-11): hay que centrar. '
-                  'Radia por las dos caras y necesita una masa de ~2 largos de ranura.'),
+        ('aviso', 'Simulada a 2,4 GHz, sin medir. El mejor punto simulado en FR4 (ranura de 79,8 × 3,7 mm, stub de 12,7 mm y desplazamiento de 2,3 mm) no son los valores por defecto: '
+                  'hay que centrar simulando. Radia por las dos caras y necesita una masa de ~2 largos de ranura.'),
     ],
     'espiral': [
-        ('aviso', 'Sin simular ni medir. Se alimenta con un coaxial soldado por detrás, en el centro (sin balun): el cable altera la cara trasera. '
-                  'La razón axial y el sentido de giro de cada cara están por simular.'),
+        ('aviso', 'Sin medir. Se alimenta con un coaxial soldado por detrás, en el centro (sin balun): el cable altera la cara trasera y no está en la simulación.'),
         ('info', 'Con el radio de 27,7 mm la simulación da polarización circular (razón axial 0,9 dB, RHCP hacia +z y LHCP hacia −z, η 86 %, 3,1 dBi) pero '
                  'la espiral queda reactiva (40 − j52 Ω a 2,44 GHz): una bobina de 3,3–3,6 nH en serie con el coaxial la deja en −19,8 dB en toda la banda '
                  '(aplicada por circuito, no en la FDTD). Con el radio pequeño (14,6 mm) no es circular.'),
     ],
     'torniquete': [
-        ('aviso', 'Sin simular ni medir. El desfase de 90° sale de la diferencia de largo entre los dos dipolos (la simulación de prueba del 08-11 en GPS L1 no la cerró); '
-                  'se alimenta con un coaxial soldado por detrás, en el centro.'),
+        ('aviso', 'Simulado a 2,4 GHz, sin medir. El desfase de 90° debería salir de la diferencia de largo entre los dos dipolos, pero la razón axial se queda en 9–13 dB: '
+                  'úsalo como antena lineal, no para GPS. Se alimenta con un coaxial soldado por detrás, en el centro.'),
     ],
     'monopolo_uwb': [
         ('aviso', 'Sin medir. El tamaño sale de la fórmula del disco de Ray (f baja ≈ 72 GHz·mm / altura total), sin calibrar para el FR4. En banda ancha (24-11) da S11 ≤ −8,6 dB de 2,4 a 8 GHz, sin llegar a −10 dB en 5–8 GHz; el hueco entre la masa y el radiador es lo que más ajusta la adaptación en toda la banda.'),
@@ -164,12 +173,14 @@ FIJOS = {
         ('aviso', 'No adapta (simulado a 2,4 GHz y en GNSS L1): centrado en GNSS L1 queda en −5,4 dB con Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. El desfase de 90° es un meandro de λg/4 en una de las dos ramas: solo es exacto en una frecuencia, así que la razón axial buena sería estrecha aunque adaptara.'),
     ],
     'array_serie': [
-        ('aviso', 'No vale en FR4: simulado a 2,4 GHz adapta (−15,8 dB) pero la eficiencia es del 32 % (6,4 dBi): el FR4 (tanδ 0,02) se come dos tercios de la potencia en la línea y los parches. Hace falta un sustrato de baja pérdida (PTFE).'),
+        ('aviso', 'No vale en FR4: simulado a 2,4 GHz adapta (−15,8 dB) pero la eficiencia es del 32 %: el FR4 (tanδ 0,02) se come dos tercios de la potencia en la línea y los parches. '
+                  'En PTFE ZYF265D de 1,65 mm la eficiencia sube al 90 % (9,8 dBi), con la adaptación justa (−10,5 dB) y sin comprobar con otra malla.'),
         ('aviso', 'Sin medir. Los parches comparten la corriente de la línea: la adaptación de entrada y el reparto de amplitud no están calculados, '
                   'solo la separación λg para la fase. Con muchos parches el último recibe poca potencia.'),
     ],
     'antena_siw': [
-        ('aviso', 'No vale en FR4: simulada a 2,4 GHz adapta (−14,5 dB) pero con η 13 % y 0,2 dBi (en la réplica del artículo a 5 GHz, η 6–9 %). Pide un sustrato de baja pérdida (PTFE) y ranuras que radien más.'),
+        ('aviso', 'No vale en FR4: simulada a 2,4 GHz adapta pero con η 12 % (en la réplica del artículo a 5 GHz, η 6–9 %). En PTFE la eficiencia sube al 78 % (7,7 dBi), '
+                  'pero no adapta (−2,1 dB como mejor de 19 puntos).'),
         ('aviso', 'Sin medir. Lleva ~200 vías (hilos PEC en la simulación) y la guía se cierra en cortocircuito en continua (vivo y masa unidos por las vías). '
                   'El largo y el desplazamiento de las ranuras no están calibrados.'),
     ],
@@ -182,15 +193,14 @@ FIJOS = {
                   'La antena debe ser el conjugado del chip, no de 50 Ω; con metal o agua cerca se desadapta.'),
     ],
     'array_fase': [
-        ('aviso', 'Sin simular ni medir. La estimación del tamaño de los dipolos es la del bowtie suelto: el acoplo entre los dos la mueve, hay que centrar simulando. '
-                  'La colineal en serie con la separación cambiada no servía para inclinar el haz (los dipolos se acoplan por la línea común): aquí cada dipolo tiene su línea.'),
+        ('aviso', 'Simulado a 2,4 GHz en FR4 y PTFE, sin medir: el retardo de una rama no inclina el haz y desadapta la antena. El acoplo entre los dos dipolos mueve la frecuencia: hay que centrar simulando.'),
     ],
     'diedro': [
-        ('aviso', 'Tres placas que se sueldan en las bisagras y se sujetan con una escuadra: sin simular ni medir. La unión soldada no está modelada '
+        ('aviso', 'Tres placas que se sueldan en las bisagras y se sujetan con una escuadra: pocas simulaciones y sin medir. La unión soldada no está modelada '
                   '(la simulación la toma como cobre continuo).'),
     ],
     'reflector_esquina': [
-        ('aviso', 'Tres placas (el dipolo y dos reflectores) que se montan a mano con una escuadra: sin simular ni medir. Las placas reflectoras se '
+        ('aviso', 'Tres placas (el dipolo y dos reflectores) que se montan a mano con una escuadra: una sola simulación y sin medir. Las placas reflectoras se '
                   'simulan como láminas de cobre; el vértice va truncado para dejar pasar la línea de alimentación.'),
     ],
     'yagi_bibanda': [
@@ -201,13 +211,17 @@ FIJOS = {
                   'de la placa horizontal. Para polarización circular hace falta ~90° entre las dos placas (retardo espacial o cables de distinta longitud).'),
     ],
     'helice_normal': [
-        ('aviso', 'Hélice de flex enrollada: sin simular ni medir. El flex se simula como un hilo en el aire (sin su dieléctrico) y el largo de hilo '
+        ('aviso', 'Hélice de flex enrollada: simulada sin centrar (no adapta) y sin medir. El flex se simula como un hilo en el aire (sin su dieléctrico) y el largo de hilo '
                   'para resonar sale de una fórmula sin calibrar.'),
     ],
     'helice_cuadrifilar': [
         ('aviso', 'No se simula desde la interfaz (la alimentación en cuadratura es de dos puertos): herramientas/helice_flex.py la simula y '
                   'herramientas/red_cuadrifilar.py calcula el híbrido de 90° y la red en L de cada dipolo (D 32 mm, ¼ de vuelta: razón axial 0 dB en el cénit, '
                   '≈ 3 dBi RHCP, eficiencia de adaptación 0,96). Híbrido ideal, flex sin su dieléctrico y sin medir.'),
+    ],
+    'monopolo_koch': [
+        ('info', 'Fabricado (con marcas y puentes) y medido a 2,4 GHz (28-11): con los puentes abiertos, S11 ≤ −10 dB de 2317 a más de 2700 MHz. Cerrar un puente baja la frecuencia '
+                 'un 2–3 %, menos de la mitad de lo que calcula el programa (6,3 %): mide después de cada uno.'),
     ],
     'monopolo_recto': [
         ('info', 'Con el conector IPEX a 2,4 GHz la masa automática da −6,9 dB; con la masa manual (largo 25 mm, ancho 40 mm) '
@@ -216,6 +230,7 @@ FIJOS = {
                  '−12,9 dB (η 99 %), 6 mm −10,0 dB con 260 MHz de banda; no mejora a la pista fina.'),
     ],
     'dipolo': [
+        ('info', 'El dipolo recto con coaxial, fabricado y medido a 2,4 GHz (28-11): mínimo de −33 dB en 2542 MHz (+3,2 % sobre lo simulado) y S11 ≤ −10 dB de 2224 a 2671 MHz.'),
         ('aviso', 'Con brazos anchos de tipo parche no funciona: de 4 a 12 veces el ancho de pista da de −6,7 a −1,6 dB a 2,4 GHz y '
                   'de −5,8 a −2,2 dB a 5,8 GHz aun recentrando el largo. Para más banda usa el bowtie.'),
     ],
@@ -233,9 +248,12 @@ FIJOS = {
                   'Usar la versión ajustable con red en π. A 868 MHz cada simulación tarda más de 3 h. Con orden 2 y pista de 0,2 mm el mejor es −1,4 dB a 2,4 GHz.'),
     ],
     'monopolo_sierpinski': [
+        ('info', 'Fabricado y medido a 2,4 GHz (22-11): mínimo de −34 dB en 2502 MHz (+1,0 % sobre lo simulado) y S11 ≤ −10 dB de 2269 a más de 2700 MHz. '
+                 'La ganancia y la eficiencia no se han medido.'),
         ('info', 'Banda muy ancha: durante el ajuste el centro de banda puede saltar entre dos resonancias.'),
     ],
     'parche_rectangular': [
+        ('info', 'Fabricado y medido a 2,4 GHz (28-11): mínimo de −12 dB en 2419 MHz (−0,8 % sobre lo simulado) y 21 MHz de banda, la mitad de la simulada.'),
         ('aviso', 'Banda estrecha en FR4 de 1,6 mm (~36 MHz a 2,4 GHz): no cubre toda la ISM de 83,5 MHz. '
                   'Eficiencia ~47 % por las pérdidas del FR4. A 5,8 GHz con alimentación por ranura (alimentacion = 1, ranura estimada) '
                   'adapta en toda la banda (−10,6 dB, η 60 %, 4,7 dBi); a 1,2 GHz no.'),
@@ -276,13 +294,12 @@ FIJOS = {
                   'El diagrama también mejora: con menos de media longitud de onda entre dipolos (0,45 λ0) desaparecen los lóbulos de rejilla (6–8 lóbulos con 0,64 λ0) y queda un anillo alrededor del eje largo, con nulos a lo largo de él. Solo en una placa y en serie; sin medir.'),
     ],
     'parche_ranura': [
-        ('aviso', 'No vale en FR4: tras 45 puntos simulados a 2,4 GHz no adapta (mejor −4,1 dB, η 29 %). Falta probarlo en PTFE.'),
-        ('aviso', 'Sin medir. La ranura en U ensancha la banda, pero su '
-                  'tamaño y posición no están calibrados y desplazan la frecuencia: simula y ajusta.'),
+        ('aviso', 'No adapta a 2,4 GHz en FR4 (−4,1 dB como mejor de 66 puntos, η 29 %) ni en PTFE (−1,5 dB, η 83 %). El tamaño y la posición de la ranura en U no están calibrados '
+                  'y desplazan la frecuencia. Sin medir.'),
     ],
     'parche_apilado': [
-        ('aviso', 'Simulado a 2,4 GHz: no adapta (−0,6 dB, η 7 %) con ninguna variante del hueco (0,2 a 0,6 mm) ni del factor (0,94 a 0,98) '
-                  'del parásito. Es un parásito acoplado en la misma cara, no un apilado de verdad (que necesitaría una segunda placa).'),
+        ('aviso', 'A 2,4 GHz no adapta en FR4 (−2,8 dB como mejor); en PTFE ZYF265D de 1,52 mm adapta solo de 2425 a 2465 MHz (7,3 dBi, η 91 %). '
+                  'Es un parásito acoplado en la misma cara, no un apilado de verdad (que necesitaría una segunda placa).'),
     ],
     'parche_circular': [
         ('grave', 'Simulado en GPS L1, 2,4 y 5,8 GHz: no llega a −10 dB en la banda (mejor −4,4 dB en RO4350B en GPS L1 y −5,9 dB '
@@ -296,7 +313,7 @@ FIJOS = {
     ],
     'jpole': [
         ('aviso', 'J-pole recta: con el hueco entre brazos ampliado y la toma al 26 % del adaptador (los valores por defecto desde la 0.3.0) '
-                  'adapta a 868 MHz (−15 dB), 915 MHz (−10 dB), 1,2 GHz (−9,7 dB), GPS L1 (−11,8 dB) y 2,4 GHz (−12 dB), con η del 86 al 92 %; '
+                  'adapta a 868 MHz (−15 dB), 915 MHz (−10 dB), 1,2 GHz (−9,7 dB), GPS L1 (−11,8 dB) y 2,4 GHz (−12 dB; con otras mallas, −6 a −9 dB), con η del 86 al 92 %; '
                   'simulada sin centrar y sin medir. A 5,8 GHz no adapta (la parte real se queda en ~20 Ω). Si cambias el hueco o la toma, '
                   'vuelve a simular: el largo del radiador está calibrado para esos valores.'),
         ('info', 'Con «Bandas» = dos bandas son dos J-pole unidas por un puente en la cara inferior (868 MHz y 2,4 GHz). Experimental: '
@@ -307,12 +324,11 @@ FIJOS = {
                   'toques la antena ni el cable.'),
     ],
     'jpole_koch': [
-        ('info', 'Simulada a 868 MHz (−17,5 a −19,8 dB), 1,2 GHz (−10,6 dB con la toma 0,37 y el adaptador ×1,13) y 2,4 GHz '
-                 '(−9,2 dB); a 5,8 GHz no adapta (−3 dB). Eficiencia del 89 al 94 %. Sin medir. A 868 MHz el Koch no acorta el '
-                 'radiador: sale más grande que el recto.'),
-        ('aviso', 'Medida con un coaxial de 8 cm (28-11): sin banda a −10 dB; el modo principal coincide con la simulación (~1,75 GHz) pero '
-                  'la banda de 2,4 GHz no aparece, y la simulación (marginal: −9 a −11 dB según la malla, 37 MHz de ancho) empeora unos 4 dB con '
-                  'un hilo de 8–13 cm pegado al brazo. Es sensible al cable (no tiene masa): mide con un choke junto a la toma. Sin validar.'),
+        ('grave', 'Fabricada y medida a 2,4 GHz (28-11, con un coaxial de 8 cm): no adapta (−0,3 a −1,5 dB en la banda ISM), aunque su modo principal (~1,75 GHz) sí coincide con la simulación. '
+                  'En simulación ese diseño es marginal (−9 a −11 dB según la malla) y empeora unos 4 dB con un cable de 8–13 cm: al no tener masa, el cable influye. '
+                  'Mide con un choque junto a la toma. Las versiones optimizadas (docs/desarrollo/placas_pedidas_2G4.md) solo están simuladas.'),
+        ('info', 'Simulada a 868 MHz (−17,5 a −19,8 dB) y 1,2 GHz (−10,6 dB con la toma 0,37 y el adaptador ×1,13), con una eficiencia del 89 al 94 %; a 5,8 GHz no adapta (−3 dB). '
+                 'A 868 MHz el Koch no acorta el radiador: sale más grande que el recto.'),
     ],
     'bucle': [
         ('aviso', 'La resistencia de entrada del anillo es de 3–15 Ω (la de radiación, ~1,5 Ω): sin la red en π la S11 sale casi 0 dB. '
@@ -328,10 +344,13 @@ FIJOS = {
                  'con la fórmula (±5 %).'),
     ],
     'yagi_koch': [
-        ('grave', 'Radia hacia atrás (hacia el reflector) y adapta mal (−3,5 dB) en simulación. Experimental: '
-                  'no fabricarla todavía.'),
+        ('grave', 'Con elementos de Koch radia hacia atrás (hacia el reflector) y adapta mal (−3,5 dB) en simulación: no fabricarla.'),
+        ('aviso', 'Con dipolos rectos (iteración 0) y 3 directores, optimizada a 2,4 GHz, radia hacia delante: −9,7 dB y 6,8 dBi en FR4, −11,5 dB y 7,7 dBi en PTFE. Está simulada con una sola malla '
+                  'y un óptimo anterior no aguantó el cambio de malla: verifícala antes de fabricarla.'),
     ],
     'yagi_boom': [
+        ('aviso', 'Fabricada y medida a 2,4 GHz (22-11, recta de 2 directores): mínimo de −12 dB en 2534 MHz (+3,6 % sobre lo simulado) y banda de 2481 a 2582 MHz, más estrecha que la simulada: '
+                  'en la parte baja de la ISM se queda en −8 dB. Falta repetirla con ferrita en el cable y medir el haz.'),
         ('aviso', 'Con alimentación directa, la Yagi solo adapta alejando el reflector (~0,39 λ0), lo que alarga la '
                   'placa. La versión probada: elementos rectos, 2 directores, 7,2 dBi (2,4 GHz y 868 MHz); a 5,8 GHz adapta con el haz '
                   'hacia delante (−16,4 dB, 5,9 dBi, η 74 %, con el reflector ×1,15).'),
@@ -431,8 +450,12 @@ def problemas(clave, p=None, f_MHz=None):
                                '(S11 de −10 a −13 dB en las dos, ~2 dBi abajo y ~4,5 dBi arriba); para otras bandas, simúlalo. '
                                'Placa grande (~96 × 115 mm).')))
     if f_MHz and f_MHz > 4000:
-        out.append(('aviso', tr('5,8 GHz: sin simular ni validar. Las estimaciones de tamaño no están calibradas a esta '
-                                'frecuencia y las pistas y huecos son muy pequeños. Simula y mide antes de fabricar.')))
+        if clave in SIMULADOS_58:
+            out.append(('aviso', tr('5,8 GHz: este tipo adapta en simulación una vez centrado, pero no hay ninguna placa medida a esta frecuencia '
+                                    'y las pistas y huecos son muy pequeños. Simula y mide antes de fabricar.')))
+        else:
+            out.append(('aviso', tr('5,8 GHz: sin validar. Las estimaciones de tamaño no están calibradas a esta '
+                                    'frecuencia y las pistas y huecos son muy pequeños. Simula y mide antes de fabricar.')))
         if clave in ('monopolo_hilbert', 'yagi_koch'):
             out.append(('grave', tr('A 5,8 GHz este tipo no se puede fabricar: la pista queda por debajo de lo que JLC '
                                     'admite o las piezas chocan en el DRC de KiCad. Usa otro tipo.')))
@@ -451,5 +474,6 @@ def problemas(clave, p=None, f_MHz=None):
     return out
 
 
-AVISO_GENERAL = ('Todo lo validado hasta ahora es en simulación, con εr 4,5 para el FR4 de JLC: falta medir placas '
-                 'fabricadas y la εr real con el cupón. Mide siempre antes de dar una antena por buena.')
+AVISO_GENERAL = ('Casi todo está validado solo en simulación, con εr 4,5 para el FR4 de JLC. De las seis antenas de 2,4 GHz fabricadas y medidas, tres adaptan en toda la banda '
+                 '(Sierpinski, Koch y dipolo), dos solo en parte (Yagi y parche) y una no adapta (J-pole de Koch); la frecuencia real sale entre un 1 % por debajo y un 6 % por encima de la simulada. '
+                 'Mide siempre antes de dar una antena por buena.')

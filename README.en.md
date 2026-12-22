@@ -6,9 +6,10 @@
 
 *[Versión en castellano](README.md)*
 
-> **Status: alpha (v0.7.0-alpha).** Mostly validated in simulation. First measurements (22-11,
-> NanoVNA): coupons A and B and two manufactured antennas, a Sierpinski monopole (resonates 1.0 %
-> above the simulation) and a Yagi (+3.6 %); the other types have not been measured. **Real measurements wanted**: if you build an antenna and measure it, share it with
+> **Status: alpha (v0.7.0-alpha).** Almost everything is validated in simulation only. **Six 2.4 GHz antennas** have been built and
+> measured: three match over the whole band (Sierpinski, Koch and dipole), two only over part of it (Yagi and patch) and one does not
+> match (Koch J-pole); see [What has been measured](#what-has-been-measured). Treat it as a work in progress.
+> **Real measurements wanted**: if you build an antenna and measure it, share it with
 > the [“Real measurement”](../../issues/new/choose) template. How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 > Release notes: [CHANGELOG.md](CHANGELOG.md). Roadmap (in Spanish): [ROADMAP.md](ROADMAP.md).
 
@@ -21,11 +22,26 @@ It also includes **NanoVNA-H** control (PC-side calibration and antenna measurem
 **calibration coupons** to measure the real εr of the FR4, so that simulations match the
 manufactured boards.
 
-> **Project status:** everything described here is **simulated, not measured**. Boards have
-> been ordered; the εr of JLC's FR4 (4.5 by default) is still to be measured with the coupon.
-> Treat it as a work in progress.
-
 > The code and comments are in **Spanish**; the GUI and the web version speak **Spanish, English, French and German** (language selector in the header).
+
+## What has been measured
+
+JLCPCB boards on 1.6 mm FR4, measured with a NanoVNA-H on 22 and 28 November 2026, one unit of each. **Only S11 has been measured**: every
+gain, efficiency and radiation pattern in this project comes from simulation.
+
+| Antenna (2.4 GHz) | Simulated minimum | Measured minimum | Offset | Worst S11 in 2400–2483.5 MHz | Covers the band (≤ −10 dB)? |
+|---|---|---|---|---|---|
+| Sierpinski monopole | 2476 MHz | 2502 MHz, −34 dB | +1.0 % | −20 dB | Yes |
+| Straight dipole with coax | 2464 MHz | 2542 MHz, −33 dB | +3.2 % | −14 dB | Yes |
+| Koch monopole with tuning bridges | band 2181–2484 MHz | band 2317–≥ 2700 MHz | ~+6 % (lower edge) | −11 dB | Yes |
+| Straight Yagi, 2 directors | 2447 MHz | 2534 MHz, −12 dB | +3.6 % | −8 dB | No: 2481–2582 MHz |
+| Rectangular patch | 2438 MHz | 2419 MHz, −12 dB | −0.8 % | −4 dB | No: 2408–2430 MHz |
+| Koch J-pole | 2460 MHz | does not match | — | −0.3 dB | No |
+
+Nothing has been built at 868 MHz, at 5.8 GHz or on PTFE. The εr of the FR4 is still not settled: the coupons give 4.2–4.55 against the 3D
+simulation and 4.9–5.0 with formulas; the program uses 4.5. Details (in Spanish) in
+[`docs/desarrollo/placas_pedidas_2G4.md`](docs/desarrollo/placas_pedidas_2G4.md), and the summary of what is real and what is not in
+[`docs/ESTADO_REAL.md`](docs/ESTADO_REAL.md).
 
 ## What it does
 
@@ -81,117 +97,156 @@ The resulting board (KiCad render): top side and bottom side with the logo and l
 
 ## Antenna types
 
-| Type | Family | Simulation status |
+The figures are those of the best design of each type. “Validated in simulation” means that openEMS shows it matched (S11 ≤ −10 dB) over
+the whole band and radiating, not that it has been measured. Gains include losses.
+
+<!-- tipos:inicio (lo escribe herramientas/estado_real.py) -->
+
+📏 Measured · ✅ Validated in simulation · ⚠️ Incomplete band · 🧪 Pending validation · ❌ Does not work
+
+### Portable or omnidirectional node
+
+| | Type | Status |
 |---|---|---|
-| Straight, meander and Koch monopoles | monopole | ✅ validated (868 MHz to 5.8 GHz, including 915 ISM, 1.2 GHz, GPS L1 and Iridium) |
-| Sierpinski monopole (with «Two bands»: 868/915 MHz and 2.4 GHz at once, simulation only) | monopole | ✅ validated (868 MHz to 5.8 GHz) |
-| Hilbert monopole | monopole | ⚠️ resonates, but does not match without a π network |
-| Rectangular patch | patch | ✅ validated (narrowband; at 5.8 GHz with a slot feed: −10.6 dB, η 60 %) |
-| Sierpinski arrowhead monopole (a curiosity) | monopole | ✅ validated at 2.4 GHz with iteration 1 (−15.9 dB, η 93 %); iterations 2 and 3 do not match |
-| Minkowski patch | patch | ⚠️ iteration 1 fine; iteration 3 has low efficiency on FR4 |
-| Circularly polarised patch (cut corners, single feed; GPS, Iridium) | patch | ❌ neither matches nor gives circular polarisation in simulation (−4 to −6 dB, axial ratio ≥ 6 dB) |
-| Patch with U-slot | patch | ⚠️ not tested or validated |
-| Patch with coupled parasitic (flat alternative to stacked) | patch | ❌ does not match in simulation (−0.6 dB, η 7 %) |
-| Inverted-F antenna (F-shaped J-pole) and PIFA | monopole | ✅ validated in simulation (868 MHz, 1.2 GHz, 2.4 and 5.8 GHz) |
-| Sleeve dipole | monopole | ✅ validated in simulation (868 MHz to 5.8 GHz) |
-| Antipodal Vivaldi | vivaldi | ✅ validated in simulation at 2.4 GHz with two profiles: wideband (−28.8 dB, 1.5–2.8 GHz, 3.9 dBi) and high gain (−12.9 dB, 2.2–2.6 GHz, 6.1 dBi); 5.8 GHz −12.3 dB (earlier design) |
-| Whisker dipole | dipolo_bigotes | ✅ 3 or 5 fanned whiskers per side (central one straight, the others opened and curved); simulated at 2.4 GHz (best 5-whisker design, checked with a fine mesh); not measured |
-| Folded dipole | dipolo_plegado | ✅ validated in simulation at 2.4 GHz (−16.4 dB, band 2305–2637 MHz, 2 dBi, η 89 %), not measured |
-| Log-periodic dipole array | lpda | ✅ validated in simulation at 2.4 GHz (−22.7 dB, band 2318–2539 MHz, 6.9 dBi, η 84 %), not measured |
-| Two-strip superdirective | superdirectiva | ✅ a driven dipole plus a parasitic strip loaded with an inductor at 0.25 λ; simulated at 2.4 GHz on FR4 (−24.7 dB, 5.9 dBi, 86 % efficiency, beam away from the parasite); not measured |
-| Supergain Yagi | yagi_supergain | ✅ a driven dipole and 1–4 directors at 0.08–0.15 λ, continuous or with a capacitor; simulated at 2.4 GHz (−12.4 dB, 5.7 dBi, 89 % efficiency, ~170 MHz band, forward beam); not measured |
-| Planar Huygens source | huygens_planar | ✅ dipole + a parasitic loop loaded with an inductor: ~4–5 dBi cardioid in little space; simulated at 2.4 GHz (−16.9 dB, 4.4 dBi, 91 % efficiency, beam towards +y); the connected loop (Egyptian axe) does not work; not measured |
-| Superdirective loop pair | bucles_superdirectivos | ❌ does not work in simulation: the input resistance comes out at 2–9 Ω and it does not match |
-| Superdirective two-dipole array | array_superdirectivo | ✅ only with a reflector: 4 dipoles on 1.52 mm PTFE, simulated at 2.4 GHz (−20.6 dB, 11.8 dBi, 97 % efficiency, beam ~20° off zenith, mesh-sensitive); 60 % efficiency on FR4; in-plane without a reflector it does not work; not measured |
-| Moxon | moxon | 🧪 simulated at 2.4 GHz: −3.6 dB with the default values; hand-optimized (front feed, isolated reflector) −16.9 dB, 5.6 dBi, F/B 19 dB; not measured |
-| Slot antenna (in the ground plane) | antena_ranura | 🧪 simulated at 2.4 GHz: barely −10.7 dB, 4.7 dBi, η 73 % |
-| Archimedean spiral (with a series coil) | espiral | 🧪 simulated at 2.4 GHz (27.7 mm radius): axial ratio 0.9 dB, η 86 %; −19.8 dB with a 3.5 nH series coil (by circuit, not checked in the FDTD or measured) |
-| Turnstile (crossed dipoles) | torniquete | 🧪 simulated at 2.4 GHz: −21.8 dB, η 97 %, but axial ratio 12 dB (not circular; asymmetry does not fix it) |
-| Wideband planar monopole (UWB) | monopolo_uwb | 🧪 simulated: −18 dB at 2.4 GHz (η 97 %) and ≤ −8.6 dB from 2.4 to 8 GHz (does not reach −10 dB at 5–8 GHz); not measured |
-| UWB monopole with coplanar line (CPW) | uwb_cpw | 🧪 generator and DRC ready; not simulated (coplanar port missing) |
-| Probe-fed rectangular patch | parche_sonda | ✅ simulated at 2.4 GHz on FR4: −17.6 dB, 6.3 dBi, η 52 %; not measured |
-| Probe-fed circular patch (TM11) | parche_disco | ✅ simulated: −20.5 dB, 6.0 dBi, η 49 % ; not measured |
-| Circularly polarised patch (truncated corners, probe) | parche_cp_truncado | ✅ simulated: −13.0 dB, RHCP with 2.7 dB axial ratio, η 52 %; the cut is critical; not measured |
-| Nearly square patch (circular, probe on the diagonal) | parche_casi_cuadrado | ✅ simulated and optimised (Bayesian mode): −22.3 dB, 3.3 dB axial ratio (left-hand), η 50 %; not measured |
-| Probe-fed triangular patch | parche_triangular | ✅ simulated: −15.0 dB, 5.8 dBi, η 47 %; not measured |
-| Probe-fed E-patch | parche_e | ✅ simulated and optimised: −13.8 dB, 6.5 dBi, η 54 % (wide band needs a thick substrate); not measured |
-| U-slot patch | parche_u | ❌ simulated: does not match on 1.6 mm FR4 (−5.6 dB) nor on PTFE (−4.8 dB, η 92 %) |
-| Patch with a coupled parasitic | parche_gap | 🧪 simulated: on 1.52 mm PTFE ZYF265D −11 to −15 dB with three meshes, 8.1 dBi, η 93 %; on FR4 only η 37 %; not measured |
-| λ/4 patch with vias | parche_corto | 🧪 simulated: −9.6 dB with the resonance 8 % high; needs recentring |
-| Annular slot | ranura_anular | ❌ simulated: does not match (−5.9 dB, η 90 %) |
-| Inverted-L antenna (ILA) | ila | ✅ simulated and optimised: −17.2 dB, band 2295–2678 MHz, η 94 %; not measured |
-| Meandered inverted-F antenna (MIFA) | mifa | ✅ simulated: −15.9 dB, band 2272–2741 MHz, η 89 %; not measured |
-| Two-strip monopole (dual band) | monopolo_bibanda | 🧪 simulated: −12.4 dB in the low band (η 96 %); the high band (5.4 GHz) not checked |
-| Dual-feed circular patch | parche_cp | ❌ simulated: does not match (GNSS L1 −5.4 dB, η 26 %, axial ratio 10 dB; 2.4 GHz −1.2 dB) |
-| Series-fed patch array | array_serie | 🧪 simulated in FR4: matches (−15.8 dB) but η 32 %, not good in FR4; to try in PTFE |
-| SIW waveguide slot array | antena_siw | 🧪 simulated in FR4: matches (−14.5 dB) but η 13 %, not good in FR4; to try in PTFE |
-| RFID coil for 13.56 MHz (NFC / HF) | bobina_nfc | 🧪 calculated (L, Q, capacitor, range), not simulated; DRC clean; not measured |
-| UHF RFID tag (868/915 MHz) | etiqueta_uhf | 🧪 generator and DRC ready; power transfer and range in `herramientas/etiqueta_uhf.py`; not measured |
-| Series dipole collinear (microstrip line) | collinear | ✅ validated in simulation at 2.4 GHz (−12.7 dB, 4.1 dBi, η 59 %) and 5.8 GHz (−13.8 dB, 3.5 dBi, η 50 %); on FR4 the gain falls short; **modular** construction (identical boards joined edge to edge, simulated at 2.4 GHz: −12.9 dB, 4.0 dBi, η 61 % with 4 modules), soldered junction not measured |
-| Printed dipole (straight or Koch; printed balun or centre-fed coax) | dipole | ✅ validated (868 MHz to 5.8 GHz) |
-| Array of 2 bowtie dipoles with a delay line (one connector, beam tilt like a sector antenna) | array_fase | ⚠️ not simulated or validated; the series collinear array with `inclinacion` was inconclusive (the dipoles couple through the common line) |
-| V dipole (bowtie with folded arms, three soldered boards) | diedro | ⚠️ not validated: simulated at 2.4 GHz with 0° wings (identical to the flat bowtie, −23.9 dB) and 25° (−36 dB, coarse mesh); not measured |
-| Dual-band Yagi (two boom Yagis on one board, 2.4 + 5.8 GHz, same 50 Ω line) | yagi_bibanda | ❌ simulated: 5.8 GHz matches (down to −20.5 dB) but 2.4 GHz does not (−1.7 dB): the line acts as a stub on the low dipole |
-| Crossed Yagi (two boom Yagis interlocking through a slot, two connectors) | yagi_cruz | ⚠️ not validated: geometry and 3D view only (two ports, not simulated from the interface); not measured |
-| Corner reflector (bowtie dipole + two reflector plates, three boards) | reflector_esquina | ⚠️ not validated: simulated at 2.4 GHz with 90°, S11 −48 dB, D 10.3 dBi, beam straight ahead (coarse mesh, uncentred); not measured |
-| Normal-mode helix on flex (helical monopole over a ground board) | helice_normal | ⚠️ not validated: simulated at 2.4 GHz uncentred, −6.4 dB; not measured |
-| Quadrifilar helix on flex (GPS L1) | helice_cuadrifilar | ⚠️ geometry, 3D view, flex strip and a calculated feed network (`herramientas/red_cuadrifilar.py`); not simulated from the interface (`herramientas/helice_flex.py` simulates it with two ports) |
-| Bowtie dipole or Sierpinski bowtie | dipole_bowtie | ✅ validated (868 MHz to 5.8 GHz; marginal at 5.8 GHz); twice the bandwidth of the straight one |
-| J-pole and Koch J-pole | jpole | ✅ Koch validated (868 MHz and 1.2 GHz; 2.4 GHz almost, −9 dB); the straight one from 868 MHz to 2.4 GHz (−15 dB at 868 MHz and −12 dB at 2.4 GHz; now the default) |
-| Dual-band J-pole (two joined J-poles) and dual-band IFA (868 MHz + 2.4 GHz) | J-pole and IFA, “Bands” option | 🧪 in the interface since 0.3.0; simulation −11 dB in both bands with a 1 mm mesh, but with another mesh the high band drops (−3 to −7 dB): fragile, unmeasured (`antenas/bibanda.py`) |
-| Small printed loop (square or round ring with tuning capacitor and π network) | bucle | 🧪 in simulation: with the computed L network it matches to −33 dB (868 MHz, 9 MHz band, η 43 %) and −30 dB (2.4 GHz, 44 MHz, η 50 %); the program computes it when simulating; without it, S11 ~ 0 dB; unmeasured |
-| Quadrifilar helix printed on flex and rolled (GPS L1) | tools | 🧪 in simulation (`herramientas/helice_flex.py`): pure CP, but input R of 2–15 Ω; unmeasured |
-| Test bench for new topologies (crossed-dipole turnstile for circular polarisation, slot antenna, tri-band IFA) | tools | 🧪 first simulations, outside the interface (`herramientas/topologias.py`): the slot matches at 2.4 GHz (−11.9 dB, η 79 %); the turnstile matches but without circular polarisation (axial ratio ≥ 5 dB); the tri-band IFA comes close (−9.5 dB) |
-| Double-sided Yagi with boom | yagi | ✅ straight elements (6–9 dBi; 868 MHz, 2.4 and 5.8 GHz); Koch iteration 2 also works at 2.4 GHz (−14.4 dB, beam forward, but 2.6 dBi) |
-| Quasi-Yagi with Koch dipole | yagi | ⚠️ experimental |
-| 2×2 / 4×4 panel of dipoles, bowties or Sierpinski bowties over a reflector | panel | ✅ 2×2 ≈ 12.1 dBi (dipoles) and 12.6 dBi (Sierpinski), 4×4 ≈ 14.6–16.6 dBi; single element, untuned; at 2.4 GHz −10.1 dB with the reflector at 0.13–0.16 λ and at 5.8 GHz −9.8 dB |
-| 2×2 / 4×4 patch array | array | ⚠️ validation not finished |
-| Printed coaxial collinear (COCO) | collinear | ❌ does not match well (−4 dB) and η 24–35 % on FR4; not at 868 MHz either |
-| Franklin collinear | collinear | ⚠️ matches, but with little bandwidth and ~2.5 dBi |
+| 📏 | Koch monopole | Made and measured at 2.4 GHz (28 Nov): S11 ≤ −11 dB over the whole ISM band; it resonates somewhat higher than in simulation. Simulated from 868 MHz to 5.8 GHz |
+| 📏 | Sierpinski monopole | Made and measured at 2.4 GHz (22 Nov): 2502 MHz, +1.0 % over simulation, and S11 ≤ −20 dB over the whole ISM band. Simulated from 868 MHz to 5.8 GHz |
+| ✅ | Straight monopole (reference) | Validated in simulation (868 MHz to 5.8 GHz) |
+| ✅ | Meander monopole (compact reference) | Validated in simulation (868 MHz to 5.8 GHz) |
+| ✅ | Inverted-F antenna (F-shaped J-pole) | Validated in simulation (from 868 MHz to 5.8 GHz on FR4; on PTFE at 2.4 GHz, −19 dB) |
+| ✅ | PIFA antenna (planar inverted-F) | Validated in simulation (868 MHz, 1.2, 2.4 and 5.8 GHz on FR4; on PTFE at 2.4 GHz, −17 dB) |
+| ✅ | Inverted-L antenna (ILA) | Validated in simulation at 2.4 GHz on FR4: −17.2 dB, band 2295–2678 MHz, 2.4 dBi, η 94 %. On PTFE it stays at −7.4 dB |
+| ✅ | Meandered inverted-F antenna (MIFA) | Validated in simulation at 2.4 GHz on FR4: −15.3 dB, band 2272–2741 MHz, 2.5 dBi, η 89 %. On PTFE it does not match (−3 dB) |
+| ⚠️ | Two-strip monopole (dual band) | Simulated: the 2.4 GHz band works (FR4, −10 to −13 dB with four meshes), but the 5–6 GHz one does not (−3 dB): it is not dual-band yet |
+
+### Fixed link or directional
+
+| | Type | Status |
+|---|---|---|
+| ✅ | 2×2 / 4×4 dipole panel over a reflector (directional) | Validated in simulation (2×2 with dipoles or Sierpinski, 2.4 GHz) |
+| ✅ | Antipodal Vivaldi | Validated in simulation (2.4 GHz in two profiles, wideband and high gain; 5.8 GHz) |
+| ✅ | Log-periodic dipole array | Validated in simulation at 2.4 GHz: FR4 −16.6 dB, 6.9 dBi, η 84 %; PTFE −17 to −27 dB with three meshes, 7.0–7.5 dBi |
+| ⚠️ | Rectangular patch (reference) | Made and measured at 2.4 GHz (28 Nov): 2419 MHz, −0.8 % from simulation, but with a 21 MHz band it does not cover the ISM band. At 5.8 GHz with a notch it does match (simulated only) |
+| ⚠️ | Double-sided printed Yagi with boom (directional) | Made and measured at 2.4 GHz (22 Nov, straight): 2534 MHz, +3.6 % over simulation, and −8 dB in the lower part of the ISM band. In simulation it matches at 868 MHz, 2.4 and 5.8 GHz (on PTFE, −19 dB and 5.8 dBi) |
+| ⚠️ | Rectangular patch with probe | Simulated at 2.4 GHz on FR4: matches from 2422 to 2487 MHz (−17.6 dB, 3.5 dBi, η 52 %), without covering the whole ISM band; on PTFE it does not match |
+| ⚠️ | Circular patch (TM11 mode) | Simulated at 2.4 GHz on FR4: matches from 2401 to 2465 MHz (−20.5 dB, 2.9 dBi, η 49 %), without covering the whole ISM band; on PTFE it does not match |
+| ⚠️ | E-patch (probe) | Simulated at 2.4 GHz on FR4: matches from 2421 to 2482 MHz (−19 dB, 3.8 dBi, η 54 %), without covering the whole ISM band; on PTFE, −7.5 dB at the worst point, 7 dBi and η 94 % |
+| ⚠️ | Patch with a parasitic coupled at the edge (probe or notch) | Simulated at 2.4 GHz: on 1.52 mm PTFE it matches over 40–70 MHz depending on the mesh (7.7 dBi, η 93 %, beam at 15°), without covering the whole ISM band; on FR4 η 37 % |
+| ⚠️ | Equilateral triangular patch (probe) | Simulated at 2.4 GHz on FR4: matches from 2393 to 2456 MHz (−15.0 dB, 2.5 dBi, η 47 %), without covering the whole ISM band; on PTFE it does not match |
+| 🧪 | Moxon (directive rectangle) | Simulated at 2.4 GHz: −3.6 dB with the default values; optimized by hand −16.9 dB, 5.6 dBi, F/B 19 dB with three meshes. The default values are not the optimized ones yet. On PTFE it does not match (−4.3 dB) |
+| 🧪 | Series-fed patch array | Simulated at 2.4 GHz: on FR4 it matches (−15.8 dB) but with η 32 %; on 1.65 mm PTFE, a borderline −10.5 dB, 9.8 dBi and η 90 %, with the beam at 24° and a single mesh |
+| ❌ | Slots in SIW waveguide | Simulated at 2.4 GHz: on FR4 it matches but with η 12 %; on PTFE η 78 % and 7.7 dBi, but it does not match (−2.1 dB) |
+| ❌ | Patch with a U-slot (probe) | Does not match in simulation: −5.6 dB on 1.6 mm FR4 and −4.8 dB on PTFE (η 92 %, 6.5 dBi) |
+| ❌ | λ/4 patch with vias (half the area) | Simulated at 2.4 GHz: on FR4 it matches over ~40 MHz but hardly radiates (η 32 %, −0.4 dBi); on PTFE η 90 % but it does not match (−2.7 dB) |
+
+### No ground plane
+
+| | Type | Status |
+|---|---|---|
+| 📏 | Printed dipole (straight or Koch) | Made and measured at 2.4 GHz (28 Nov, straight with coax): 2542 MHz, +3.2 % over simulation, and S11 ≤ −13 dB over the whole ISM band. Simulated from 868 MHz to 5.8 GHz |
+| ✅ | Sleeve dipole | Validated in simulation (868 MHz to 5.8 GHz) |
+| ✅ | Bowtie dipole (bow tie) | Validated in simulation (bowtie and Sierpinski bowtie; 868 MHz to 5.8 GHz) |
+| ✅ | Series dipole collinear (microstrip line) | Validated in simulation (2.4 GHz) |
+| ✅ | Printed J-pole | Validated in simulation (from 868 MHz to 2.4 GHz; borderline at 2.4 GHz: from −6 to −12 dB depending on the mesh). No ground: the cable matters |
+| ✅ | Folded dipole | Validated in simulation at 2.4 GHz on FR4 (−14 dB, 2.0 dBi, η 89 %); on PTFE it stays at −9.2 dB at 2.4 GHz and matches at 868 MHz (−12 dB) |
+| ✅ | Whisker dipole (fan) | Validated in simulation with several meshes at 2.4 GHz (FR4, −17 to −27 dB; PTFE, −20 to −25 dB); on PTFE, also at 868 MHz and 5.8 GHz |
+| 🧪 | Koch J-pole (fractal) | The 2.4 GHz board, made and measured (28 Nov), does not match (−0.3 to −1.5 dB). There are optimized designs, only simulated. At 868 MHz and 1.2 GHz it matches in simulation |
+
+### Receive only (RX)
+
+| | Type | Status |
+|---|---|---|
+| ✅ | Nearly square patch (circular, probe on the diagonal) | Validated in simulation at 2.4 GHz on FR4, with a single mesh: band 2380–2538 MHz, left-hand circular with an axial ratio of 3.3 dB, 3.1 dBi, η 50 %. On PTFE it does not match (−6.4 dB) |
+| ⚠️ | Wideband planar monopole (UWB) | Simulated: −18 dB, 3.2 dBi, η 97 % at 2.4 GHz; in wideband it stays at −8.6 dB between 5 and 8 GHz |
+| ⚠️ | Circularly polarized patch (truncated corners, probe) | Simulated at 2.4 GHz on FR4: matches from 2421 to 2533 MHz (−13.0 dB, 3.4 dBi, η 52 %), right-hand circular with an axial ratio of 2.7 dB; the cut is critical. On PTFE it does not match |
+| 🧪 | Quadrifilar helix on flex (GPS) | Geometry, 3D view and flex strip only: not simulated from the interface |
+| 🧪 | Archimedean spiral | Simulated at 2.4 GHz (24-11): 27.7 mm radius, axial ratio 0.9 dB, η 86 %; it matches with a 3.5 nH series coil (−19.8 dB by circuit, not checked in the FDTD or measured) |
+| 🧪 | Turnstile (crossed dipoles) | Simulated at 2.4 GHz: matches (FR4 −17 dB; PTFE −16 to −24 dB with three meshes), but the axial ratio is 9–13 dB: no circular polarization |
+| 🧪 | UWB monopole with coplanar line (CPW) | Just added, not simulated or validated: the simulator lacks a coplanar port |
+| ❌ | Circular patch (dual feed) | Does not match: −1.2 dB at 2.4 GHz (η 7.5 %); centred on GNSS L1 (24 Nov) −5.4 dB, Z ≈ 20 Ω, η 26 % and axial ratio 10 dB. The two-edge feed needs reworking |
+
+### Superdirective
+
+| | Type | Status |
+|---|---|---|
+| ✅ | Two-strip superdirective antenna | Validated in simulation at 2.4 GHz: on FR4 −13.6 dB, 5.3 dBi and beam towards −y; on PTFE −10 to −18 dB depending on the mesh, 4.5 dBi and beam towards +y |
+| ✅ | Supergain Yagi (closely spaced directors) | Validated in simulation: −12.5 dB, 5.3 dBi, η 90 % at 2.4 GHz; −24 dB, 5.2 dBi at 868 MHz. At 5.8 GHz the beam points backwards |
+| ✅ | Planar Huygens source (dipole + loop) | Validated in simulation at 2.4 GHz with the parasitic loop: FR4 −12 dB, 4.0 dBi, η 91 %; PTFE −12 to −18 dB, 3.4 dBi. The connected loop does not work |
+| ✅ | Superdirective array of two driven dipoles | Validated in simulation at 2.4 GHz only with a reflector and 4 dipoles on 1.52 mm PTFE: −11 dB, 11.7 dBi, η 97 %. On FR4, 8 dBi and η 61 %; without a reflector it does not work |
+| ❌ | Superdirective loop pair | Simulated (06-12): input resistance of 2–9 Ω, does not match |
+
+### RFID and NFC
+
+| | Type | Status |
+|---|---|---|
+| 🧪 | RFID coil for 13.56 MHz (NFC / HF) | Calculated with Mohan's formula (02-12), not simulated or measured; Q and parasitic capacitance are indicative |
+| 🧪 | UHF RFID tag (868/915 MHz) | Just added (02-12): geometry and figure of merit, not simulated or measured |
+
+### Experimental
+
+| | Type | Status |
+|---|---|---|
+| ✅ | Sierpinski arrowhead monopole | Validated in simulation at 2.4 GHz with iteration 1 (iterations 2 and 3 do not match) |
+| ⚠️ | Minkowski patch | Simulated at 2.4 GHz: matches over ~40 MHz with η ~33 % on FR4; on PTFE η 89 % but it does not match (−3.4 dB) |
+| ⚠️ | Patch with coupled parasitic (flat alternative to stacked) | Simulated at 2.4 GHz: on PTFE it matches from 2425 to 2465 MHz (7.3 dBi, η 91 %), without covering the ISM band; on FR4 it does not match (−2.8 dB) |
+| ⚠️ | Franklin collinear (hairpins) | Simulated at 2.4 GHz: matches over 62 MHz, without covering the ISM band, and with little gain (~2.8 dBi) |
+| 🧪 | Printed quasi-Yagi with Koch dipole (directional) | With Koch (default) it radiates backwards. Straight (iteration 0) and optimized: −9.7 dB and 6.8 dBi on FR4, −11.5 dB and 7.7 dBi on PTFE, with a single mesh |
+| 🧪 | 2×2 / 4×4 patch array (directional) | Validation unfinished: on FR4 it resonates 16 % low with η ~22 %; on PTFE there is only one point, not centred (−0.1 dB) |
+| 🧪 | Printed loop (small, with capacitor and π network) | Simulated (868 MHz and 2.4 GHz): matches with the computed L network; η ~40–50 %, narrow band |
+| 🧪 | V dipole (two wings) | Simulated at 2.4 GHz with a single mesh (wings from 15 to 40°: −16 to −20 dB, 2.4–2.8 dBi); the soldered joint is not modelled |
+| 🧪 | Corner reflector (dipole + 2 plates) | A single simulation at 2.4 GHz, with 90° (−14 dB, 11 dBi, η 95 %); still to be repeated with other meshes |
+| 🧪 | Normal-mode helix on flex | Simulated at 2.4 GHz without centring: does not match (−2 to −6 dB) |
+| 🧪 | Crossed Yagi (two interlocking boards) | Geometry and 3D view only: two boards with two connectors, not simulated from the interface |
+| 🧪 | Slot antenna | Simulated at 2.4 GHz on FR4: optimized it reaches −24.7 dB over the whole ISM band (4.8 dBi, η 73 %, a single mesh), but the default values are not those yet. On PTFE it does not match (−3.7 dB) |
+| ❌ | Hilbert monopole | Does not work without a π network |
+| ❌ | Circularly polarised patch (cut corners) | Neither matches nor gives circular polarization in simulation (FR4: −4 to −6 dB, axial ratio ≥ 6 dB; PTFE: −3.7 dB) |
+| ❌ | Patch with U-slot | Does not match in simulation: −4.1 dB on FR4 (η 29 %) and −1.5 dB on PTFE (η 83 %) |
+| ❌ | Printed coaxial collinear (COCO) | It neither matches well nor radiates efficiently on FR4 (−4 dB, η 24–35 %) |
+| ❌ | Array of 2 bowtie dipoles with a delay line | Simulated (17 Nov): without phase shift it matches (−12 dB, 3.3 dBi), but the delay does not tilt the beam and spoils the match |
+| ❌ | Dual-band Yagi (2.4 + 5.8 GHz on one board) | Simulated (24 Nov): matches at 5.8 GHz (−10.5 to −20.5 dB) but not at 2.4 GHz (−1.7 dB in 9 variants): the line section up to the high dipole acts as a stub on the low one |
+| ❌ | Annular slot fed by microstrip | Does not match in simulation (−5.6 dB on FR4 and −5.0 dB on PTFE), although it radiates well (~4 dBi, η ≥ 90 %) |
+
+<!-- tipos:fin -->
+
+Options that change the type: “Bands” (868 MHz and 2.4 GHz at once in the Sierpinski, J-pole and IFA), “Construction = modules” in the
+collinear, and the antenna **integrated** in your own board (IFA and straight, Koch and meander monopoles). Outside the interface there are test benches in `herramientas/`
+(two-port quadrifilar helix, turnstile, tri-band IFA).
 
 ## Substrates
 
 | Substrate | εr | tanδ | Thicknesses | Status |
 |---|---|---|---|---|
-| JLC FR4 | 4.5 | 0.02 | 0.8 / 1.0 / 1.2 / 1.6 mm | the one behind all validations; εr still to be measured with the coupon |
+| JLC FR4 | 4.5 | 0.02 | 0.8 / 1.0 / 1.2 / 1.6 mm | the one behind every measured board; εr not settled (4.2–4.55 from the coupons, against the 3D simulation) |
 | Rogers RO4350B | 3.66 | 0.0037 | 0.76 / 1.52 mm | thicknesses not confirmed at JLC |
-| PTFE (“Teflon”) ZYF255DA, ZYF265D, ZYF300CA-C, ZYF300CA-P | 2.55 / 2.65 / 2.94 / 3.0 | 0.0016–0.0019 | 0.65 / 0.9 / 1.65 mm | [JLC high-frequency page](https://jlcpcb.com/pcb-fabrication/high-frequency-pcb): 2 layers, 1 oz, ENIG, trace and gap ≥ 0.1 mm; εr and tanδ from the laminate maker, unmeasured, no published tolerances |
+| PTFE (“Teflon”) ZYF255DA, ZYF265D, ZYF300CA-C, ZYF300CA-P | 2.55 / 2.65 / 2.94 / 3.0 | 0.0016–0.0019 | 0.65 / 0.76 / 0.9 / 1.52 / 1.65 mm | [JLC high-frequency page](https://jlcpcb.com/pcb-fabrication/high-frequency-pcb): 2 layers, 1 oz, ENIG, trace and gap ≥ 0.1 mm; εr and tanδ from the laminate maker, unmeasured; 0.76 and 1.52 mm not confirmed at JLC. Nothing built yet |
 | Polyimide flex (JLC) | 3.3 | ~0.004 | 25 / 50 µm | [flex capabilities](https://jlcpcb.com/capabilities/flex-pcb-capabilities): no controlled impedance (a 50 Ω microstrip would be 0.06–0.12 mm), so only types with the coax soldered to the antenna work; simulated flat and without coverlay |
 
 With a new substrate, press “Resize to the frequency” and choose the rules “JLC high frequency and flex (0.1 mm)”. The calibrated estimates come from FR4.
 
 ## ⚠️ Known issues
 
-**Almost everything validated is in simulation**, with εr 4.5 for JLC's FR4. Coupons A and B and two
-manufactured antennas have been measured (22-11, see `docs/desarrollo/placas_pedidas_2G4.md`): the
-Sierpinski resonates 1 % above the simulation and the Yagi 3.6 % (with half the bandwidth). The real εr
-of the FR4 is still not settled (the stubs give 4.5–5.0). Always measure an antenna before trusting it. The GUI shows these warnings when you pick the type and when you export.
+These affect several types or an option. The ones of each type are in the table above and, in more detail, in the interface: they show up when
+you pick the type and when you export.
 
-| Type / option | Issue |
+| Topic | What happens |
 |---|---|
-| Hilbert monopole | Resonates, but matches very poorly without a π network (−2.7 dB at 2.4 GHz, −4.6 dB at 868 MHz). At 868 MHz each simulation takes over 3 h. |
-| Meander monopole | Frequency jumps a few % with small height changes; with a small ground plane it may not reach −10 dB. |
-| Monopoles with IPEX | The straight monopole with IPEX matched poorly (−7 dB): the centre-pad transition is under review. Fine with SMA. |
-| Rectangular patch | Narrowband on 1.6 mm FR4 (~36 MHz): does not cover the whole 2.4 GHz ISM band. η ~47 %. At 5.8 GHz with a slot feed it does match the whole band (−10.6 dB, η 60 %). |
-| Circular patch | Does not reach −10 dB (best −4.4 dB on RO4350B at GPS L1 and −5.9 dB at 2.4 GHz) and the axial ratio never drops below 6 dB; on FR4 η 4–44 %. The diagonal sets the rotation sense. Do not use it for GPS. |
-| Minkowski patch | Iteration 1: η ~33 % and ~1 dBi. Iteration 3: it matches (−17.5 dB) but η ~30 % and < 1 dBi. |
-| Straight J-pole | With the wider gap and the tap at 26 % (default since 0.3.0) it matches at 868 MHz (−15 dB), 915 MHz (−10 dB), 1.2 GHz (−9.7 dB), GPS L1 (−11.8 dB) and 2.4 GHz (−12 dB); at 5.8 GHz it does not (−6.5 dB; the real part stays at ~20 Ω). The Koch J-pole matches at 868 MHz (−17 to −20 dB), 1.2 GHz (−10.6 dB) and almost at 2.4 GHz (−9 dB), all simulated. **Measured (28-11, with 8 cm of coax): the 2.4 GHz Koch J-pole shows no band at −10 dB**; with no ground plane the cable is part of the antenna and the simulation gets ~4 dB worse with it: measure with a choke next to the feed. |
-| Yagi with boom, Koch elements | Iteration 1 at 2.4 GHz: the configuration that matches (−21 dB) radiates backwards. Iteration 2 works (−14.4 dB, beam forward, η 81 %) but with only 2.6 dBi: straight elements give more gain. |
-| Yagi with boom, folded dipole | Radiates backwards (F/B −3.6 dB). Use direct feed (reflector at ~0.39 λ0, longer board). |
-| Yagi with boom, λ/4 transformer | Narrow band (~50 MHz) and η ~55 %. |
-| Koch quasi-Yagi | Radiates backwards and matches poorly (−3.5 dB). Experimental. |
-| Dipole panel | The tuning does not iterate the frequency (rippled S11): the initial size is calibrated with the 2×2 at 2.4 GHz and at 5.8 GHz (at the latter the S11 depends a lot on the mesh; 868 MHz not simulated). With a fine mesh the beam comes out straight ahead (0–3°). The single-element panel resonates far from the target. The “symmetric” layout worsens the match. |
-| Patch array | Validation not finished: the 2×2 resonates 16 % low with the default size, η ~22 % and each simulation takes hours. |
-| Dipole collinear | At 2.4 GHz −12.7 dB (η 59 %); at 5.8 GHz −13.8 dB with 4 elements, line factor 1.1 and arm width ×1.05 (η 50 %). Shortening the lines by 10 % is no longer needed. |
-| COCO collinear | Radiates, but FR4 losses leave η ~53 % and ~1.9 dBi at 2.4 GHz; at 868 MHz, η 26 %, −2 dBi and S11 −7.8 dB. |
-| Franklin collinear | Matches (−19 dB at 2.4 GHz, −35 dB at 868 MHz) but with 62 and 23 MHz of bandwidth and 2.2–2.8 dBi. Experimental. |
-| Two bands (J-pole and IFA) | With a 1 mm mesh they give −11 dB in both bands, but with other meshes the high band drops to −3…−7 dB: the result is fragile and a few millimetres of difference in manufacturing can take it out of −10 dB. Choose the **low** band (868 or 915 MHz) in the design bar. The two-band Sierpinski is more reliable. |
-| PTFE substrate | Rectangular patch at 2.4 GHz on 1.65 mm ZYF265D and ZYF300CA-C: η ~90 % (FR4: ~47 %), ~6.5 dBi, but the −10 dB band stays at ~33 MHz: PTFE raises efficiency, not bandwidth (that needs more thickness). Unmeasured. |
-| Flex (50 µm polyimide) | Simulated flat and without coverlay, at 2.4 GHz: dipole −14.8 dB (2329–2567 MHz band), bowtie −17.3 dB (2261–2681 MHz), J-pole −10.3 dB (2386–2486 MHz); at 868 MHz, dipole −17.1 dB (828–912 MHz). Efficiency is as on FR4 (their fields were already in air). Bent or stuck to a surface the frequency changes. Unmeasured. |
-| Quadrifilar helix on flex (GPS L1) | Test bench (`herramientas/helice_flex.py`), outside the interface: pure circular polarisation at zenith (0 dB axial ratio with an ideal quadrature feed) and 3–5 dBi circular, with ≈ 15 Ω input per dipole (D 32 mm, 1/4 turn); `herramientas/red_cuadrifilar.py` calculates the 90° hybrid and one L network per dipole (matching efficiency 0.71 → 0.96). Ideal hybrid, flex without its dielectric, unmeasured. Wire model: indicative. |
-| Loop | Input R of 3–15 Ω (radiation R ~1.5 Ω): without the π network S11 comes out near 0 dB, and efficiency is 40–55 % (copper and capacitor losses, Q of 250). At 2.4 GHz it carries no capacitor. The frequency depends a lot on the side, the ground and the surroundings. The round ring is only calibrated from 750 to 1224 MHz and is not generated below 16 mm. |
-| Lightening cutouts | Yagi with boom: at 868 MHz and 5.8 GHz they hardly change anything (−8.6 and −12.0 dB); at 2.4 GHz with the default margin the match drops to −2.3 dB and the beam flips (with a 6 mm margin, −6.0 dB and beam forward). Panel at 2.4 GHz: −7.8 dB. Simulate before manufacturing. |
-| Other bands | GPU campaign of 6–7 Nov (`docs/desarrollo/barridos_gpu.md`): monopoles, dipoles, bowtie and sleeve work from 868 MHz to 5.8 GHz (most also at 915 ISM, 1.2 GHz, GPS L1 and Iridium); IFA and PIFA at 868 MHz, 2.4 and 5.8 GHz; Vivaldi at 2.4 and 5.8 GHz. Panel, collinears, patches and array do not match outside the bands tested. 7–8 Nov batch (`docs/desarrollo/resultados_07-11.md`): the straight J-pole at 868 MHz, the Koch J-pole at 1.2 GHz, the slot-fed patch at 5.8 GHz and the dipole collinear at 2.4 and 5.8 GHz reach −10 dB, and so do the IFA, PIFA and dipole at 1.2 GHz (−14 dB), the bowtie at 2.4 and 5.8 GHz, the sleeve and Vivaldi at 5.8 GHz, the IPEX monopole at 2.4 GHz (manual ground) and the iteration-1 Sierpinski arrowhead; dual-band 868 MHz + 2.4 GHz: two joined J-poles (−11.2 and −10.6 dB) and an IFA with a second branch (−11.7 and −10.8 dB), simulation only and with one particular mesh (see «Two bands»). |
+| The real frequency is not the simulated one | On the measured boards the minimum falls between 0.8 % below and 3.6 % above, and the simulation moves 2–4 % with the mesh. Always measure an antenna before trusting it, and use the tuning options. |
+| Cut marks and bridges | On the measured Koch each bridge lowers the frequency by 2–3 %, less than half the 6.3 % the program computes. Measure after every step. |
+| Antennas without a ground plane (dipoles, J-pole) | The cable is part of the antenna. The Koch J-pole we built does not match, and this is the most likely cause (unproven): use a short cable and a choke next to the feed. |
+| Patches | Narrowband: 40–80 MHz simulated on 1.6 mm FR4 and 21 MHz on the measured board; they do not cover the 83.5 MHz of the 2.4 GHz band. η ~50 % and ~3 dBi on FR4. PTFE raises η to ~90 % and gain to ~7 dBi but does not widen the band: no single patch covers it. |
+| Circular polarisation | In simulation only the probe-fed truncated patch, the nearly square patch and the spiral with a coil give it. The turnstile, the line-fed truncated patch and the dual-feed patch do not. |
+| IPEX connector | The straight monopole with automatic ground matches poorly (−6.9 dB); with a manual 25 × 40 mm ground it is fine (−14.6 dB). No such problem with SMA. |
+| Two bands (J-pole and IFA) | Fragile: with a 1 mm mesh they give −11 dB in both bands; with others the high band drops to −3…−7 dB. Choose the **low** band in the design bar. The two-band Sierpinski is more reliable. Not measured. |
+| Yagi with boom | Only with straight elements and direct feed. With a folded dipole or iteration-1 Koch it radiates backwards; the λ/4 transformer leaves ~50 MHz of bandwidth and η ~55 %. |
+| Lightening cutouts | On the 2.4 GHz Yagi with the default margin the match drops to −2.3 dB and the beam flips (with 6 mm, −6.0 dB); on the 2.4 GHz panel, −7.8 dB. At 868 MHz and 5.8 GHz they hardly change anything. Simulate before manufacturing. |
+| Dipole panel | The tuning does not iterate the frequency: the size is calibrated with the 2×2 at 2.4 and 5.8 GHz; at 5.8 GHz it depends a lot on the mesh and at 868 MHz it has not been simulated. |
+| Superdirective antennas and arrays | Narrowband and very sensitive to the mesh and to tolerances; the ones with a component depend on its real value. |
+| Loop | Input R of 3–15 Ω: it needs the π network, which the program computes. η 40–50 %. |
+| Flex (polyimide) | Simulated flat and without coverlay: dipole, bowtie and J-pole match at 2.4 GHz. Bent or stuck to a surface, the frequency changes. |
+| Other bands | At 5.8 GHz 13 types match in simulation with a centred design; at 868 MHz, most monopoles and dipoles. 433 MHz and custom bands have not been simulated. |
+
+The details of every simulation, the mistakes made along the way and the latest campaign (FR4 and PTFE) are in Spanish:
+[`CLAUDE.md`](CLAUDE.md), [`RETOMAR.md`](RETOMAR.md), [`docs/desarrollo/campana_18-22-12.md`](docs/desarrollo/campana_18-22-12.md) and
+[`docs/desarrollo/historial.md`](docs/desarrollo/historial.md).
 
 ## Requirements
 

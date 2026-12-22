@@ -4,6 +4,8 @@ Para cada tipo del catálogo y cada banda: dimensiona, genera, comprueba las reg
 (placa KiCad, Gerber, DXF) con el DRC de KiCad. Escribe un resumen en la carpeta de salida.
 
 Uso (desde la raíz):  python herramientas/comprobar_tipos.py [carpeta_salida] [--bandas 866.5,2441.75] [--solo tipo1,tipo2]
+                      [--sustrato 'PTFE ZYF265D 1,52 mm'] [--parte 1/4]
+Para acabar antes, lanzar a la vez --parte 1/4 … 4/4, cada una con su carpeta de salida.
 Sale con código 1 si algún tipo falla al generar o exportar, o tiene errores de DRC o de reglas.
 """
 import os
@@ -41,12 +43,16 @@ def main():
     ap.add_argument('salida', nargs='?', default=os.path.join(RAIZ, 'salidas', '_comprobar_tipos'))
     ap.add_argument('--bandas', default='866.5,2441.75', help='frecuencias en MHz, separadas por comas')
     ap.add_argument('--solo', default='', help='tipos a comprobar, separados por comas (por defecto, todos)')
+    ap.add_argument('--sustrato', default=None, help='nombre del sustrato (por defecto, el de cada tipo)')
+    ap.add_argument('--parte', default='1/1', help='i/n: solo uno de cada n tipos, para repartirlos entre procesos')
     a = ap.parse_args()
+    parte, partes = (int(x) for x in a.parte.split('/'))
     bandas = [float(x) for x in a.bandas.split(',') if x]
-    claves = [c for c in tipos.CATALOGO if not a.solo or c in a.solo.split(',')]
+    claves = [c for c in tipos.CATALOGO if not a.solo or c in a.solo.split(',')][parte - 1::partes]
     casos = ([(c, {}, None) for c in claves] + [(c, x, None) for c, x in VARIANTES if c in claves]
              + [(c, x, f) for c, f, x in INTEGRADAS if c in claves and f in bandas])
     resumen, fallos = [], 0
+    otro = [a.sustrato] if a.sustrato else []
     print(f'Chirptenna {__version__}: {len(casos)} casos × {len(bandas)} bandas -> {a.salida}')
     for clave, extra, solo_f in casos:
         for f in bandas:
@@ -55,9 +61,9 @@ def main():
             t0 = time.time()
             fila = {'tipo': clave, 'f_MHz': f, 'variante': extra}
             try:
-                p = tipos.dimensionar(clave, f*1e6, dict(extra))
+                p = tipos.dimensionar(clave, f*1e6, dict(extra), *otro)
                 p.pop('_aviso', None)
-                ant = tipos.generar(clave, p)
+                ant = tipos.generar(clave, p, *otro)
                 errores_fab = [m for n, m in fabricacion.comprobar(ant) if n == 'error']
                 nombre = f'{clave}{"".join(f"_{k}{v}" for k, v in extra.items())}_{f:g}MHz'
                 r = exportar.exportar_todo(ant, os.path.join(a.salida, nombre), nombre)

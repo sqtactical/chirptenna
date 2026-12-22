@@ -54,7 +54,7 @@ def main():
     with open(os.path.join(destino, 'barridos_gpu.md'), 'w', encoding='utf-8') as fh:
         fh.write(f"# Barridos en GPU: qué va y qué no ({datetime.date.today():%d-%m-%Y})\n\n")
         fh.write("Generado por `python herramientas/resumen_barridos.py` a partir de `salidas/_barridos/*/resumen.json`.\n"
-                 "Solo simulación (openEMS en GPU, FR4 de 1,6 mm con εr 4,5): sin medir ninguna placa. La ganancia y la eficiencia en GPU "
+                 "Solo simulación (openEMS en GPU; FR4 de 1,6 mm con εr 4,5 salvo que el nombre diga otra cosa); lo medido está en `docs/ESTADO_REAL.md`. La ganancia y la eficiencia en GPU "
                  "salen algo altas. En las Yagi se prefiere la mejor configuración cuyo haz sale hacia los directores («haz atrás» = solo adapta radiando al revés). «Peor S11» es el peor valor en toda la banda de uso; va ≤ −10 dB, justo hasta −6 dB. "
                  "Etiquetas: `A_` = tamaño base de `dimensionar`; `B_` = barrido de parámetros; sin prefijo = campaña de los tipos nuevos.\n\n")
         fh.write("| Tipo | f (MHz) | Barrido | Configs | Peor S11 (dB) | Veredicto | f res. (MHz) | Banda −10 dB | G (dBi) | η (%) | Mejor |\n|---|---|---|---|---|---|---|---|---|---|---|\n")

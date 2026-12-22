@@ -9,7 +9,7 @@ Plan a medio plazo del proyecto (escrito el 11-11-2026, tras la v0.3.0-alpha). E
 Que Chirptenna sirva para **integrar una antena en la PCB de un producto real** (tracker, nodo LoRa, mando,
 sensor), no solo para generar antenas sueltas con su conector. Eso exige tres cosas, por este orden:
 
-1. **Confianza**: que lo simulado coincida con lo medido (hoy casi todo está validado en simulación; medidos hasta ahora: los cupones A y B y dos antenas, con +1,0 % y +3,6 % de desvío en f).
+1. **Confianza**: que lo simulado coincida con lo medido (hoy casi todo está validado solo en simulación; medidas hasta ahora seis antenas de 2,4 GHz, con −0,8 a +6 % de desvío en f y una que no adapta, y los cupones A y B).
 2. **Integración**: que la antena se diseñe con la placa, la masa y el entorno del producto, y se lleve a KiCad
    como parte de ese diseño.
 3. **Adaptación**: que el programa calcule y simule la red de adaptación de cualquier antena, porque dentro de un
@@ -20,12 +20,13 @@ sensor), no solo para generar antenas sueltas con su conector. Eso exige tres co
 - **Medir antes de ampliar.** No se añaden tipos nuevos hasta cerrar la fase 1. Un tipo medido vale más que diez
   simulados. *(23-11: excepción pedida por el usuario tras medir los cupones y dos antenas el 22-11: dipolo plegado, Moxon, log-periódica,
   ranura, espiral y torniquete, marcados «pendiente» hasta simularlos y medirlos; ver `antenas/planares.py`. El 23–24-11,
-  también a petición suya: cuatro planares más, bandas de recepción, `yagi_cruz` y `yagi_bibanda`, todo sin medir.)*
+  también a petición suya: cuatro planares más, bandas de recepción, `yagi_cruz` y `yagi_bibanda`; en diciembre, los trece de RFLab, RFID y superdirectivas. Hoy son 66 tipos y seis medidos: la excepción se ha
+  convertido en norma y hay que cortarla.)*
 - **Menos tipos, mejor hechos.** Cada tipo cuesta galería, avisos, tres traducciones, dos README y manual. Lo que
   no funciona se aparta de la vista.
 - **La malla manda.** Ningún resultado se da por bueno con un solo paso de malla si el tipo es sensible (bibanda,
   panel, arrays).
-- **Honestidad en los estados.** «Validada» significa simulada; «Medida» será un estado aparte con su gráfica.
+- **Honestidad en los estados.** «Validada» significa simulada en toda la banda; «Medida», una placa que la cubre; «Banda incompleta», que solo adapta en una parte (22-12).
 
 ## Guías paso a paso
 
@@ -43,47 +44,46 @@ está hecha) en `docs/desarrollo/roadmap/`:
 
 Sin hardware se pueden adelantar ya: F1.1, F1.2 y F2.2–F2.6.
 
-## Avance (25-11-2026)
+## Avance (22-12-2026)
 
 | Fase | Hechas | En curso o en parte | Sin empezar | Qué la frena |
 |---|---|---|---|---|
-| 1 · Medir | 1 de 9 | 4 (εr, antenas, comparar, malla) | 4 | Medir 4 placas más y explicar el +6 % del S30 (sospecha: el SMA) |
+| 1 · Medir | 3 de 9 | 4 (εr, malla, estado «Medida», ajuste) | 2 | Explicar los desvíos: repetir medidas con otra unidad y otro cable, y el +6…9 % del S30 (sospecha: el SMA) |
 | 2 · Consolidar | 7 de 9 | — | 2 | Datos de la Yagi comercial B; segundo pedido a JLC |
 | 3 · Integración | 3 de 9 | 5 | 1 (antena chip) | Probar con una placa real del usuario y en KiCad con interfaz |
 | 4 · Adaptación y medida | 1 de 6 | 3 | 2 | Una antena real adaptada; la red en FDTD no casa con el circuito |
-| 5 · v1.0 | 0 de 5 | 1 (2 tipos medidos de 8–10) | 4 | Depende de la fase 1 |
+| 5 · v1.0 | 0 de 5 | 1 (6 tipos medidos de 8–10, 3 cubren la banda; ninguno a 868 MHz) | 4 | Segundo pedido a JLC |
 
 Las fases 2–4 avanzaron sin hardware mientras llegaban las placas; la fase 1 es ahora el cuello de botella. Desde el
-22-11 se añadieron además 14 tipos (planares, RX, Yagi en cruz y bibanda) por petición del usuario, contra el principio
-de «medir antes de ampliar»: de ellos funcionan en simulación el dipolo plegado, la log-periódica, la ranura y la
-espiral con bobina; ninguno está medido.
+22-11 se han añadido además unos 35 tipos por petición del usuario, contra el principio de «medir antes de ampliar»; ninguno
+de ellos está medido. El estado de cada uno, en [`docs/ESTADO_REAL.md`](docs/ESTADO_REAL.md).
 
 ## Fase 1 · Validación en hardware (al llegar el pedido de JLC)
 
-Pedido recibido y medido en parte el 22-11 (2,4 GHz, FR4 1,6 mm): cupones A y B, Sierpinski, Koch ajustable, J-pole de
+Pedido recibido y medido entero el 22 y el 28-11 (2,4 GHz, FR4 1,6 mm): cupones A y B, Sierpinski, Koch ajustable, J-pole de
 Koch, parche, dipolo con coaxial y Yagi recta de 2 directores (el meandro no se pidió). Resultados en
 `docs/desarrollo/placas_pedidas_2G4.md`.
 
-- [ ] (en curso, 22-11: los stubs dan εr 4,5–5,0 y el S30 sale +6 % sin explicar; el Sierpinski apunta a 4,2–4,4) **εr real del FR4.** Medir los anillos y líneas de los cupones A y B con el NanoVNA; ajustar εr y tanδ en la
+- [ ] (en curso: 4,2–4,55 contra la simulación 3D y 4,9–5,0 con fórmulas; el S30 sale +6…9 % sin explicar) **εr real del FR4.** Medir los anillos y líneas de los cupones A y B con el NanoVNA; ajustar εr y tanδ en la
   simulación del cupón (`cupon/simular_anillo.py`) hasta casar las resonancias. Resultado: εr y tanδ por frecuencia
   (868 MHz, 2,4 GHz; 5,8 GHz necesita otro analizador) en `materiales.SUSTRATOS`.
 - [x] (11-11, tareas F1.1 y F1.2) **Predicciones escritas** (`docs/desarrollo/medidas/predicciones_2G4.md`) y **herramienta
   `herramientas/comparar_medida.py`** probada con una medida sintética (desviación de 3 % medida como 3,0 %).
-- [ ] **Medir las seis antenas** (hechas el 22-11: Yagi Y54, +3,6 %, y Sierpinski Y56, +1,0 %; quedan Y55, Y57–Y59 y repetir la Yagi con ferrita; el meandro y el panel no se pidieron) (S11, banda a −10 dB, R/X) con `vna/medir_antena_pc.py` y guardar los `.s1p`.
-- [ ] (en curso, 22-11: hecho para la Yagi y el Sierpinski en `placas_pedidas_2G4.md`, con la εr que haría falta en cada una) **Comparar simulación y medida** tipo por tipo: desviación de frecuencia, de banda y de profundidad de S11.
+- [x] (28-11; queda repetir la Yagi y la J-pole con ferrita y una segunda unidad de cada placa) **Medir las seis antenas** (S11, banda a −10 dB, R/X) con `vna/medir_antena_pc.py` y guardar los `.s1p`.
+- [x] (22-12: tabla única de las seis en `placas_pedidas_2G4.md`) **Comparar simulación y medida** tipo por tipo: desviación de frecuencia, de banda y de profundidad de S11.
   Herramienta nueva `herramientas/comparar_medida.py <diseño> <s1p>`: superpone las curvas y da los tres números.
 - [ ] (en curso, 22-11: convergencia de la Yagi con 5 pasos de 0,62 a 0,30 mm, que no es monótona con malla gruesa; el Sierpinski es estable a ±0,3 %) **Fijar la malla de referencia**: repetir cada simulación con 2–3 pasos y quedarse con el criterio que más se
   acerque a la medida. Documentarlo como regla de `simulacion.simular`.
 - [ ] **Recalibrar** `calibracion_estimaciones.json` con la εr medida y volver a simular los diseños por defecto.
-- [ ] **Estado «Medida»** en `problemas.ESTADO` y en la galería, con la gráfica medida frente a simulada visible
+- [ ] (22-12, hecho en parte: el estado está en la galería, la web, el informe y los README; falta la gráfica) **Estado «Medida»** en `problemas.ESTADO` y en la galería, con la gráfica medida frente a simulada visible
   en la pestaña Simulación.
-- [ ] **Probar el flujo de ajuste real**: marcas de corte y puentes del Koch ajustable, y la red en π de un
+- [ ] (en parte, 28-11: puentes del Koch probados, bajan un 2–3 % cada uno y no el 6,3 % calculado; faltan las marcas y la red en π) **Probar el flujo de ajuste real**: marcas de corte y puentes del Koch ajustable, y la red en π de un
   monopolo, siguiendo el asistente. Apuntar lo que confunda en la interfaz.
 - [ ] **Medida de alcance o ganancia relativa** (opcional): dos placas iguales enfrentadas y S21, o RSSI con un
   módulo LoRa/BLE, para comprobar la eficiencia de forma aproximada.
 
 Criterio de salida: frecuencia simulada a ≤ 2 % de la medida en al menos 5 de los 7 tipos, o la causa de la
-diferencia identificada. *(25-11: 1 de 2 medidos dentro, el Sierpinski con +1,0 %; la Yagi da +3,6 % sin causa clara.)*
+diferencia identificada. *(22-12: **no se cumple**; 2 de 6 dentro, el Sierpinski y el parche. Las causas de los demás no están identificadas.)*
 
 ## Fase 2 · v0.4: consolidar
 
@@ -145,7 +145,7 @@ diseñar la antena **dentro** de otra placa.
 
 ## Fase 5 · v1.0
 
-- [ ] 8–10 tipos **medidos** en 868 MHz y 2,4 GHz, con sus `.s1p` publicados.
+- [ ] (22-12: seis medidos a 2,4 GHz, tres cubren la banda; a 868 MHz, ninguno) 8–10 tipos **medidos** en 868 MHz y 2,4 GHz, con sus `.s1p` publicados.
 - [ ] Al menos **dos antenas integradas en placas de producto** fabricadas y medidas.
 - [ ] Traducciones revisadas por hablantes nativos.
 - [ ] Manual con un caso completo: «antena para un nodo LoRa de 868 MHz en una placa de 30 × 50 mm».
@@ -176,7 +176,7 @@ diseñar la antena **dentro** de otra placa.
 | ✅ (16-11, sin validar) Hélice de modo normal en flex (`helice_normal`); falta la **Yagi plana de una capa en flex** | Sacar partido al flex. La hélice se simula como hilo (`Antena.hilos3d`), simulada a 2,4 GHz sin centrar (−6,4 dB) | Bajo |
 | ◐ (28-11) Hélice cuadrifilar (`helice_cuadrifilar`): hecha la geometría, la vista 3D, la tira de flex y la **red de alimentación** (híbrido de 90° + red L de cada dipolo, `herramientas/red_cuadrifilar.py`, D 32 mm y ¼ de vuelta: eficiencia 0,71 → 0,96); **falta simularla desde la interfaz, el flex con su dieléctrico, los componentes en la placa y medirla** (hoy solo con `herramientas/helice_flex.py`, dos puertos) | GPS en flex | Alto |
 | Bandas nuevas: 433 MHz, LTE-M/NB-IoT (700–960 MHz), UWB (6–8 GHz) | Más productos | Medio |
-| Antenas para NFC (bobinas de 13,56 MHz con su sintonía) | Otro uso muy pedido en PCB | Medio |
+| ◐ (02-12: `bobina_nfc`, calculada, sin simular ni medir) Antenas para NFC (bobinas de 13,56 MHz con su sintonía) | Otro uso muy pedido en PCB | Medio |
 | Importar una antena desde Gerber o DXF y simularla | Analizar antenas de terceros | Medio |
 | Estimación de SAR y de potencia radiada frente a los límites (ETSI, FCC) | Certificación | Alto |
 | Complemento para KiCad (botón «insertar antena») | Integración directa | Alto |
@@ -188,4 +188,4 @@ diseñar la antena **dentro** de otra placa.
 - Más tipos fractales por el mero hecho de serlo: Koch no acorta a 868 MHz e Hilbert no adapta; el único fractal
   con una ventaja clara es el Sierpinski de dos bandas.
 - Forzar los parches en FR4 fuera de 5,8 GHz: los limita la pérdida del material, no el diseño.
-- Añadir tipos antes de cerrar la fase 1 (salvo la excepción del 23-11 de los seis tipos planares; no sumar más sin medir).
+- Añadir más tipos antes de cerrar la fase 1. Las excepciones de noviembre y diciembre ya suman unos 35 tipos sin medir.

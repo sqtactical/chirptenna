@@ -245,7 +245,7 @@ def test_dimensionar_estimar(clave, f_obj):
     p = tipos.dimensionar(clave, f_obj)
     if '_aviso' in p:
         pytest.skip('fuera de los límites del tipo a esta banda')
-    if any(abs(f_obj/1e6 - f_mhz)/f_mhz <= 0.02 for _, f_mhz in tipos.DISENOS_SIMULADOS.get(clave, {})):
+    if any(abs(f_obj/1e6 - f_mhz)/f_mhz <= 0.02 for sus, f_mhz, *_ in tipos.DISENOS_SIMULADOS.get(clave, {}) if sus == tipos.sustrato(None).nombre):
         pytest.skip('diseño simulado (tipos.DISENOS_SIMULADOS): la fórmula no lo reproduce a propósito')
     p = {k: v for k, v in p.items() if not k.startswith('_')}
     f = tipos.estimar_f(clave, p)
@@ -483,4 +483,15 @@ def test_colineal_bowtie(tmp_path):
         assert a.cobre(capa).difference(unary_union(unidas[capa]).buffer(0.01)).area < 4*3.0*(2*0.5 + 0.1)*10
     exportar.placa_kicad(a.modulos[1]['antena'], str(tmp_path / 'b.kicad_pcb'), 'b')
 
-
+@pytest.mark.parametrize('sustrato, cambia', [('PTFE ZYF265D 1,52 mm', True), ('PTFE ZYF255DA 1,65 mm', True), ('FR4 JLC 1,6 mm', False)])
+def test_linea_ancha_separada_del_sma(sustrato, cambia):
+    # en PTFE grueso la línea de 50 Ω (más de 4 mm) quedaba a 0,07 mm de los pads de masa del SMA
+    from antenas import exportar
+    a = tipos.generar('dipolo_bowtie', tipos.dimensionar('dipolo_bowtie', 2441.75e6, {}, sustrato), sustrato)
+    antes = a.cobre('F.Cu')
+    hecho = exportar._estrechar_en_sma(antes, a.puerto)
+    bx, by = a.puerto['borde']
+    pads = [box(bx + s*2.825 - 0.675, by + 0.5, bx + s*2.825 + 0.675, by + 4.2) for s in (-1, 1)]
+    assert min(hecho.distance(p) for p in pads) >= 0.2
+    assert len(geometria.poligonos(hecho)) == len(geometria.poligonos(antes))
+    assert (antes.area - hecho.area > 0.1) == cambia

@@ -48,6 +48,7 @@ ORIGEN_X, ORIGEN_Y = 100.0, 150.0
 SMA_BORDE = 2.1           # huella Samtec SMA-J-P-H-ST-EM1: del origen al borde de la placa
 W_PAD_SMA = 1.27
 HOLGURA_TALADRO = 0.3     # cobre retirado alrededor de un taladro sin metalizar (KiCad pide ≥ 0,25 mm)
+HOLGURA_SMA = 0.21        # de la línea de 50 Ω a los pads de masa del SMA de canto (KiCad pide ≥ 0,2 mm)
 
 
 def _u():
@@ -123,6 +124,19 @@ def _sma(conv, borde_modelo, direccion, n_net):
         lineas.append(f'  (via (at {vx:.4f} {vy:.4f}) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net 1) '
                       f'(uuid "{_u()}"))')
     return lineas
+
+
+def _estrechar_en_sma(cobre, puerto):
+    """Quita de la línea de 50 Ω lo que queda a menos de HOLGURA_SMA de los pads de masa del SMA y de sus pistas a la vía.
+
+    Con FR4 de 1,6 mm (3 mm de línea) no cambia nada; en PTFE de 1,5–1,65 mm la línea pasa de 4 mm y quedaba a 0,07 mm o
+    pisaba los pads. El tramo estrechado mide ~5 mm (a 2,4 GHz, menos de λ/15): la simulación usa la línea entera."""
+    loc = conector._local(puerto)
+    pads = [box(0.5, 2.15, SMA_BORDE + 2.1, 3.5), box(SMA_BORDE + 2.1, 2.325, SMA_BORDE + 3.5, 3.325)]     # (u, v), como en _sma
+    quitar = unary_union([p.buffer(HOLGURA_SMA, join_style=2) for p in pads])
+    quitar = unary_union([Polygon([loc(u, s*v) for u, v in quitar.exterior.coords]) for s in (-1, 1)])
+    con = Point(*loc(1.0, 0.0))                       # solo la pieza de la línea: el cobre de masa de esa cara puede tocar los pads
+    return unary_union([p.difference(quitar) if p.distance(con) < 1e-3 else p for p in poligonos(cobre)])
 
 
 def _coax_soldado(conv, puerto, n_net):
@@ -238,8 +252,10 @@ def placa_kicad(antena, ruta, titulo='', etiqueta=None, logo=True, flecha=False)
         hueco = Point(xa, ya).buffer(d/2 + HOLGURA_TALADRO, 32)
         cobre_sup, cobre_inf = cobre_sup.difference(hueco), cobre_inf.difference(hueco)
     aj = antena.ajuste or {}
-    piezas, piezas_inf = poligonos(cobre_sup), poligonos(cobre_inf)
     coaxial = antena.puerto.get('tipo') == 'coaxial'
+    if not pasante and not coaxial and antena.puerto.get('conector', conector.SMA) == conector.SMA and antena.puerto.get('ancho_linea', 0) > 2*(2.15 - HOLGURA_SMA):
+        cobre_sup = _estrechar_en_sma(cobre_sup, antena.puerto)
+    piezas, piezas_inf = poligonos(cobre_sup), poligonos(cobre_inf)
     if pasante:
         # ancla en el anillo del pad del vivo (el centro queda en el taladro)
         xa, ya = antena.puerto['alimentacion']

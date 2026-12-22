@@ -22,7 +22,14 @@ def test_estado_real_esta_al_dia():
     assert real == esperado, 'docs/ESTADO_REAL.md desfasado: ejecuta `python herramientas/estado_real.py`'
 
 
+def test_tabla_de_tipos_de_los_readme_al_dia():
+    m = _generador()
+    for idioma, ruta in m.READMES.items():
+        real = io.open(ruta, encoding='utf-8', newline='').read().replace('\r\n', '\n')
+        assert real == m.poner_tabla(real, idioma), f'{os.path.basename(ruta)} desfasado: ejecuta `python herramientas/estado_real.py`'
+
+
 def test_todos_los_tipos_tienen_estado():
     from antenas import problemas, tipos
     assert [c for c in tipos.CATALOGO if c not in problemas.ESTADO] == []
-    assert all(est in ('validada', 'pendiente', 'no_funciona') for est, _ in problemas.ESTADO.values())
+    assert all(est in problemas.ESTADO_TEXTO for est, _ in problemas.ESTADO.values())

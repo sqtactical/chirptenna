@@ -1,5 +1,10 @@
 # Estudio del generador de RFLab (09-12)
 
+> **Correcciones (22-12).** (1) La columna «D / η» de los resultados es **directividad**: la ganancia real es D + 10·log10(η), unos 3 dB menos en FR4 (sonda 3,5 dBi, disco 2,9, CP truncado
+> 3,4, triangular 2,5, E 3,8). (2) El parche en E, el de parásito y el casi cuadrado se optimizaron después (`RF5`) con una ventana de 20 MHz, no con los 83,5 MHz de la ISM.
+> (3) «Adapta» significa aquí que hay banda a −10 dB, no que cubra la ISM. El estado vigente de cada tipo está en [`docs/ESTADO_REAL.md`](../ESTADO_REAL.md) y la campaña posterior,
+> con PTFE, en [`campana_18-22-12.md`](campana_18-22-12.md).
+
 Fuente: https://rfstudiolabs.com/antennas/antenna-designer.html (33 diseños; SVG, DXF y Gerber; sin simulación; «All rights reserved»).
 Se usó como una caja negra: se pidió cada diseño a 2440 MHz, FR4 εr 4,4, h 1,6 mm, Z0 50 Ω, y se anotaron las **cotas que da** (hechos numéricos) y las **fórmulas que cita** (de libro).
 No se copió su código (no tiene licencia); lo que sigue se reescribiría desde la bibliografía y se validaría con openEMS.

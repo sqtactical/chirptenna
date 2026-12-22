@@ -446,6 +446,9 @@ def hueco_cpw_50(w, er):
     return (lo + hi)/2
 
 
+HUECO_MIN_CPW = 0.2        # mm: margen entre cobres de nets distintas en el DRC de KiCad
+
+
 def generar_uwb_cpw(p, s, eps):
     """Monopolo plano de banda ancha alimentado por una línea coplanar (CPW): la tira de 50 Ω y las dos masas están en la misma cara, y la cara de
     abajo queda vacía. Las masas laterales acaban en el radiador con un chaflán (`chaflan`), que es lo que adapta la banda alta. Sin plano trasero
@@ -453,7 +456,8 @@ def generar_uwb_cpw(p, s, eps):
     from shapely import affinity
     r, rel, gap, lm = p['radio'], p['relacion'], p['hueco'], p['largo_masa']
     w = max(p['ancho_tira'], 0.5)
-    g_cpw = hueco_cpw_50(w, s.er)
+    hueco_50 = hueco_cpw_50(w, s.er)
+    g_cpw = max(hueco_50, HUECO_MIN_CPW)
     chaf = min(p['chaflan'], lm - 1.0)
     ancho_masa = p['ancho_masa']
     y_base = lm + gap
@@ -469,8 +473,9 @@ def generar_uwb_cpw(p, s, eps):
     masa = unary_union([Polygon(lado), Polygon([(-x, y) for x, y in lado])])
     sup = unary_union([tira, radiador, masa])
     avisos = [tr('Línea coplanar sin plano trasero: la simulación del proyecto aún no tiene un puerto coplanar.')]
-    if g_cpw < 0.15:
-        avisos.append(tr('El hueco de la línea coplanar sale de {0:.2f} mm: más fino de lo que fabrica JLC. Ensancha la tira.', g_cpw))
+    if hueco_50 < HUECO_MIN_CPW:
+        avisos.append(tr('El hueco de 50 Ω de la línea coplanar sería de {0:.2f} mm, menos que los 0,2 mm que admite el DRC: se deja en 0,2 mm y la línea queda en {1:.0f} Ω. Ensancha la tira para volver a 50 Ω.',
+                         hueco_50, z_cpw(w, g_cpw, s.er)))
     # Cobre trasero solo donde van las vías de masa del SMA: dos retazos bajo las masas laterales, lejos de la línea
     x_v = x_in + 0.5
     ata = unary_union([g.rectangulo(x_v, BORDE_COBRE, x_in + ancho_masa, min(6.0, lm)), g.rectangulo(-x_in - ancho_masa, BORDE_COBRE, -x_v, min(6.0, lm))])

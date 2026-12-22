@@ -106,8 +106,8 @@ Las tareas F1.1 y F1.2 se pueden hacer **antes** de que lleguen las placas.
   4. Guarda la medida también en la biblioteca del diseño (`biblioteca.guardar_medida`) si el diseño está en
      «Mis diseños».
 - **Hecho cuando**: hay `.s1p` + `.json` + `.png` de las 6 antenas pedidas en `vna/medidas/`.
-- **En curso (22-11-2026)**: medidas la Yagi Y54 (2534 MHz, +3,6 %) y el Sierpinski Y56 (2502 MHz, +1,0 %), sin ferrita
-  confirmada en el cable. Faltan Y55, Y57, Y58 y Y59, y repetir la Yagi con ferrita.
+- **Hecho (28-11-2026)**: las seis medidas, una unidad de cada una; tabla en `../placas_pedidas_2G4.md`. Pendiente como mejora:
+  segunda unidad de cada placa y repetir la Yagi y la J-pole de Koch con ferrita y otro cable.
 
 ## F1.6 · Comparar simulación y medida
 
@@ -121,6 +121,8 @@ Las tareas F1.1 y F1.2 se pueden hacer **antes** de que lleguen las placas.
      modelado, malla, masa pequeña) y la prueba que la confirmaría.
 - **Hecho cuando**: la tabla existe y cada desviación > 2 % tiene causa probable.
 - **Criterio de salida de la fase**: ≤ 2 % en al menos 5 de 7, o las causas identificadas.
+- **Estado (22-12)**: comparadas las seis (tabla en `../placas_pedidas_2G4.md`, con εr 4,5 porque la medida no está cerrada). Cumplen 2 de 6 y
+  las causas del resto no están identificadas: la fase sigue abierta.
 
 ## F1.7 · Malla de referencia
 
@@ -159,6 +161,8 @@ Las tareas F1.1 y F1.2 se pueden hacer **antes** de que lleguen las placas.
   4. Traducciones, README (tabla de tipos) y `MANUAL`.
 - **Prueba**: `prueba_interfaz.py`; abrir un diseño con medida y ver las dos curvas en claro y en oscuro.
 - **Hecho cuando**: la galería muestra «Medida» en los tipos que toca y la gráfica superpone la medida.
+- **En parte (22-12)**: hechos los pasos 1, 2 y 4, con un criterio más exigente («Medida» = la placa cubre la banda; si no, «Banda incompleta»).
+  Falta el paso 3 (superponer la curva).
 
 ## F1.10 · Probar el ajuste real
 
@@ -171,6 +175,8 @@ Las tareas F1.1 y F1.2 se pueden hacer **antes** de que lleguen las placas.
   3. Apunta cada cosa confusa de la interfaz o del manual en `docs/desarrollo/medidas/notas_ajuste.md`.
 - **Hecho cuando**: una antena desplazada a propósito queda centrada tras seguir el asistente, o está escrito por
   qué no.
+- **En parte (28-11)**: probados los dos puentes del Koch: cada uno baja un 2–3 %, no el 6,3 % calculado. Falta probar las marcas de corte y la red en π,
+  y corregir el cálculo del efecto de los puentes.
 
 ## F1.11 · Ganancia relativa (opcional)
 

@@ -5,6 +5,29 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+*English summary: honest status review. Every type now has one of five states (measured, validated in simulation, incomplete band, pending, does not work), checked against the simulation data and the six boards measured in November; the README tables are generated from the code. Several figures published in 0.7.0 as gain were directivity and have been corrected. Seven designs on 1.52 mm PTFE added. The 50 Ω line no longer touches the SMA ground pads on thick PTFE.*
+
+### Estado real del proyecto (22-12)
+
+- **Cinco estados** en la galería, la web, el informe y los README: «Medida», «Validada en simulación», «Banda incompleta» (nuevo), «Pendiente de validación» y «No funciona». Se han revisado los 66 tipos contra
+  los datos: 3, 21, 13, 17 y 12. «Medida» exige una placa fabricada que cubra la banda.
+- **Medidas reales en la documentación**: las seis antenas de 2,4 GHz (22 y 28-11) en una sola tabla, con el mismo criterio. Los README y `ESTADO_REAL.md` seguían diciendo que no se había medido nada.
+- **Corrección de cifras de la 0.7.0**: los dBi de los tipos de RFLab y de las superdirectivas eran directividades; ahora se da la ganancia (el parche con sonda baja de 6,3 a 3,5 dBi). El parche en E, el
+  de parásito y otros parches solo adaptan en parte de la banda ISM.
+- La tabla de tipos de los dos README la escribe `herramientas/estado_real.py`, y una prueba falla si no está al día.
+- Capturas de los README y los manuales rehechas con los estados nuevos.
+
+### Añadido
+
+- **Siete diseños en PTFE ZYF265D de 1,52 mm** a 2,4 GHz, comprobados con varias mallas: IFA, bigotes, log-periódica, Yagi con boom, torniquete, superdirectiva y Huygens (`tipos.DISENOS_SIMULADOS`).
+- Campaña de simulación del 13 al 22-12 en FR4 y PTFE: `docs/desarrollo/campana_18-22-12.md`. El PTFE mejora la eficiencia de los parches, no su banda.
+- `comprobar_tipos.py --sustrato` (repite el DRC en otro material) y `--parte i/n` (reparte el trabajo entre procesos).
+
+### Corregido
+
+- Con líneas de 50 Ω de más de 3,9 mm (PTFE de 1,52 y 1,65 mm) la pista quedaba a 0,07 mm de los pads de masa del SMA o los pisaba: ahora se estrecha junto al conector.
+- UWB coplanar: el hueco ya no baja de 0,2 mm (en PTFE salía de 0,16 y fallaba el DRC); si cambia la impedancia, lo avisa.
+
 ## [0.7.0-alpha] · 2026-12-10
 
 *English summary (0.7.0-alpha): thirteen new patch and printed-antenna types inspired by RFLab (probe-fed, disc, truncated and nearly-square circular patches, E, gap, triangular, quarter-wave shorted, ILA, MIFA, dual-band monopole, plus U-slot and annular slot, which do not work), optimised with a Bayesian search in FR4 at 2.4 GHz (probe patch −17.6 dB, disc −20.5 dB, ILA −17.2 dB, MIFA −15.9 dB); RFID types (13.56 MHz NFC coil, UHF tag); validated superdirective and whisker types; Moxon with front feed; J-pole optimisation per Koch iteration; receive-only quadrifilar helix feed network. Everything is still simulation-only: the new types have not been measured. The U-slot patch, the annular slot and the straight quasi-Yagi (best −7.3 dB) do not reach −10 dB.*

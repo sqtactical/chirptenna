@@ -6,9 +6,10 @@
 
 *[English version](README.en.md)*
 
-> **Estado: alpha (v0.7.0-alpha).** Validado sobre todo en simulación. Primeras medidas (22-11, NanoVNA):
-> los cupones A y B y dos antenas fabricadas, un monopolo de Sierpinski (resuena +1,0 % respecto a lo simulado) y una
-> Yagi (+3,6 %); el resto de tipos no se ha medido. **Se buscan medidas reales**: si fabricas una antena y la mides, compártela con
+> **Estado: alpha (v0.7.0-alpha).** Casi todo está validado solo en simulación. Se han fabricado y medido **seis antenas de
+> 2,4 GHz**: tres adaptan en toda la banda (Sierpinski, Koch y dipolo), dos solo en parte (Yagi y parche) y una no adapta (J-pole de
+> Koch); ver [Qué está medido](#qué-está-medido). Trátalo como un proyecto en desarrollo.
+> **Se buscan medidas reales**: si fabricas una antena y la mides, compártela con
 > la plantilla [«Medida real»](../../issues/new/choose). Cómo colaborar: [CONTRIBUTING.md](CONTRIBUTING.md).
 > Cambios de cada versión: [CHANGELOG.md](CHANGELOG.md). Hoja de ruta: [ROADMAP.md](ROADMAP.md).
 
@@ -21,9 +22,24 @@ Incluye además el control de un **NanoVNA-H** (calibración en el PC y medida d
 **cupones de calibración** para medir la εr real del FR4, de modo que la simulación coincida con
 las placas fabricadas.
 
-> **Estado del proyecto:** todo lo que se indica aquí está **simulado, no medido**. Las placas
-> están pedidas; la εr del FR4 de JLC (4,5 por defecto) está pendiente de medir con el cupón.
-> Trátalo como un proyecto en desarrollo.
+## Qué está medido
+
+Placas de JLCPCB en FR4 de 1,6 mm, medidas con un NanoVNA-H el 22-11 y el 28-11-2026, una unidad de cada una. **Solo se ha medido el
+S11**: la ganancia, la eficiencia y los diagramas de este proyecto son siempre de simulación.
+
+| Antena (2,4 GHz) | Mínimo simulado | Mínimo medido | Desvío | Peor S11 en 2400–2483,5 MHz | ¿Cubre la banda (≤ −10 dB)? |
+|---|---|---|---|---|---|
+| Monopolo de Sierpinski | 2476 MHz | 2502 MHz, −34 dB | +1,0 % | −20 dB | Sí |
+| Dipolo recto con coaxial | 2464 MHz | 2542 MHz, −33 dB | +3,2 % | −14 dB | Sí |
+| Monopolo de Koch con puentes de ajuste | banda 2181–2484 MHz | banda 2317–≥ 2700 MHz | ~+6 % (borde bajo) | −11 dB | Sí |
+| Yagi recta de 2 directores | 2447 MHz | 2534 MHz, −12 dB | +3,6 % | −8 dB | No: 2481–2582 MHz |
+| Parche rectangular | 2438 MHz | 2419 MHz, −12 dB | −0,8 % | −4 dB | No: 2408–2430 MHz |
+| J-pole de Koch | 2460 MHz | no adapta | — | −0,3 dB | No |
+
+No se ha fabricado nada a 868 MHz, a 5,8 GHz ni en PTFE. La εr del FR4 sigue sin cerrar: los cupones dan 4,2–4,55 comparados con la
+simulación 3D y 4,9–5,0 con fórmulas; el programa usa 4,5. El detalle está en
+[`docs/desarrollo/placas_pedidas_2G4.md`](docs/desarrollo/placas_pedidas_2G4.md) y el resumen de qué es real y qué no, en
+[`docs/ESTADO_REAL.md`](docs/ESTADO_REAL.md).
 
 ## Qué hace
 
@@ -79,120 +95,156 @@ La placa resultante (render de KiCad): cara superior y cara inferior con el logo
 
 ## Tipos de antena
 
-| Tipo | Familia | Estado en simulación |
+Los datos son del mejor diseño de cada tipo. «Validada en simulación» quiere decir que openEMS la da adaptada (S11 ≤ −10 dB) en toda la
+banda y radiando; no que se haya medido. Las ganancias incluyen las pérdidas.
+
+<!-- tipos:inicio (lo escribe herramientas/estado_real.py) -->
+
+📏 Medida · ✅ Validada en simulación · ⚠️ Banda incompleta · 🧪 Pendiente de validación · ❌ No funciona
+
+### Nodo portátil u omnidireccional
+
+| | Tipo | Estado |
 |---|---|---|
-| Monopolo recto, meandro, Koch | monopolo | ✅ validados (de 868 MHz a 5,8 GHz, incluidas 915 ISM, 1,2 GHz, GPS L1 e Iridium) |
-| Monopolo de Sierpinski (con «Dos bandas»: 868/915 MHz y 2,4 GHz a la vez, solo en simulación) | monopolo | ✅ validado (de 868 MHz a 5,8 GHz) |
-| Monopolo de Hilbert | monopolo | ⚠️ resuena, pero sin red en π no adapta |
-| Parche rectangular | parche | ✅ validado (banda estrecha; a 5,8 GHz con ranura: −10,6 dB, η 60 %) |
-| Monopolo de punta de flecha de Sierpinski (curiosidad) | monopolo | ✅ validado a 2,4 GHz con la iteración 1 (−15,9 dB, η 93 %); las iteraciones 2 y 3 no adaptan |
-| Parche de Minkowski | parche | ⚠️ iteración 1 bien; la 3 tiene poca eficiencia en FR4 |
-| Parche de polarización circular (esquinas cortadas, una sola entrada; GPS, Iridium) | parche | ❌ no adapta ni da polarización circular en simulación (−4 a −6 dB, razón axial ≥ 6 dB) |
-| Parche con ranura en U | parche | ⚠️ sin testear ni validar |
-| Parche con parásito acoplado (alternativa plana al apilado) | parche | ❌ no adapta en simulación (−0,6 dB, η 7 %) |
-| Antena F invertida (J-pole en F) y PIFA | monopolo | ✅ validadas en simulación (868 MHz, 1,2 GHz, 2,4 y 5,8 GHz) |
-| Dipolo con manga (sleeve) | monopolo | ✅ validado en simulación (de 868 MHz a 5,8 GHz) |
-| Vivaldi antipodal | vivaldi | ✅ validado en simulación a 2,4 GHz con dos perfiles: banda ancha (−28,8 dB, 1,5–2,8 GHz, 3,9 dBi) y alta ganancia (−12,9 dB, 2,2–2,6 GHz, 6,1 dBi); 5,8 GHz −12,3 dB (diseño anterior) |
-| Dipolo de bigotes | dipolo_bigotes | ✅ 3 o 5 bigotes por lado en abanico (central recto, los demás abiertos y curvados); simulado a 2,4 GHz (mejor diseño con 5 bigotes, comprobado con malla fina); sin medir |
-| Dipolo plegado | dipolo_plegado | ✅ validado en simulación a 2,4 GHz (−16,4 dB, banda 2305–2637 MHz, 2 dBi, η 89 %), sin medir |
-| Log-periódica de dipolos | lpda | ✅ validada en simulación a 2,4 GHz (−22,7 dB, banda 2318–2539 MHz, 6,9 dBi, η 84 %), sin medir |
-| Superdirectiva de dos tiras | superdirectiva | ✅ dipolo excitado más una tira parásita cargada con una bobina a 0,25 λ; simulada a 2,4 GHz en FR4 (−24,7 dB, 5,9 dBi, η 86 %, haz hacia el lado opuesto al parásito); sin medir |
-| Yagi supergain | yagi_supergain | ✅ dipolo excitado y 1–4 directores a 0,08–0,15 λ, continuos o con condensador; simulada a 2,4 GHz (−12,4 dB, 5,7 dBi, η 89 %, banda de ~170 MHz, haz hacia delante); sin medir |
-| Fuente de Huygens planar | huygens_planar | ✅ dipolo + bucle parásito cargado con una bobina: cardioide de ~4–5 dBi en poco espacio; simulada a 2,4 GHz (−16,9 dB, 4,4 dBi, η 91 %, haz hacia +y); el bucle conectado (Egyptian axe) no funciona; sin medir |
-| Par de bucles superdirectivo | bucles_superdirectivos | ❌ no funciona en simulación: la R de entrada sale de 2–9 Ω y no adapta |
-| Array superdirectivo de dos dipolos | array_superdirectivo | ✅ solo con reflector: 4 dipolos en PTFE de 1,52 mm, simulado a 2,4 GHz (−20,6 dB, 11,8 dBi, η 97 %, haz a ~20° del cénit, sensible a la malla); en FR4 η 60 %; en el plano sin reflector no funciona; sin medir |
-| Moxon | moxon | 🧪 simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano (alimentación frontal, reflector aislado) −16,9 dB, 5,6 dBi, F/B 19 dB; sin medir |
-| Antena de ranura (en la masa) | antena_ranura | 🧪 simulada a 2,4 GHz: −10,7 dB justos, 4,7 dBi, η 73 % |
-| Espiral de Arquímedes (con bobina en serie) | espiral | 🧪 simulada a 2,4 GHz (radio 27,7 mm): razón axial 0,9 dB, η 86 %; con una bobina de 3,5 nH en serie −19,8 dB (por circuito, sin comprobar en FDTD ni medida) |
-| Torniquete (dipolos cruzados) | torniquete | 🧪 simulado a 2,4 GHz: −21,8 dB, η 97 %, pero razón axial 12 dB (no es circular; la asimetría no lo arregla) |
-| Monopolo plano de banda ancha (UWB) | monopolo_uwb | 🧪 simulado: −18 dB a 2,4 GHz (η 97 %) y ≤ −8,6 dB de 2,4 a 8 GHz (no llega a −10 dB en 5–8 GHz); sin medir |
-| Monopolo UWB con línea coplanar (CPW) | uwb_cpw | 🧪 generador y DRC listos; sin simular (falta el puerto coplanar) |
-| Parche circular de doble alimentación | parche_cp | ❌ simulado: no adapta (GNSS L1 −5,4 dB, η 26 %, razón axial 10 dB; 2,4 GHz −1,2 dB) |
-| Parche rectangular con sonda | parche_sonda | ✅ simulado a 2,4 GHz en FR4: −17,6 dB, 6,3 dBi, η 52 %; sin medir |
-| Parche circular con sonda (TM11) | parche_disco | ✅ simulado: −20,5 dB, 6,0 dBi, η 49 %; sin medir |
-| Parche de polarización circular (esquinas cortadas, sonda) | parche_cp_truncado | ✅ simulado: −13,0 dB, RHCP con razón axial 2,7 dB, η 52 %; el corte es crítico; sin medir |
-| Parche casi cuadrado (circular, sonda en la diagonal) | parche_casi_cuadrado | ✅ simulado y optimizado (modo bayesiano): −22,3 dB, razón axial 3,3 dB (izquierda), η 50 %; sin medir |
-| Parche triangular con sonda | parche_triangular | ✅ simulado: −15,0 dB, 5,8 dBi, η 47 %; sin medir |
-| Parche en E con sonda | parche_e | ✅ simulado y optimizado: −13,8 dB, 6,5 dBi, η 54 % (la banda ancha pide sustrato grueso); sin medir |
-| Parche con ranura en U | parche_u | ❌ simulado: no adapta en FR4 de 1,6 mm (−5,6 dB) ni en PTFE (−4,8 dB, η 92 %) |
-| Parche con parásito acoplado | parche_gap | 🧪 simulado: en PTFE ZYF265D de 1,52 mm −11 a −15 dB con tres mallas, 8,1 dBi y η 93 %; en FR4 solo η 37 %; sin medir |
-| Parche λ/4 con vías | parche_corto | 🧪 simulado: −9,6 dB con la resonancia un 8 % alta; falta recentrar |
-| Ranura anular | ranura_anular | ❌ simulado: no adapta (−5,9 dB, η 90 %) |
-| Antena L invertida (ILA) | ila | ✅ simulado y optimizado: −17,2 dB, banda 2295–2678 MHz, η 94 %; sin medir |
-| Antena F invertida en meandro (MIFA) | mifa | ✅ simulado: −15,9 dB, banda 2272–2741 MHz, η 89 %; sin medir |
-| Monopolo de dos tiras (dos bandas) | monopolo_bibanda | 🧪 simulado: −12,4 dB en la banda baja (η 96 %); la alta (5,4 GHz) sin comprobar |
-| Array de parches en serie | array_serie | 🧪 simulado en FR4: adapta (−15,8 dB) pero η 32 %, no vale en FR4; probar en PTFE |
-| Ranuras en guía SIW | antena_siw | 🧪 simulada en FR4: adapta (−14,5 dB) pero η 13 %, no vale en FR4; probar en PTFE |
-| Bobina RFID de 13,56 MHz (NFC / HF) | bobina_nfc | 🧪 se calcula (L, Q, condensador, alcance), no se simula; DRC limpio; sin medir |
-| Etiqueta RFID UHF (868/915 MHz) | etiqueta_uhf | 🧪 generador y DRC listos; τ y alcance en `herramientas/etiqueta_uhf.py`; sin medir |
-| Colineal de dipolos en serie (línea microstrip) | colineal | ✅ validada en simulación a 2,4 GHz (−12,7 dB, 4,1 dBi, η 59 %) y a 5,8 GHz (−13,8 dB, 3,5 dBi, η 50 %); con FR4 la ganancia queda corta; construcción **modular** (placas iguales unidas por el canto, simulada a 2,4 GHz: −12,9 dB, 4,0 dBi, η 61 % con 4 módulos), unión soldada sin medir |
-| Dipolo impreso (recto o de Koch; balun impreso o coaxial al centro) | dipolo | ✅ validado (de 868 MHz a 5,8 GHz; a 1,2 GHz −14,4 dB con la pista de 2,9 mm) |
-| Array de 2 dipolos bowtie con línea de retardo (un conector, inclinación del haz como una sectorial) | array_fase | ⚠️ sin validar ni simular; la colineal en serie con `inclinacion` no concluyó (los dipolos se acoplan por la línea común) |
-| Dipolo en V (bowtie con los brazos doblados, tres placas soldadas) | diedro | ⚠️ sin validar: probado en simulación a 2,4 GHz con ala de 0° (idéntico al bowtie plano, −23,9 dB) y de 25° (−36 dB, malla gruesa); sin medir |
-| Yagi bibanda (dos Yagi con boom en una placa, 2,4 + 5,8 GHz, misma línea de 50 Ω) | yagi_bibanda | ❌ simulada: 5,8 GHz adapta (hasta −20,5 dB) pero 2,4 GHz no (−1,7 dB): la línea hace de stub sobre el dipolo bajo |
-| Yagi en cruz (dos Yagi con boom que se encajan por una ranura, dos conectores) | yagi_cruz | ⚠️ sin validar: solo geometría y vista 3D (dos puertos, no se simula desde la interfaz); sin medir |
-| Reflector de esquina (dipolo bowtie + dos placas reflectoras, tres placas) | reflector_esquina | ⚠️ sin validar: simulado a 2,4 GHz con 90°, S11 −48 dB, D 10,3 dBi, haz de frente (malla gruesa, sin centrar); sin medir |
-| Hélice de modo normal en flex (monopolo helicoidal sobre masa) | helice_normal | ⚠️ sin validar: simulada a 2,4 GHz sin centrar, −6,4 dB; sin medir |
-| Hélice cuadrifilar en flex (GPS L1) | helice_cuadrifilar | ⚠️ geometría, vista 3D, tira de flex y red de alimentación calculada (`herramientas/red_cuadrifilar.py`); no se simula desde la interfaz (`herramientas/helice_flex.py` la simula con dos puertos) |
-| Dipolo bowtie (pajarita) o bowtie de Sierpinski | dipolo_bowtie | ✅ validado (de 868 MHz a 5,8 GHz; con apertura 55°, −13,0 dB a 2,4 GHz y −11,6 dB a 5,8 GHz); da el doble de banda que el recto |
-| J-pole y J-pole de Koch | jpole | ✅ Koch validada (868 MHz y 1,2 GHz; 2,4 GHz casi, −9 dB); la recta de 868 MHz a 2,4 GHz (−15 dB a 868 MHz y −12 dB a 2,4 GHz; ya sale así por defecto) |
-| J-pole bibanda (dos J-pole unidas) e IFA bibanda (868 MHz + 2,4 GHz) | J-pole e IFA, opción «Bandas» | 🧪 en la interfaz desde la 0.3.0; simulación −11 dB en las dos bandas con una malla de 1 mm, pero con otra malla la banda alta cae (−3 a −7 dB): frágil, sin medir (`antenas/bibanda.py`) |
-| Bucle impreso pequeño (anillo cuadrado o redondo con condensador de sintonía y red en π) | bucle | 🧪 en simulación: con la red en L calculada adapta a −33 dB (868 MHz, 9 MHz de banda, η 43 %) y −30 dB (2,4 GHz, 44 MHz, η 50 %); la calcula el programa al simular; sin ella, S11 ~ 0 dB; sin medir |
-| Hélice cuadrifilar impresa en flex y enrollada (GPS L1) | herramientas | 🧪 en simulación (`herramientas/helice_flex.py`): CP pura, pero R de entrada 2–15 Ω; sin medir |
-| Banco de pruebas de topologías nuevas (torniquete de dipolos para polarización circular, antena de ranura, IFA de tres bandas) | herramientas | 🧪 primeras simulaciones, fuera de la interfaz (`herramientas/topologias.py`): la ranura adapta a 2,4 GHz (−11,9 dB, η 79 %); el torniquete adapta pero sin polarización circular (razón axial ≥ 5 dB); la IFA de tres bandas se queda cerca (−9,5 dB) |
-| Yagi con boom (doble cara) | yagi | ✅ elementos rectos (6–9 dBi; 868 MHz, 2,4 y 5,8 GHz); con Koch de iteración 2 a 2,4 GHz también (−14,4 dB, haz hacia delante, pero 2,6 dBi) |
-| Quasi-Yagi con dipolo de Koch | yagi | ⚠️ experimental |
-| Panel de dipolos, bowtie o bowtie de Sierpinski, 2×2 / 4×4, sobre reflector | panel | ✅ 2×2 ≈ 12,1 dBi (dipolos) y 12,6 dBi (Sierpinski), 4×4 ≈ 14,6–16,6 dBi; un solo elemento, sin afinar; a 2,4 GHz −10,1 dB con el reflector a 0,13–0,16 λ y a 5,8 GHz −9,8 dB |
-| Array de parches 2×2 / 4×4 | array | ⚠️ sin terminar de validar |
-| Colineal coaxial impresa (COCO) | colineal | ❌ no adapta bien (−4 dB) y η 24–35 % en FR4; a 868 MHz tampoco |
-| Colineal Franklin | colineal | ⚠️ adapta, pero con poca banda y ~2,5 dBi |
+| 📏 | Monopolo de Koch | Fabricado y medido a 2,4 GHz (28-11): S11 ≤ −11 dB en toda la banda ISM; resuena algo más alto que en simulación. Simulado de 868 MHz a 5,8 GHz |
+| 📏 | Monopolo de Sierpinski | Fabricado y medido a 2,4 GHz (22-11): 2502 MHz, +1,0 % sobre lo simulado, y S11 ≤ −20 dB en toda la banda ISM. Simulado de 868 MHz a 5,8 GHz |
+| ✅ | Monopolo recto (referencia) | Validada en simulación (de 868 MHz a 5,8 GHz) |
+| ✅ | Monopolo en meandro (referencia compacta) | Validada en simulación (de 868 MHz a 5,8 GHz) |
+| ✅ | Antena F invertida (J-pole en F) | Validada en simulación (de 868 MHz a 5,8 GHz en FR4; en PTFE a 2,4 GHz, −19 dB) |
+| ✅ | Antena PIFA (F invertida plana) | Validada en simulación (868 MHz, 1,2, 2,4 y 5,8 GHz en FR4; en PTFE a 2,4 GHz, −17 dB) |
+| ✅ | Antena L invertida (ILA) | Validada en simulación a 2,4 GHz en FR4: −17,2 dB, banda 2295–2678 MHz, 2,4 dBi, η 94 %. En PTFE se queda en −7,4 dB |
+| ✅ | Antena F invertida en meandro (MIFA) | Validada en simulación a 2,4 GHz en FR4: −15,3 dB, banda 2272–2741 MHz, 2,5 dBi, η 89 %. En PTFE no adapta (−3 dB) |
+| ⚠️ | Monopolo de dos tiras (dos bandas) | Simulado: la banda de 2,4 GHz va (FR4, −10 a −13 dB con cuatro mallas), pero la de 5–6 GHz no (−3 dB): todavía no es de dos bandas |
+
+### Enlace fijo o directiva
+
+| | Tipo | Estado |
+|---|---|---|
+| ✅ | Panel de dipolos 2×2 / 4×4 sobre reflector (directivo) | Validada en simulación (2×2 con dipolos o Sierpinski, 2,4 GHz) |
+| ✅ | Vivaldi antipodal | Validada en simulación (2,4 GHz en dos perfiles, banda ancha y alta ganancia; 5,8 GHz) |
+| ✅ | Log-periódica de dipolos | Validada en simulación a 2,4 GHz: FR4 −16,6 dB, 6,9 dBi, η 84 %; PTFE −17 a −27 dB con tres mallas, 7,0–7,5 dBi |
+| ⚠️ | Parche rectangular (referencia) | Fabricado y medido a 2,4 GHz (28-11): 2419 MHz, −0,8 % sobre lo simulado, pero con 21 MHz de banda no cubre la ISM. A 5,8 GHz con ranura sí adapta (solo simulado) |
+| ⚠️ | Yagi impresa de doble cara con boom (directiva) | Fabricada y medida a 2,4 GHz (22-11, recta): 2534 MHz, +3,6 % sobre lo simulado, y −8 dB en la parte baja de la ISM. En simulación adapta a 868 MHz, 2,4 y 5,8 GHz (en PTFE, −19 dB y 5,8 dBi) |
+| ⚠️ | Parche rectangular con sonda | Simulado a 2,4 GHz en FR4: adapta de 2422 a 2487 MHz (−17,6 dB, 3,5 dBi, η 52 %), sin cubrir toda la ISM; en PTFE no adapta |
+| ⚠️ | Parche circular (modo TM11) | Simulado a 2,4 GHz en FR4: adapta de 2401 a 2465 MHz (−20,5 dB, 2,9 dBi, η 49 %), sin cubrir toda la ISM; en PTFE no adapta |
+| ⚠️ | Parche en E (sonda) | Simulado a 2,4 GHz en FR4: adapta de 2421 a 2482 MHz (−19 dB, 3,8 dBi, η 54 %), sin cubrir toda la ISM; en PTFE, −7,5 dB en el peor punto, 7 dBi y η 94 % |
+| ⚠️ | Parche con parásito acoplado por el borde (sonda o muesca) | Simulado a 2,4 GHz: en PTFE de 1,52 mm adapta en 40–70 MHz según la malla (7,7 dBi, η 93 %, haz a 15°), sin cubrir toda la ISM; en FR4 η 37 % |
+| ⚠️ | Parche triangular equilátero (sonda) | Simulado a 2,4 GHz en FR4: adapta de 2393 a 2456 MHz (−15,0 dB, 2,5 dBi, η 47 %), sin cubrir toda la ISM; en PTFE no adapta |
+| 🧪 | Moxon (rectángulo directivo) | Simulado a 2,4 GHz: con los valores por defecto −3,6 dB; optimizado a mano −16,9 dB, 5,6 dBi, F/B 19 dB con tres mallas. Los valores por defecto aún no son los optimizados. En PTFE no adapta (−4,3 dB) |
+| 🧪 | Array de parches en serie | Simulado a 2,4 GHz: en FR4 adapta (−15,8 dB) pero con η 32 %; en PTFE de 1,65 mm, −10,5 dB justos, 9,8 dBi y η 90 %, con el haz a 24° y una sola malla |
+| ❌ | Ranuras en guía SIW | Simulada a 2,4 GHz: en FR4 adapta pero con η 12 %; en PTFE η 78 % y 7,7 dBi, pero no adapta (−2,1 dB) |
+| ❌ | Parche con ranura en U (sonda) | No adapta en simulación: −5,6 dB en FR4 de 1,6 mm y −4,8 dB en PTFE (η 92 %, 6,5 dBi) |
+| ❌ | Parche de λ/4 con vías (mitad de área) | Simulado a 2,4 GHz: en FR4 adapta en ~40 MHz pero casi no radia (η 32 %, −0,4 dBi); en PTFE η 90 % pero no adapta (−2,7 dB) |
+
+### Sin plano de masa
+
+| | Tipo | Estado |
+|---|---|---|
+| 📏 | Dipolo impreso (recto o de Koch) | Fabricado y medido a 2,4 GHz (28-11, recto con coaxial): 2542 MHz, +3,2 % sobre lo simulado, y S11 ≤ −13 dB en toda la banda ISM. Simulado de 868 MHz a 5,8 GHz |
+| ✅ | Dipolo con manga (sleeve) | Validada en simulación (de 868 MHz a 5,8 GHz) |
+| ✅ | Dipolo bowtie (pajarita) | Validada en simulación (bowtie y bowtie de Sierpinski; de 868 MHz a 5,8 GHz) |
+| ✅ | Colineal de dipolos en serie (línea microstrip) | Validada en simulación (2,4 GHz) |
+| ✅ | J-pole impresa | Validada en simulación (de 868 MHz a 2,4 GHz; a 2,4 GHz, justa: de −6 a −12 dB según la malla). Sin masa: el cable influye |
+| ✅ | Dipolo plegado | Validada en simulación a 2,4 GHz en FR4 (−14 dB, 2,0 dBi, η 89 %); en PTFE se queda en −9,2 dB a 2,4 GHz y adapta a 868 MHz (−12 dB) |
+| ✅ | Dipolo de bigotes (abanico) | Validada en simulación con varias mallas a 2,4 GHz (FR4, −17 a −27 dB; PTFE, −20 a −25 dB); en PTFE, también a 868 MHz y 5,8 GHz |
+| 🧪 | J-pole de Koch (fractal) | La placa de 2,4 GHz, fabricada y medida (28-11), no adapta (−0,3 a −1,5 dB). Hay diseños optimizados solo simulados. A 868 MHz y 1,2 GHz adapta en simulación |
+
+### Solo recepción (RX)
+
+| | Tipo | Estado |
+|---|---|---|
+| ✅ | Parche casi cuadrado (circular, sonda en la diagonal) | Validada en simulación a 2,4 GHz en FR4, con una sola malla: banda 2380–2538 MHz, circular a izquierdas con razón axial de 3,3 dB, 3,1 dBi, η 50 %. En PTFE no adapta (−6,4 dB) |
+| ⚠️ | Monopolo plano de banda ancha (UWB) | Simulado: a 2,4 GHz −18 dB, 3,2 dBi, η 97 %; en banda ancha se queda en −8,6 dB entre 5 y 8 GHz |
+| ⚠️ | Parche de polarización circular (esquinas cortadas, sonda) | Simulado a 2,4 GHz en FR4: adapta de 2421 a 2533 MHz (−13,0 dB, 3,4 dBi, η 52 %), circular a derechas con razón axial de 2,7 dB; el corte es crítico. En PTFE no adapta |
+| 🧪 | Hélice cuadrifilar en flex (GPS) | Solo geometría, vista 3D y tira de flex: no se simula desde la interfaz |
+| 🧪 | Espiral de Arquímedes | Simulada a 2,4 GHz (24-11): radio de 27,7 mm, razón axial 0,9 dB, η 86 %; adapta con una bobina en serie de 3,5 nH (−19,8 dB por circuito, sin comprobar en FDTD ni medido) |
+| 🧪 | Torniquete (dipolos cruzados) | Simulado a 2,4 GHz: adapta (FR4 −17 dB; PTFE −16 a −24 dB con tres mallas), pero la razón axial es de 9–13 dB: no da polarización circular |
+| 🧪 | Monopolo UWB con línea coplanar (CPW) | Recién añadido, sin simular ni validar: falta el puerto coplanar en el simulador |
+| ❌ | Parche circular (doble alimentación) | No adapta: a 2,4 GHz −1,2 dB (η 7,5 %); centrado en GNSS L1 (24-11) −5,4 dB, Z ≈ 20 Ω, η 26 % y razón axial de 10 dB. La alimentación por dos bordes está por revisar |
+
+### Superdirectivas
+
+| | Tipo | Estado |
+|---|---|---|
+| ✅ | Superdirectiva de dos tiras | Validada en simulación a 2,4 GHz: en FR4 −13,6 dB, 5,3 dBi y haz hacia −y; en PTFE −10 a −18 dB según la malla, 4,5 dBi y haz hacia +y |
+| ✅ | Yagi supergain (directores muy juntos) | Validada en simulación: a 2,4 GHz −12,5 dB, 5,3 dBi, η 90 %; a 868 MHz −24 dB, 5,2 dBi. A 5,8 GHz el haz sale hacia atrás |
+| ✅ | Fuente de Huygens planar (dipolo + bucle) | Validada en simulación a 2,4 GHz con el bucle parásito: FR4 −12 dB, 4,0 dBi, η 91 %; PTFE −12 a −18 dB, 3,4 dBi. El bucle conectado no funciona |
+| ✅ | Array superdirectivo de dos dipolos alimentados | Validada en simulación a 2,4 GHz solo con reflector y 4 dipolos en PTFE de 1,52 mm: −11 dB, 11,7 dBi, η 97 %. En FR4, 8 dBi y η 61 %; sin reflector no funciona |
+| ❌ | Par de bucles superdirectivo | Simulada (06-12): R de entrada de 2–9 Ω, no adapta |
+
+### RFID y NFC
+
+| | Tipo | Estado |
+|---|---|---|
+| 🧪 | Bobina RFID de 13,56 MHz (NFC / HF) | Cálculo con la fórmula de Mohan (02-12), sin simular ni medir; Q y capacidad parásita orientativas |
+| 🧪 | Etiqueta RFID UHF (868/915 MHz) | Recién añadida (02-12): geometría y figura de mérito, sin simular ni medir |
+
+### Experimentales
+
+| | Tipo | Estado |
+|---|---|---|
+| ✅ | Monopolo de punta de flecha de Sierpinski | Validada en simulación a 2,4 GHz con la iteración 1 (las iteraciones 2 y 3 no adaptan) |
+| ⚠️ | Parche de Minkowski | Simulado a 2,4 GHz: adapta en ~40 MHz con η ~33 % en FR4; en PTFE η 89 % pero no adapta (−3,4 dB) |
+| ⚠️ | Parche con parásito acoplado (alternativa plana al apilado) | Simulado a 2,4 GHz: en PTFE adapta de 2425 a 2465 MHz (7,3 dBi, η 91 %), sin cubrir la ISM; en FR4 no adapta (−2,8 dB) |
+| ⚠️ | Colineal Franklin (horquillas) | Simulada a 2,4 GHz: adapta en 62 MHz, sin cubrir la ISM, y con poca ganancia (~2,8 dBi) |
+| 🧪 | Quasi-Yagi impresa con dipolo de Koch (directiva) | Con Koch (por defecto) radia hacia atrás. Recta (iteración 0) y optimizada: −9,7 dB y 6,8 dBi en FR4, −11,5 dB y 7,7 dBi en PTFE, con una sola malla |
+| 🧪 | Array de parches 2×2 / 4×4 (directivo) | Sin terminar de validar: en FR4 resuena un 16 % baja con η ~22 %; en PTFE solo hay un punto, sin centrar (−0,1 dB) |
+| 🧪 | Bucle impreso (pequeño, con condensador y red en π) | Simulado (868 MHz y 2,4 GHz): adapta con la red en L calculada; η ~40–50 %, banda estrecha |
+| 🧪 | Dipolo en V (dos alas) | Simulado a 2,4 GHz con una sola malla (alas de 15 a 40°: −16 a −20 dB, 2,4–2,8 dBi); la unión soldada no está modelada |
+| 🧪 | Reflector de esquina (dipolo + 2 placas) | Una sola simulación a 2,4 GHz, con 90° (−14 dB, 11 dBi, η 95 %); falta repetirla con otras mallas |
+| 🧪 | Hélice de modo normal en flex | Simulada a 2,4 GHz sin centrar: no adapta (−2 a −6 dB) |
+| 🧪 | Yagi en cruz (dos placas encajadas) | Solo geometría y vista 3D: dos placas con dos conectores, no se simula desde la interfaz |
+| 🧪 | Antena de ranura | Simulada a 2,4 GHz en FR4: optimizada llega a −24,7 dB en toda la ISM (4,8 dBi, η 73 %, una sola malla), pero los valores por defecto aún no son esos. En PTFE no adapta (−3,7 dB) |
+| ❌ | Monopolo de Hilbert | No funciona sin red en π |
+| ❌ | Parche de polarización circular (esquinas cortadas) | No adapta ni da polarización circular en simulación (FR4: −4 a −6 dB, razón axial ≥ 6 dB; PTFE: −3,7 dB) |
+| ❌ | Parche con ranura en U | No adapta en simulación: −4,1 dB en FR4 (η 29 %) y −1,5 dB en PTFE (η 83 %) |
+| ❌ | Colineal coaxial impresa (COCO) | No adapta bien ni radia con eficiencia en FR4 (−4 dB, η 24–35 %) |
+| ❌ | Array de 2 dipolos bowtie con línea de retardo | Simulado (17-11): sin desfase adapta (−12 dB, 3,3 dBi), pero el retardo no inclina el haz y lo desadapta |
+| ❌ | Yagi bibanda (2,4 + 5,8 GHz en una placa) | Simulada (24-11): a 5,8 GHz adapta (−10,5 a −20,5 dB) pero a 2,4 GHz no (−1,7 dB en 9 variantes): el tramo de línea hasta el dipolo alto hace de stub sobre el bajo |
+| ❌ | Ranura anular alimentada por microstrip | No adapta en simulación (−5,6 dB en FR4 y −5,0 dB en PTFE), aunque radia bien (~4 dBi, η ≥ 90 %) |
+
+<!-- tipos:fin -->
+
+Opciones que cambian el tipo: «Bandas» (868 MHz y 2,4 GHz a la vez en Sierpinski, J-pole e IFA), «Construcción = módulos» en la colineal
+y la antena **integrada** en tu propia placa (IFA y monopolos recto, de Koch y en meandro). Fuera de la interfaz hay bancos de pruebas en `herramientas/`
+(hélice cuadrifilar con dos puertos, torniquete, IFA de tres bandas).
 
 ## Sustratos
 
 | Sustrato | εr | tanδ | Grosores | Estado |
 |---|---|---|---|---|
-| FR4 de JLC | 4,5 | 0,02 | 0,8 / 1,0 / 1,2 / 1,6 mm | el de todas las validaciones; εr pendiente de medir con el cupón |
+| FR4 de JLC | 4,5 | 0,02 | 0,8 / 1,0 / 1,2 / 1,6 mm | el de todas las placas medidas; εr sin cerrar (4,2–4,55 en los cupones, según la simulación 3D) |
 | Rogers RO4350B | 3,66 | 0,0037 | 0,76 / 1,52 mm | grosores sin confirmar en JLC |
-| PTFE («teflón») ZYF255DA, ZYF265D, ZYF300CA-C, ZYF300CA-P | 2,55 / 2,65 / 2,94 / 3,0 | 0,0016–0,0019 | 0,65 / 0,9 / 1,65 mm | [página de alta frecuencia de JLC](https://jlcpcb.com/pcb-fabrication/high-frequency-pcb): 2 capas, 1 oz, ENIG, pista y hueco ≥ 0,1 mm; εr y tanδ del laminador, sin medir ni tolerancias publicadas |
+| PTFE («teflón») ZYF255DA, ZYF265D, ZYF300CA-C, ZYF300CA-P | 2,55 / 2,65 / 2,94 / 3,0 | 0,0016–0,0019 | 0,65 / 0,76 / 0,9 / 1,52 / 1,65 mm | [página de alta frecuencia de JLC](https://jlcpcb.com/pcb-fabrication/high-frequency-pcb): 2 capas, 1 oz, ENIG, pista y hueco ≥ 0,1 mm; εr y tanδ del laminador, sin medir; 0,76 y 1,52 mm sin confirmar en JLC. Nada fabricado todavía |
 | Flex de poliimida (JLC) | 3,3 | ~0,004 | 25 / 50 µm | [capacidades de flex](https://jlcpcb.com/capabilities/flex-pcb-capabilities): sin impedancia controlada (una microstrip de 50 Ω saldría de 0,06–0,12 mm), así que solo sirven los tipos con el coaxial soldado en la antena; se simula plano y sin coverlay |
 
 Con un sustrato nuevo, pulsa «Ajustar tamaño a la frecuencia» y elige las reglas «JLC alta frecuencia y flex (0,1 mm)». Las estimaciones calibradas son de FR4.
 
 ## ⚠️ Problemas conocidos
 
-**Casi todo lo validado es en simulación**, con εr 4,5 para el FR4 de JLC. Se han medido los cupones
-A y B y dos antenas fabricadas (22-11, ver `docs/desarrollo/placas_pedidas_2G4.md`): el Sierpinski resuena
-un 1 % por encima de lo simulado y la Yagi un 3,6 % (con banda a la mitad). La εr real del FR4 sigue sin
-cerrarse (los stubs dan 4,5–5,0). Mide siempre la antena antes de darla por buena. La interfaz muestra estos avisos al elegir el tipo y al exportar.
+Estos son los que afectan a varios tipos o a una opción. Los de cada tipo están en la tabla de arriba y, con más detalle, en la interfaz: salen al elegir el
+tipo y al exportar.
 
-| Tipo / opción | Problema |
+| Tema | Qué pasa |
 |---|---|
-| Monopolo de Hilbert | Resuena, pero sin red en π adapta muy mal (−2,7 dB a 2,4 GHz, −4,6 dB a 868 MHz). A 868 MHz cada simulación tarda más de 3 h. |
-| Monopolo en meandro | La frecuencia salta varios % con cambios pequeños del alto; con masa pequeña puede no llegar a −10 dB. |
-| Monopolos con IPEX | El monopolo recto con IPEX adaptó mal (−7 dB): la transición del pad central está en revisión. Con SMA va bien. |
-| Parche rectangular | Banda estrecha en FR4 de 1,6 mm (~36 MHz): no cubre toda la ISM de 2,4 GHz. η ~47 %. A 5,8 GHz con alimentación por ranura sí adapta en toda la banda (−10,6 dB, η 60 %). |
-| Parche circular | No llega a −10 dB (mejor −4,4 dB en RO4350B en GPS L1 y −5,9 dB a 2,4 GHz) y la razón axial no baja de 6 dB; en FR4 η 4–44 %. La diagonal elige el sentido de giro. No usarlo para GPS. |
-| Parche de Minkowski | Iteración 1: η ~33 % y ~1 dBi. Iteración 3: adapta (−17,5 dB) pero η ~30 % y < 1 dBi. |
-| J-pole recta | Con el hueco ampliado y la toma al 26 % (por defecto desde la 0.3.0) adapta a 868 MHz (−15 dB), 915 MHz (−10 dB), 1,2 GHz (−9,7 dB), GPS L1 (−11,8 dB) y 2,4 GHz (−12 dB); a 5,8 GHz no (−6,5 dB; la parte real se queda en ~20 Ω). La J-pole de Koch adapta a 868 MHz (−17 a −20 dB), 1,2 GHz (−10,6 dB) y casi a 2,4 GHz (−9 dB), todo simulado. **Medida (28-11, con 8 cm de coaxial): la J-pole de Koch de 2,4 GHz no muestra banda a −10 dB**; sin masa, el cable forma parte de la antena y la simulación empeora ~4 dB con él: mide con un choke junto a la toma. |
-| Yagi con boom de Koch | Iteración 1 a 2,4 GHz: la configuración que adapta (−21 dB) radia hacia atrás. La iteración 2 funciona (−14,4 dB, haz hacia delante, η 81 %) pero con solo 2,6 dBi: los elementos rectos dan más ganancia. |
-| Yagi con boom, dipolo plegado | Radia hacia atrás (F/B −3,6 dB). Usar alimentación directa (el reflector queda a ~0,39 λ0 y la placa es más larga). |
-| Yagi con boom, transformador λ/4 | Banda estrecha (~50 MHz) y η ~55 %. |
-| Quasi-Yagi de Koch | Radia hacia atrás y adapta mal (−3,5 dB). Experimental. |
-| Panel de dipolos | El ajuste no itera la frecuencia (S11 ondulado): el tamaño inicial está calibrado con el 2×2 a 2,4 GHz y a 5,8 GHz (en esta, el S11 depende mucho de la malla; a 868 MHz sin simular). Con malla fina el haz sale de frente (0–3°). El panel de un solo elemento resuena lejos del objetivo. La disposición «simétrica» empeora la adaptación. |
-| Array de parches | Sin terminar de validar: el 2×2 resuena un 16 % por debajo con el tamaño por defecto, η ~22 % y cada simulación tarda horas. |
-| Colineal de dipolos | A 2,4 GHz −12,7 dB (η 59 %); a 5,8 GHz −13,8 dB con 4 elementos, factor de línea 1,1 y ancho de brazo ×1,05 (η 50 %). Acortar las líneas un 10 % ya no hace falta. |
-| Colineal COCO | Radia, pero las pérdidas del FR4 dejan η ~53 % y ~1,9 dBi a 2,4 GHz; a 868 MHz, η 26 %, −2 dBi y S11 −7,8 dB. |
-| Colineal Franklin | Adapta (−19 dB a 2,4 GHz, −35 dB a 868 MHz) pero con 62 y 23 MHz de banda y 2,2–2,8 dBi. Experimental. |
-| Dos bandas (J-pole e IFA) | Con una malla de 1 mm dan −11 dB en las dos bandas, pero con otras mallas la banda alta cae a −3…−7 dB: el resultado es frágil y pocos milímetros de diferencia al fabricar pueden sacarla de −10 dB. Elige la banda **baja** (868 o 915 MHz) en la barra del diseño. El Sierpinski de dos bandas es más fiable. |
-| Sustrato PTFE | Parche rectangular a 2,4 GHz en ZYF265D de 1,65 mm y en ZYF300CA-C: η ~90 % (FR4: ~47 %), ~6,5 dBi, pero la banda a −10 dB sigue en ~33 MHz: el PTFE sube la eficiencia, no el ancho de banda (eso pide más grosor). Sin medir. |
-| Flex (poliimida de 50 µm) | Simulado plano y sin coverlay, a 2,4 GHz: dipolo −14,8 dB (banda 2329–2567 MHz), bowtie −17,3 dB (2261–2681 MHz), J-pole −10,3 dB (2386–2486 MHz); a 868 MHz, dipolo −17,1 dB (828–912 MHz). La eficiencia es como en FR4 (los campos ya iban por el aire). Doblado o pegado a una superficie, la frecuencia cambia. Sin medir. |
-| Hélice cuadrifilar en flex (GPS L1) | Banco de pruebas (`herramientas/helice_flex.py`), fuera de la interfaz: polarización circular pura en el cénit (razón axial 0 dB con la alimentación ideal en cuadratura) y 3–5 dBi circulares, con ≈ 15 Ω de entrada por dipolo (D 32 mm, ¼ de vuelta); `herramientas/red_cuadrifilar.py` calcula el híbrido de 90° y una red L por dipolo (eficiencia de adaptación 0,71 → 0,96). Híbrido ideal, flex sin dieléctrico, sin medir. Modelo de hilo: orientativo. |
-| Bucle | R de entrada de 3–15 Ω (la de radiación, ~1,5 Ω): sin la red en π la S11 sale casi 0 dB, y la eficiencia es de 40–55 % (pérdidas del cobre y del condensador, Q de 250). A 2,4 GHz no lleva condensador. La frecuencia depende mucho del lado, la masa y el entorno. El anillo redondo solo está calibrado de 750 a 1224 MHz y no se genera con menos de 16 mm. |
-| Recortes de aligerado | Yagi con boom: a 868 MHz y 5,8 GHz casi no cambian (−8,6 y −12,0 dB); a 2,4 GHz con el margen por defecto la adaptación cae a −2,3 dB y el haz se invierte (con 6 mm de margen, −6,0 dB y haz hacia delante). Panel a 2,4 GHz: −7,8 dB. Simular antes de fabricar. |
-| Otras bandas | Campaña de GPU del 06–07-11 (`docs/desarrollo/barridos_gpu.md`): monopolos, dipolos, bowtie y sleeve van de 868 MHz a 5,8 GHz (la mayoría también en 915 ISM, 1,2 GHz, GPS L1 e Iridium); IFA y PIFA a 868 MHz, 2,4 y 5,8 GHz; Vivaldi a 2,4 y 5,8 GHz. Panel, colineales, parches y array no adaptan fuera de las bandas probadas. Tanda del 07–08-11 (`docs/desarrollo/resultados_07-11.md`): la J-pole recta a 868 MHz, la J-pole de Koch a 1,2 GHz, el parche con ranura a 5,8 GHz y la colineal de dipolos a 2,4 y 5,8 GHz llegan a −10 dB, y también la IFA, la PIFA y el dipolo a 1,2 GHz (−14 dB), el bowtie a 2,4 y 5,8 GHz, el sleeve y el Vivaldi a 5,8 GHz, el monopolo con IPEX a 2,4 GHz (masa manual) y la flecha de Sierpinski de iteración 1; bibanda 868 MHz + 2,4 GHz: dos J-pole unidas (−11,2 y −10,6 dB) e IFA con segunda rama (−11,7 y −10,8 dB), solo en simulación y con una malla concreta (ver «Dos bandas»). |
+| La frecuencia real no es la simulada | En las placas medidas el mínimo sale entre un 0,8 % por debajo y un 3,6 % por encima, y la simulación cambia un 2–4 % con la malla. Mide siempre antes de dar una antena por buena, y usa las opciones de ajuste. |
+| Marcas de corte y puentes | En el Koch medido cada puente baja la frecuencia un 2–3 %, menos de la mitad del 6,3 % que calcula el programa. Mide después de cada paso. |
+| Antenas sin plano de masa (dipolos, J-pole) | El cable forma parte de la antena. La J-pole de Koch fabricada no adapta, y es la causa más probable (sin demostrar): cable corto y un choque junto a la toma. |
+| Parches | Banda estrecha: 40–80 MHz simulados en FR4 de 1,6 mm y 21 MHz en la placa medida; no cubren los 83,5 MHz de la banda de 2,4 GHz. η ~50 % y ~3 dBi en FR4. El PTFE sube la η al ~90 % y la ganancia a ~7 dBi, pero no ensancha la banda: ningún parche suelto la cubre. |
+| Polarización circular | En simulación solo la dan el parche de esquinas cortadas con sonda, el casi cuadrado y la espiral con bobina. El torniquete, el parche de esquinas cortadas alimentado por línea y el de doble alimentación, no. |
+| Conector IPEX | El monopolo recto con masa automática adapta mal (−6,9 dB); con masa manual de 25 × 40 mm, bien (−14,6 dB). Con SMA no pasa. |
+| Dos bandas (J-pole e IFA) | Frágil: con una malla de 1 mm dan −11 dB en las dos bandas; con otras, la banda alta cae a −3…−7 dB. Elige la banda **baja** en la barra del diseño. El Sierpinski de dos bandas es más fiable. Sin medir. |
+| Yagi con boom | Solo con elementos rectos y alimentación directa. Con dipolo plegado o Koch de iteración 1 radia hacia atrás; el transformador λ/4 deja ~50 MHz de banda y η ~55 %. |
+| Recortes de aligerado | En la Yagi de 2,4 GHz con el margen por defecto la adaptación cae a −2,3 dB y el haz se invierte (con 6 mm, −6,0 dB); en el panel de 2,4 GHz, −7,8 dB. A 868 MHz y 5,8 GHz casi no cambian. Simula antes de fabricar. |
+| Panel de dipolos | El ajuste no itera la frecuencia: el tamaño está calibrado con el 2×2 a 2,4 y 5,8 GHz; a 5,8 GHz depende mucho de la malla y a 868 MHz no se ha simulado. |
+| Superdirectivas y arrays | Banda estrecha y muy sensibles a la malla y a las tolerancias; las de componente dependen de su valor real. |
+| Bucle | R de entrada de 3–15 Ω: necesita la red en π, que calcula el programa. η 40–50 %. |
+| Flex (poliimida) | Simulado plano y sin coverlay: dipolo, bowtie y J-pole adaptan a 2,4 GHz. Doblado o pegado a una superficie, la frecuencia cambia. |
+| Otras bandas | A 5,8 GHz hay 13 tipos que adaptan en simulación con el diseño centrado; a 868 MHz, la mayoría de los monopolos y dipolos. 433 MHz y las bandas a mano no se han simulado. |
 
 Los detalles de cada simulación y los errores encontrados por el camino están en
-[`CLAUDE.md`](CLAUDE.md) (lecciones aprendidas), [`RETOMAR.md`](RETOMAR.md) (estado) y
+[`CLAUDE.md`](CLAUDE.md) (lecciones aprendidas), [`RETOMAR.md`](RETOMAR.md) (estado),
+[`docs/desarrollo/campana_18-22-12.md`](docs/desarrollo/campana_18-22-12.md) (última campaña, FR4 y PTFE) y
 [`docs/desarrollo/historial.md`](docs/desarrollo/historial.md) (diario de desarrollo).
 
 ## Requisitos

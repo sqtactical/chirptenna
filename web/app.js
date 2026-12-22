@@ -144,6 +144,10 @@ function mostrarDiseno() {
   $('carga').hidden = motorListo;
   window.scrollTo(0, 0);
 }
+// comentario del estado: ✓ si hay una placa medida, ⚠ en lo demás (lo validado en simulación no lleva)
+function comentarioEstado(t) {
+  return (t.estado === 'medida' ? '✓ ' : '⚠ ') + T(t.estado_comentario);
+}
 function chapa(t) {
   return el('span', 'chapa ' + t.estado, T(cat.estados[t.estado]));
 }
@@ -165,7 +169,7 @@ function construirGaleria() {
       f.type = 'button';
       const img = el('img'); img.src = `miniaturas/${t.clave}.svg`; img.alt = ''; img.loading = 'lazy';
       f.append(img, el('span', 'titulo', nombreCorto(t)), el('span', 'resumen', T(t.resumen)));
-      if (t.estado !== 'validada') f.append(el('span', 'comentario ' + t.estado, '⚠ ' + T(t.estado_comentario)));
+      if (t.estado !== 'validada') f.append(el('span', 'comentario ' + t.estado, comentarioEstado(t)));
       f.append(chapa(t));
       f.title = T(t.estado_comentario);
       f.onclick = () => elegirTipo(t.clave, true);
@@ -193,7 +197,7 @@ function construirLista() {
       const tit = el('div', 'titulo', nombreCorto(t));
       if (t.estado !== 'validada') tit.append(chapa(t));
       o.append(img, tit, el('div', 'resumen', T(t.resumen)));
-      if (t.estado !== 'validada') o.append(el('div', 'comentario ' + t.estado, '⚠ ' + T(t.estado_comentario)));
+      if (t.estado !== 'validada') o.append(el('div', 'comentario ' + t.estado, comentarioEstado(t)));
       o.onclick = () => { cerrarLista(); elegirTipo(t.clave, false); };
       o.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } };
       lst.append(o);

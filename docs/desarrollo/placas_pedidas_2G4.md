@@ -4,6 +4,25 @@ Pedido de la serie Y52–Y62 de JLCPCB (FR4 de 1,6 mm, HASL, 5 unidades de cada 
 `salidas/pedido_2G4/<diseño>/` (cada carpeta tiene su `ficha.json` con la clave y los parámetros exactos, el `.kicad_pcb`, los Gerber y
 el zip de JLC; `salidas/` es local y no va al repositorio). Se exportaron **antes de añadir el logo**, así que las placas no lo llevan.
 
+## Resumen (22-12-2026)
+
+Seis antenas medidas, una unidad de cada una, solo S11. Recalculado el 22-12 desde los `.s1p` con el mismo criterio para todas (mínimo, borde de la banda a −10 dB y peor
+punto de 2400–2483,5 MHz); donde las notas de más abajo den otra cifra, vale esta tabla.
+
+| Placa | Mínimo medido | Simulado | Desvío | S11 en 2441,75 MHz | Peor S11 en la ISM | Banda −10 dB | ¿Cubre la ISM? |
+|---|---|---|---|---|---|---|---|
+| Y56 Sierpinski | 2502 MHz, −34,3 dB | 2476 MHz | +1,0 % | −24,9 dB | −20,1 dB | 2269–≥ 2700 MHz | Sí |
+| Y59 dipolo con coaxial | 2542 MHz, −32,9 dB | 2464 MHz | +3,2 % | −15,7 dB | −13,6 dB | 2224–2671 MHz | Sí |
+| Y57 Koch, puentes abiertos | sin mínimo por debajo de 2,7 GHz | banda 2181–2484 MHz | ~+6 % en el borde bajo | −12,0 dB | −11,4 dB | 2317–≥ 2700 MHz | Sí |
+| Y54 Yagi, 2 directores | 2534 MHz, −12,1 dB | 2447 MHz | +3,6 % | −9,0 dB | −8,0 dB | 2481–2582 MHz | No |
+| Y55 parche | 2419 MHz, −12,0 dB | 2438 MHz | −0,8 % | −8,1 dB | −3,6 dB | 2408–2430 MHz | No |
+| Y58 J-pole de Koch | — | 2460 MHz | — | −0,3 a −1,5 dB en la banda | −0,3 dB | no hay | No |
+
+- **Criterio de la fase 1** (≤ 2 % de desvío en 5 de 7): lo cumplen 2 de 6, el Sierpinski y el parche. No se cumple.
+- **Tendencia**: las que radian por el aire salen altas (+1 a +6 %) y el parche, que depende de la εr, un poco bajo. Una εr distinta no explica las dos cosas a la vez.
+- **Puentes del Koch**: cerrar uno baja la frecuencia un 2–3 %, no el 6,3 % que calcula el programa. Con los puentes abiertos es como mejor cubre la ISM.
+- **Falta**: repetir la Yagi y la J-pole con ferrita y otro cable, medir una segunda unidad de cada placa (para separar el diseño de la soldadura) y cualquier medida de ganancia.
+
 ## Qué se ha pedido
 
 | Pedido JLC | Placa | Qué es | Simulado (ficha original) | Re-simulado hoy (`verificacion.json`) |
@@ -26,7 +45,7 @@ Con latiguillos (sin ferrita confirmada), calibración amplia `completa_50k_2700
 |---|---|---|---|
 | Y54 Yagi 2 directores | mínimo 2534 MHz, −12,1 dB; banda −10 dB 2489–2577 MHz (88 MHz) | 2447 MHz, −17,6 dB; banda 2365–2531 MHz (166 MHz) | +3,6 % en f; banda más estrecha y peor adaptación |
 | Y56 Sierpinski | mínimo 2502 MHz, −34,3 dB (ruido ±3 dB); banda −10 dB desde 2274 MHz hasta ≥ 2700 MHz | 2476 MHz (centro de banda); banda 2186–2803 MHz | +1,0 % en f |
-| Y57 Koch ajustable (28-11, una placa, tal como llega: sin cortar y con los 3 puentes de estaño abiertos) | S11 ≤ −10 dB de 2325 a ≥ 2700 MHz; −11,8 dB (40 − j22 Ω) en 2441,75 MHz; mínimo −15,6 dB en el borde del rango (2695 MHz); X < 0 en todo el rango (la resonancia queda por encima de 2,7 GHz) | 2343 MHz (largo a propósito, se recorta), −13,1 dB a 2441 MHz | resonancia ≥ +15 % sobre lo simulado; banda mucho más ancha |
+| Y57 Koch ajustable (28-11, una placa, tal como llega: sin cortar y con los 3 puentes de estaño abiertos) | S11 ≤ −10 dB de 2325 a ≥ 2700 MHz; −11,8 dB (40 − j22 Ω) en 2441,75 MHz; mínimo −15,6 dB en el borde del rango (2695 MHz); X < 0 en todo el rango (la resonancia queda por encima de 2,7 GHz) | 2343 MHz (largo a propósito, se recorta), −13,1 dB a 2441 MHz | borde inferior de la banda ~+6 % (2317 frente a 2181 MHz). El «≥ +15 %» que ponía aquí comparaba con un mínimo que cae fuera del rango del NanoVNA: no se sostiene |
 | Y57 con el puente 1 cerrado (28-11) | mínimo −12,9 dB a 2320 MHz; −12,2 dB (47 − j24 Ω) a 2350; −8,9 dB a 2450; X < 0 en todo el rango; la curva se desplaza ~65 MHz (~3 %) hacia abajo, la mitad de los 6,3 % de la ficha | — | — |
 | Y57 con los puentes 1 y 2 cerrados (28-11) | mínimo −12,2 dB a 2280 MHz; banda −10 dB 2221–2339 MHz (118 MHz); −7,4 dB (41 − j42 Ω) en 2441,75 MHz; X < 0 en todo el rango. El mínimo bajó 40 MHz (~1,7 %) con el segundo puente; en total ~2,5–3 % con dos, frente al 6,3 % por puente de la ficha. Con los puentes abiertos era mejor para la ISM (−11,8 dB en 2441,75 MHz) | — | — |
 | Y59 Dipolo con coaxial (28-11, una placa) | mínimo 2542 MHz, −32,9 dB (48 + j0 Ω); banda −10 dB 2224–2671 MHz (447 MHz); −15,5 dB (57 − j17 Ω) en 2441,75 MHz | 2464 MHz, −39 dB | +3,2 % en f (como la Yagi: resuena por encima); cubre la ISM de 2,4 GHz |
@@ -99,7 +118,7 @@ Las dos resuenan **por encima** de lo simulado con εr 4,5. Simulado en 3D con l
 **Convergencia de la Yagi (εr 4,5, paso de malla 0,617 → 0,295 mm)**: 2364, 2447, 2379, 2404, 2421 MHz (no monótona con la malla gruesa; con las dos mallas más finas sube despacio, 2404 y 2421 MHz, banda −10 dB 2355–2489 MHz con la más fina). El valor convergido a εr 4,5 es ≈ 2420–2440 MHz, así que la medida (2534 MHz, banda 2489–2577) queda un ~4 % por encima y haría falta εr ≈ 3,7: no es creíble para FR4. La causa debe de estar en la medida (cable sin ferrita, SMA, corrientes en el cable) o en algo de la antena no modelado. Pendiente: medirla con y sin ferrita. La banda de la Yagi medida (88 MHz) es la mitad de la simulada (179 MHz con εr 3,9) y su mínimo, menos profundo (−12,1 frente a −17,6 dB): eso no lo explica la εr.
 
 El meandro y el panel 2×2 estaban preparados en `pedido_2G4/` pero **no se pidieron**. Los diseños **bibanda** y los de 868 MHz de la
-campaña de GPU tampoco: la J-pole unida y la IFA bibanda son lo siguiente a fabricar.
+campaña de GPU tampoco. (La J-pole unida y la IFA bibanda quedaron descartadas como siguiente pedido: no aguantan el cambio de malla, ver `bibanda_robustez.md`.)
 
 ## Guion de medida con el NanoVNA
 
@@ -121,10 +140,10 @@ con el usuario delante (hay que cambiar estándares y conexiones a mano).
    comparar. Una regla aproximada para una microstrip o un parche: Δf/f ≈ −½·q·Δεr/εr con q ≈ 0,6–1.
 5. **Ajustar.** Las que lo permiten (monopolo de Koch con marcas) se recortan por las marcas hasta 2441,75 MHz; la pestaña «Medir» de la
    interfaz lo guía y compara con la medida anterior.
-6. **Volver al generador.** Con la εr medida, cambiar el sustrato en `antenas/materiales.py` (hoy 4,5, «pendiente de medir con el
-   cupón»), regenerar `antenas/calibracion_estimaciones.json` (`herramientas/calibrar_estimaciones.py`) y volver a simular lo que importe.
+6. **Volver al generador.** Cuando la εr esté cerrada, cambiar el sustrato en `antenas/materiales.py` (hoy 4,5; los cupones dan 4,2–4,55
+   contra la simulación 3D y 4,9–5,0 con fórmulas), regenerar `antenas/calibracion_estimaciones.json` (`herramientas/calibrar_estimaciones.py`) y volver a simular lo que importe.
 
 ## Sensibilidad a la εr (simulada)
 
 `herramientas/sensibilidad_er.py` simula cada diseño pedido con la geometría impresa y εr 4,2, 4,5 y 4,8. Resultados en
-`salidas/_barridos/SENS_er_pedido/` (cuando acabe, se resume aquí).
+`salidas/_barridos/SENS_er_pedido/`, resumidos en [`medidas/predicciones_2G4.md`](medidas/predicciones_2G4.md).
