@@ -67,7 +67,8 @@ archivos modificados después de la última revisión. La marca de esa revisión
   `tipos:fin`; **no editarla a mano**, una prueba lo comprueba). La tabla «Qué está medido» y la de problemas conocidos sí son a mano. `MANUAL.md` (manual de uso,
   solo en castellano) cita los textos de la interfaz y los valores por defecto del ajuste (`antenas/ajuste.py`):
   **actualizarlo al cambiar etiquetas, pestañas o el asistente**; sus ejemplos de red en π salen de `ajuste.redes_l`.
-  `INSTALAR.md` e `INSTALL.en.md` van en paralelo (mismos apartados).
+  `INSTALAR.md` e `INSTALL.en.md` van en paralelo (mismos apartados). Los README llevan arriba lo visual y las tablas largas en `<details>`; sus
+  capturas salen de `herramientas/capturas_readme.py --portada` (`docs/capturas/portada/<es|en>/`, web y PC) y la gráfica de medidas de `herramientas/grafica_medidas.py` (lee `vna/medidas/`, local). El logo tiene variante para tema oscuro.
 - `code-review-graph` (en el Python 3.14 del sistema): grafo de código en `%LOCALAPPDATA%\antenas\crg`
   (`build --repo . --data-dir …`; para consultarlo, `CRG_DATA_DIR` con esa ruta). La carpeta vacía
   `.code-review-graph/` de la raíz es solo su marcador de proyecto.

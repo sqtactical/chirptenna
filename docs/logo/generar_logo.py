@@ -72,8 +72,8 @@ def grillo(ax):
         ax.add_patch(Circle((s*0.22, 1.24), 0.035, color='white', zorder=9))
 
 
-def guardar(fig, nombre):
-    for ext in ('svg', 'png'):
+def guardar(fig, nombre, formatos=('svg', 'png')):
+    for ext in formatos:
         fig.savefig(os.path.join(AQUI, f'{nombre}.{ext}'), transparent=True, dpi=200 if ext == 'png' else None)
     plt.close(fig)
 
@@ -85,18 +85,19 @@ def main():
     ax.set_xlim(-3.1, 3.1); ax.set_ylim(-3.9, 4.0); ax.set_aspect('equal'); ax.axis('off')
     fig.subplots_adjust(0, 0, 1, 1)
     guardar(fig, 'chirptenna')
-    # Icono + nombre
-    fig, ax = plt.subplots(figsize=(9, 3))
-    grillo(ax)
-    ax.text(3.6, 0.35, 'Chirp', color=TEXTO, fontsize=58, fontweight='bold', va='center', ha='left',
-            family='DejaVu Sans')
-    ax.text(3.6 + 6.05, 0.35, 'tenna', color=COBRE, fontsize=58, fontweight='bold', va='center', ha='left',
-            family='DejaVu Sans')
-    ax.text(3.65, -1.85, 'PCB antenna generator · openEMS · KiCad', color=VERDE, fontsize=15, va='center',
-            ha='left', family='DejaVu Sans')
-    ax.set_xlim(-3.1, 17.5); ax.set_ylim(-3.9, 4.0); ax.set_aspect('equal'); ax.axis('off')
-    fig.subplots_adjust(0, 0, 1, 1)
-    guardar(fig, 'chirptenna_texto')
+    # Icono + nombre; la variante oscura es para el tema oscuro de GitHub (el texto normal es casi negro)
+    for nombre, texto, lema in (('chirptenna_texto', TEXTO, VERDE), ('chirptenna_texto_oscuro', '#f0f6fc', '#7fc98c')):
+        fig, ax = plt.subplots(figsize=(9, 3))
+        grillo(ax)
+        ax.text(3.6, 0.35, 'Chirp', color=texto, fontsize=58, fontweight='bold', va='center', ha='left',
+                family='DejaVu Sans')
+        ax.text(3.6 + 6.05, 0.35, 'tenna', color=COBRE, fontsize=58, fontweight='bold', va='center', ha='left',
+                family='DejaVu Sans')
+        ax.text(3.65, -1.85, 'PCB antenna generator · openEMS · KiCad', color=lema, fontsize=15, va='center',
+                ha='left', family='DejaVu Sans')
+        ax.set_xlim(-3.1, 17.5); ax.set_ylim(-3.9, 4.0); ax.set_aspect('equal'); ax.axis('off')
+        fig.subplots_adjust(0, 0, 1, 1)
+        guardar(fig, nombre, ('svg', 'png') if texto == TEXTO else ('png',))
     print('Logo guardado en', AQUI)
 
 

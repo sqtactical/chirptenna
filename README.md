@@ -1,31 +1,100 @@
-<p align="center"><img src="docs/logo/chirptenna_texto.png" alt="Chirptenna" width="560"></p>
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/logo/chirptenna_texto_oscuro.png">
+<img src="docs/logo/chirptenna_texto.png" alt="Chirptenna" width="560">
+</picture>
+</p>
 
-# Chirptenna: generador de antenas para PCB
+<h1 align="center">Diseña antenas impresas para tu PCB</h1>
 
-[![Comprobar](https://github.com/sqtactical/chirptenna/actions/workflows/comprobar.yml/badge.svg)](https://github.com/sqtactical/chirptenna/actions/workflows/comprobar.yml)
+<p align="center">Elige una antena, ajústala a tu frecuencia y llévatela a KiCad.<br>En el navegador, sin instalar nada, o en el PC con simulación openEMS y medida con NanoVNA.</p>
 
-*[English version](README.en.md)*
+<p align="center">
+<a href="https://sqtactical.github.io/chirptenna/"><img src="https://img.shields.io/badge/%F0%9F%8C%90_Pru%C3%A9balo-en_el_navegador-1565c0?style=for-the-badge" alt="Pruébalo en el navegador"></a>
+<a href="https://github.com/sqtactical/chirptenna/releases"><img src="https://img.shields.io/badge/%F0%9F%92%BB_Descargar-para_Windows-c8892b?style=for-the-badge" alt="Descargar para Windows"></a>
+<a href="MANUAL.md"><img src="https://img.shields.io/badge/%F0%9F%93%96_Manual-de_uso-2f6b3a?style=for-the-badge" alt="Manual de uso"></a>
+</p>
 
-> **Estado: alpha (v0.8.0-alpha).** Casi todo está validado solo en simulación. Se han fabricado y medido **seis antenas de
-> 2,4 GHz**: tres adaptan en toda la banda (Sierpinski, Koch y dipolo), dos solo en parte (Yagi y parche) y una no adapta (J-pole de
-> Koch); ver [Qué está medido](#qué-está-medido). Trátalo como un proyecto en desarrollo.
-> **Se buscan medidas reales**: si fabricas una antena y la mides, compártela con
-> la plantilla [«Medida real»](../../issues/new/choose). Cómo colaborar: [CONTRIBUTING.md](CONTRIBUTING.md).
-> Cambios de cada versión: [CHANGELOG.md](CHANGELOG.md). Hoja de ruta: [ROADMAP.md](ROADMAP.md).
+<p align="center">
+<a href="https://github.com/sqtactical/chirptenna/actions/workflows/comprobar.yml"><img src="https://github.com/sqtactical/chirptenna/actions/workflows/comprobar.yml/badge.svg" alt="Comprobaciones automáticas"></a>
+<a href="https://github.com/sqtactical/chirptenna/releases"><img src="https://img.shields.io/github/v/release/sqtactical/chirptenna?include_prereleases&label=versi%C3%B3n" alt="Última versión"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licencia-AGPL--3.0-blue" alt="AGPL-3.0"></a>
+</p>
 
-**Chirptenna** (de *chirp*, la modulación de LoRa, y *antenna*) es un programa que genera **antenas impresas en PCB** (fractales, directivas y de referencia) para una
-frecuencia objetivo, las **ajusta simulándolas con openEMS** (FDTD) y las **exporta a KiCad,
-Gerber y DXF** listas para fabricar. Tiene interfaz gráfica en el navegador y herramientas de
-línea de comandos. Pensado para los nodos LoRa de Meshtastic (433 / 868 MHz) y para 2,4 GHz.
+<p align="center"><b>Castellano</b> · <a href="README.en.md">English</a></p>
 
-Incluye además el control de un **NanoVNA-H** (calibración en el PC y medida de antenas) y unos
-**cupones de calibración** para medir la εr real del FR4, de modo que la simulación coincida con
-las placas fabricadas.
+<p align="center"><a href="docs/capturas/portada/es/pc_diseno.png"><img src="docs/capturas/portada/es/pc_diseno.png" alt="Diseño de un monopolo de Sierpinski de 2,4 GHz en el programa de PC" width="820"></a></p>
+
+**Chirptenna** (de *chirp*, la modulación de LoRa, y *antenna*) genera antenas impresas en PCB: fractales, directivas y de referencia. Está
+pensado para nodos LoRa de Meshtastic (868 MHz) y para 2,4 GHz.
+
+> [!WARNING]
+> **Versión alpha.** Casi todo está validado solo en simulación. De seis antenas de 2,4 GHz fabricadas y medidas, tres cubren toda la banda, dos
+> solo una parte y una no adapta: [mira las medidas](#qué-está-medido). Mide siempre tu placa antes de fiarte.
+
+## Web o PC: elige cómo usarlo
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/capturas/portada/es/web_galeria.png"><img src="docs/capturas/portada/es/web_galeria.png" alt="🌐 En el navegador" width="100%"></a><br><b>🌐 En el navegador</b><br>Diseña y descarga para KiCad. Todo se calcula en tu navegador: no se envía nada a ningún servidor.<br><a href="https://sqtactical.github.io/chirptenna/">Abrir la web</a></td>
+<td width="50%" valign="top"><a href="docs/capturas/portada/es/pc_simulacion.png"><img src="docs/capturas/portada/es/pc_simulacion.png" alt="💻 En el PC" width="100%"></a><br><b>💻 En el PC</b><br>Además simula, ajusta el tamaño a la frecuencia, saca los Gerber y mide la placa.<br><a href="https://github.com/sqtactical/chirptenna/releases">Descargar</a> · <a href="INSTALAR.md">Cómo instalarlo</a></td>
+</tr>
+</table>
+
+| | 🌐 Web | 💻 PC (Windows) |
+|---|:---:|:---:|
+| Todos los tipos de antena, dimensionados para tu banda | ✅ | ✅ |
+| Placa y huella de KiCad, DXF | ✅ | ✅ |
+| Poner la antena en los Gerber de tu placa (experimental) | ✅ | ✅ |
+| Castellano, inglés, francés y alemán | ✅ | ✅ |
+| Simular con openEMS y ajustar el tamaño | — | ✅ |
+| Gerber y taladros para JLC, con el DRC de KiCad | — | ✅ |
+| Carcasa 3D e informe en PDF | — | ✅ |
+| Medir con un NanoVNA-H y ajustar la placa | — | ✅ |
+| Instalación | Ninguna | `instalar.bat` |
+
+## Cómo funciona
+
+| 1 · Elige | 2 · Diseña | 3 · Simula 💻 | 4 · Fabrica | 5 · Mide 💻 |
+|---|---|---|---|---|
+| Tipo de antena, banda y sustrato | El programa calcula el tamaño y revisa las reglas de JLC | openEMS da S11, Smith, diagrama y ganancia, y corrige el tamaño | KiCad, DXF y Gerber, con tu serigrafía | El asistente calibra el NanoVNA y dice qué cortar o soldar |
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/capturas/portada/es/pc_galeria.png"><img src="docs/capturas/portada/es/pc_galeria.png" alt="Elegir antena" width="100%"></a><br><b>Elegir antena</b><br>Tipos agrupados por uso, con su dibujo y su estado real.</td>
+<td width="50%" valign="top"><a href="docs/capturas/placa_yagi.png"><img src="docs/capturas/placa_yagi.png" alt="Tener la placa" width="100%"></a><br><b>Tener la placa</b><br>Una Yagi exportada, vista en KiCad por las dos caras, con su serigrafía.</td>
+</tr>
+</table>
+
+## Ponla en tu propia placa
+
+<p align="center"><a href="docs/capturas/portada/es/integrar.png"><img src="docs/capturas/portada/es/integrar.png" alt="Antena F invertida colocada en una placa a partir de sus Gerber" width="820"></a></p>
+¿Ya tienes la placa hecha? Sube el .zip de Gerber y marca el pin de RF. Chirptenna:
+
+- coloca la antena y vacía su zona;
+- traza la línea de 50 Ω;
+- avisa de lo que puede dar problemas;
+- te devuelve los Gerber.
+
+En el PC, además, la simula dentro de tu placa.
+
+**Experimental**: ninguna placa hecha así se ha fabricado todavía.
+
+**[Probarlo en la web](https://sqtactical.github.io/chirptenna/integrar.html)**
 
 ## Qué está medido
 
-Placas de JLCPCB en FR4 de 1,6 mm, medidas con un NanoVNA-H el 22-11 y el 28-11-2026, una unidad de cada una. **Solo se ha medido el
-S11**: la ganancia, la eficiencia y los diagramas de este proyecto son siempre de simulación.
+S11 medido con un NanoVNA-H, una placa de cada tipo (JLCPCB, FR4 de 1,6 mm). La antena adapta donde la curva baja de la línea de −10 dB.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/capturas/medidas_es_oscuro.png">
+<img src="docs/capturas/medidas_es_claro.png" alt="S11 medido de seis antenas de 2,4 GHz: Sierpinski, dipolo y Koch cubren la banda; Yagi y parche solo en parte; la J-pole de Koch no adapta">
+</picture>
+
+**Solo se ha medido el S11**: la ganancia, la eficiencia y los diagramas de este proyecto son siempre de simulación.
+
+<details>
+<summary><b>Medido frente a simulado, en números</b></summary>
 
 | Antena (2,4 GHz) | Mínimo simulado | Mínimo medido | Desvío | Peor S11 en 2400–2483,5 MHz | ¿Cubre la banda (≤ −10 dB)? |
 |---|---|---|---|---|---|
@@ -41,62 +110,40 @@ simulación 3D y 4,9–5,0 con fórmulas; el programa usa 4,5. El detalle está 
 [`docs/desarrollo/placas_pedidas_2G4.md`](docs/desarrollo/placas_pedidas_2G4.md) y el resumen de qué es real y qué no, en
 [`docs/ESTADO_REAL.md`](docs/ESTADO_REAL.md).
 
-## Qué hace
+</details>
 
-1. Eliges el tipo de antena, la banda (433, 868, 915 ISM, 1,2 GHz radioaficionado, GPS L1, Iridium, 2,4 GHz, 5,8 GHz u otra; 433 MHz y las bandas a mano están sin simular, y a 5,8 GHz el FR4 pierde mucho) y el sustrato.
-2. El programa dimensiona la antena con fórmulas **calibradas con simulaciones anteriores** y
-   comprueba las reglas de fabricación de JLC.
-3. Opcionalmente la **simula con openEMS** y ajusta su tamaño hasta que resuena en la frecuencia
-   pedida (S11, carta de Smith, diagrama de radiación, ganancia y eficiencia).
-4. La exporta: placa de prueba de KiCad con SMA de canto o IPEX, Gerber con taladros para JLC,
-   DXF y huella para usarla dentro de otra placa. Pasa el DRC de KiCad y rotula la serigrafía con el
-   logo de Chirptenna y las inscripciones que elijas (tipo y frecuencia, resultado de la simulación,
-   licencia, fecha, texto libre…).
-5. Puede añadir **ajuste tras fabricar** sin componentes: sobrelargo con marcas de corte rotuladas
-   en MHz y tramos que se cierran con un puente de estaño (o red en π opcional).
-6. Guarda cada diseño en **Mis diseños** (`Documentos\Chirptenna\disenos`) con su simulación, su
-   exportación y sus medidas, y un **asistente del NanoVNA** te guía: calibrar en el rango de la
-   antena, comprobar, medir (también en vivo mientras cortas) y qué cortar o qué poner en la red en π,
-   con la curva medida superpuesta a la simulada.
-7. Las Yagi y el panel pueden llevar **recortes de aligerado**: ventanas sin FR4 entre el cobre y el
-   borde. Simúlalas antes de fabricar: la frecuencia sube un poco y la Yagi aligerada de 2,4 GHz deja de adaptar.
-8. **Interfaz en castellano, inglés, francés y alemán** (selector en la cabecera; también en la web lite). Los
-   idiomas son ficheros `antenas/idiomas/<código>.json`: añadir otro es traducir un fichero.
-9. **Aceleración por GPU** (experimental, tarjetas NVIDIA): con un openEMS compilado con motor GPU, las simulaciones
-   van ~10 veces más rápido. La frecuencia, el S11 y la impedancia coinciden con la CPU; la ganancia y la eficiencia
-   salen algo altas, así que confirma el diseño final en CPU. Cómo compilarlo: [`docs/GPU.md`](docs/GPU.md) (guía reconstruida, aún sin verificar desde cero).
-
-10. **Pone la antena en una placa ya hecha** (experimental): subes el .zip de Gerber, marcas el pin de RF y coloca la antena, vacía su zona, traza la
-    línea de 50 Ω, avisa de lo que puede dar problemas y te devuelve los Gerber. En el escritorio, además, la simula en tu placa. Ninguna fabricada todavía.
-
-## Capturas
-
-**Elegir antena**: al entrar, una galería de tipos agrupados por uso, con dibujo, descripción y estado.
-
-![Galería de tipos de antena](docs/capturas/galeria.png)
-
-**Diseño**: eliges tipo y banda, y el programa dimensiona la antena y avisa de sus problemas conocidos.
-
-![Pestaña Diseño con un monopolo de Sierpinski a 2,4 GHz](docs/capturas/diseno.png)
-
-**Simulación con openEMS**: S11, ROE, carta de Smith con la banda marcada, diagrama de radiación y
-diagrama 3D con la placa dentro (aquí, una Yagi de 2450 MHz: 7,2 dBi hacia los directores).
-
-![Pestaña Simulación de una Yagi de 2450 MHz](docs/capturas/simulacion.png)
-
-**Fabricar**: reglas de JLC, exportación a KiCad, Gerber y DXF, y las inscripciones de la serigrafía.
-
-![Pestaña Fabricar con las comprobaciones, la exportación y la serigrafía](docs/capturas/fabricar.png)
-
-La placa resultante (render de KiCad): cara superior y cara inferior con el logo y las inscripciones.
-
-<p align="center"><img src="docs/capturas/placa_yagi.png" alt="Placa de la Yagi: cara superior e inferior" width="640"></p>
-
-**Medir**: asistente del NanoVNA (conectar, calibrar, comprobar, medir) con la medida superpuesta a la simulación.
-
-![Pestaña Medir con el asistente del NanoVNA](docs/capturas/medir.png)
+**Se buscan medidas reales.** Si fabricas una antena y la mides, compártela con la plantilla
+[«Medida real»](../../issues/new/choose).
 
 ## Tipos de antena
+
+Hay 66 tipos, cada uno con su estado: 3 medidos y 21 validados en simulación; el resto está a medias, pendiente o no funciona. Estos son algunos:
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="antenas/miniaturas/monopolo_sierpinski.svg" alt="" width="120" height="90"><br>📏 Sierpinski</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/monopolo_koch.svg" alt="" width="120" height="90"><br>📏 Koch</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/dipolo.svg" alt="" width="120" height="90"><br>📏 Dipolo</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/yagi_boom.svg" alt="" width="120" height="90"><br>⚠️ Yagi</td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="antenas/miniaturas/ifa.svg" alt="" width="120" height="90"><br>✅ F invertida</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/mifa.svg" alt="" width="120" height="90"><br>✅ F en meandro</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/dipolo_bowtie.svg" alt="" width="120" height="90"><br>✅ Bowtie</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/panel_dipolos.svg" alt="" width="120" height="90"><br>✅ Panel</td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="antenas/miniaturas/vivaldi.svg" alt="" width="120" height="90"><br>✅ Vivaldi</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/lpda.svg" alt="" width="120" height="90"><br>✅ Log-periódica</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/parche_rectangular.svg" alt="" width="120" height="90"><br>⚠️ Parche</td>
+<td align="center" width="25%"><img src="antenas/miniaturas/espiral.svg" alt="" width="120" height="90"><br>🧪 Espiral</td>
+</tr>
+</table>
+
+📏 Medida · ✅ Validada en simulación · ⚠️ Banda incompleta · 🧪 Pendiente · ❌ No funciona
+
+<details>
+<summary><b>Ver todos los tipos y su estado</b></summary>
 
 Los datos son del mejor diseño de cada tipo. «Validada en simulación» quiere decir que openEMS la da adaptada (S11 ≤ −10 dB) en toda la
 banda y radiando; no que se haya medido. Las ganancias incluyen las pérdidas.
@@ -212,7 +259,10 @@ Opciones que cambian el tipo: «Bandas» (868 MHz y 2,4 GHz a la vez en Sierpins
 y la antena **integrada** en tu propia placa (IFA y monopolos recto, de Koch y en meandro). Fuera de la interfaz hay bancos de pruebas en `herramientas/`
 (hélice cuadrifilar con dos puertos, torniquete, IFA de tres bandas).
 
-## Sustratos
+</details>
+
+<details>
+<summary><b>Sustratos: FR4, Rogers, PTFE y flex</b></summary>
 
 | Sustrato | εr | tanδ | Grosores | Estado |
 |---|---|---|---|---|
@@ -223,7 +273,16 @@ y la antena **integrada** en tu propia placa (IFA y monopolos recto, de Koch y e
 
 Con un sustrato nuevo, pulsa «Ajustar tamaño a la frecuencia» y elige las reglas «JLC alta frecuencia y flex (0,1 mm)». Las estimaciones calibradas son de FR4.
 
+</details>
+
 ## ⚠️ Problemas conocidos
+
+- **La frecuencia real no es la simulada**: en las placas medidas el mínimo se desvía entre −0,8 % y +3,6 %.
+- **Los parches son de banda estrecha**: ninguno suelto cubre toda la banda de 2,4 GHz.
+- **Sin plano de masa, el cable forma parte de la antena** (dipolos, J-pole).
+
+<details>
+<summary><b>Lista completa</b></summary>
 
 Estos son los que afectan a varios tipos o a una opción. Los de cada tipo están en la tabla de arriba y, con más detalle, en la interfaz: salen al elegir el
 tipo y al exportar.
@@ -250,7 +309,19 @@ Los detalles de cada simulación y los errores encontrados por el camino están 
 [`docs/desarrollo/campana_18-22-12.md`](docs/desarrollo/campana_18-22-12.md) (última campaña, FR4 y PTFE) y
 [`docs/desarrollo/historial.md`](docs/desarrollo/historial.md) (diario de desarrollo).
 
-## Requisitos
+</details>
+
+## Instalación en Windows
+
+1. Descarga el ZIP de la última versión en [Releases](https://github.com/sqtactical/chirptenna/releases).
+2. Haz doble clic en **`instalar.bat`**. No pide permisos de administrador.
+3. Abre el programa con el acceso directo del escritorio o con **`iniciar.bat`**.
+
+El instalador descarga Python y openEMS de sus páginas oficiales, comprobando la firma y el SHA-256. Guía paso a paso y problemas
+frecuentes: **[INSTALAR.md](INSTALAR.md)**. Cómo usar cada pestaña, medir y ajustar la antena: **[MANUAL.md](MANUAL.md)**.
+
+<details>
+<summary><b>Requisitos</b></summary>
 
 - **Windows 10/11** de 64 bits (es donde se ha desarrollado; el código no depende de él salvo las
   rutas por defecto).
@@ -260,26 +331,40 @@ Los detalles de cada simulación y los errores encontrados por el camino están 
   Sin él se exportan el `.kicad_pcb` y el DXF, pero no los Gerber.
 - Opcional: un **NanoVNA-H** (firmware DiSlord) para medir.
 
-## Pruébalo sin instalar
+</details>
 
-**[Chirptenna web lite](https://sqtactical.github.io/chirptenna/)**: diseña la antena en el navegador y descárgala
-para **KiCad** (`.kicad_pcb`, huella, DXF y `diseno.json`). Todo se calcula en tu navegador (Python con Pyodide),
-sin enviar nada a ningún servidor. No simula ni pasa el DRC de KiCad: abre la placa en KiCad, pasa su DRC y saca
-allí los Gerber (el zip trae un LÉEME con los pasos). Para simular y medir, instala la aplicación.
+<details>
+<summary><b>Todo lo que hace, en detalle</b></summary>
 
-## Instalación
+1. Eliges el tipo de antena, la banda (433, 868, 915 ISM, 1,2 GHz radioaficionado, GPS L1, Iridium, 2,4 GHz, 5,8 GHz u otra; 433 MHz y las bandas a mano están sin simular, y a 5,8 GHz el FR4 pierde mucho) y el sustrato.
+2. El programa dimensiona la antena con fórmulas **calibradas con simulaciones anteriores** y
+   comprueba las reglas de fabricación de JLC.
+3. Opcionalmente la **simula con openEMS** y ajusta su tamaño hasta que resuena en la frecuencia
+   pedida (S11, carta de Smith, diagrama de radiación, ganancia y eficiencia).
+4. La exporta: placa de prueba de KiCad con SMA de canto o IPEX, Gerber con taladros para JLC,
+   DXF y huella para usarla dentro de otra placa. Pasa el DRC de KiCad y rotula la serigrafía con el
+   logo de Chirptenna y las inscripciones que elijas (tipo y frecuencia, resultado de la simulación,
+   licencia, fecha, texto libre…).
+5. Puede añadir **ajuste tras fabricar** sin componentes: sobrelargo con marcas de corte rotuladas
+   en MHz y tramos que se cierran con un puente de estaño (o red en π opcional).
+6. Guarda cada diseño en **Mis diseños** (`Documentos\Chirptenna\disenos`) con su simulación, su
+   exportación y sus medidas, y un **asistente del NanoVNA** te guía: calibrar en el rango de la
+   antena, comprobar, medir (también en vivo mientras cortas) y qué cortar o qué poner en la red en π,
+   con la curva medida superpuesta a la simulada.
+7. Las Yagi y el panel pueden llevar **recortes de aligerado**: ventanas sin FR4 entre el cobre y el
+   borde. Simúlalas antes de fabricar: la frecuencia sube un poco y la Yagi aligerada de 2,4 GHz deja de adaptar.
+8. **Interfaz en castellano, inglés, francés y alemán** (selector en la cabecera; también en la web lite). Los
+   idiomas son ficheros `antenas/idiomas/<código>.json`: añadir otro es traducir un fichero.
+9. **Aceleración por GPU** (experimental, tarjetas NVIDIA): con un openEMS compilado con motor GPU, las simulaciones
+   van ~10 veces más rápido. La frecuencia, el S11 y la impedancia coinciden con la CPU; la ganancia y la eficiencia
+   salen algo altas, así que confirma el diseño final en CPU. Cómo compilarlo: [`docs/GPU.md`](docs/GPU.md) (guía reconstruida, aún sin verificar desde cero).
+10. **Pone la antena en una placa ya hecha** (experimental): subes el .zip de Gerber, marcas el pin de RF y coloca la antena, vacía su zona, traza la
+    línea de 50 Ω, avisa de lo que puede dar problemas y te devuelve los Gerber. En el escritorio, además, la simula en tu placa. Ninguna fabricada todavía.
 
-**Sin saber nada de Python:** descarga el ZIP de la última versión en
-[Releases](https://github.com/sqtactical/chirptenna/releases), haz doble clic en **`instalar.bat`** y luego abre el
-programa con el acceso directo del escritorio o con **`iniciar.bat`**. El instalador descarga Python y
-openEMS de sus páginas oficiales (comprobando la firma y el SHA-256), crea el entorno e instala los
-paquetes, sin permisos de administrador. Guía paso a paso, problemas frecuentes, desinstalación e
-instalación manual: **[INSTALAR.md](INSTALAR.md)**.
+</details>
 
-**Manual de uso:** **[MANUAL.md](MANUAL.md)** (inglés: [MANUAL.en.md](MANUAL.en.md)). Cubre cada pestaña, cómo medir con el NanoVNA y cómo
-ajustar la antena fabricada (marcas de corte, puentes y **red en π**, con ejemplos y qué componentes comprar).
-
-## Uso
+<details>
+<summary><b>Línea de comandos</b></summary>
 
 **Interfaz gráfica** (http://localhost:8080):
 
@@ -321,7 +406,10 @@ cd cupon && python generar_cupon.py
 Las simulaciones son lentas: de minutos (monopolos a 2,4 GHz) a horas (arrays, o cualquier cosa a
 868 MHz con pistas finas). Se guardan en caché en `%TEMP%\antenas_sim`.
 
-## Estructura
+</details>
+
+<details>
+<summary><b>Estructura del repositorio</b></summary>
 
 | Carpeta | Contenido |
 |---|---|
@@ -337,6 +425,13 @@ Las simulaciones son lentas: de minutos (monopolos a 2,4 GHz) a horas (arrays, o
 
 `salidas/` (exportaciones), `placas/` (Gerber de terceros) y los cupones generados no están en el
 repositorio: se regeneran con el programa.
+
+</details>
+
+## Más información
+
+[Novedades](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md) · [Cómo colaborar](CONTRIBUTING.md) · [Estado real de cada antena](docs/ESTADO_REAL.md) ·
+[Aceleración por GPU](docs/GPU.md)
 
 ## Licencia
 

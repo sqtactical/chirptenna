@@ -7,6 +7,7 @@ Nota de traspaso entre sesiones: qué hay hecho, qué falta y en qué orden. Lo 
 ## Estado
 
 - **Versión publicada: v0.8.0-alpha** (23-12, pedida por el usuario): antena desde los Gerber y la revisión del 22-12. Sustituye a la 0.7.1, que no salió.
+- **README rehechos (23-12)**, castellano e inglés: portada con capturas de la web y del PC, gráfica del S11 medido y tablas largas plegadas.
 - **Simulaciones paradas por el usuario (22-12)**. En la cola queda `RF62b` y hay 14 trabajos en `%LOCALAPPDATA%\antenas\cola\aparcados` (array de parches y panel en PTFE). No relanzar sin que lo pida.
 - **Medido (22 y 28-11, 2,4 GHz, FR4, solo S11, una unidad de cada placa)**: seis antenas. Cubren la ISM el Sierpinski (+1,0 %), el dipolo con coaxial (+3,2 %) y el Koch con los puentes abiertos
   (~+6 % en el borde bajo); solo en parte la Yagi (+3,6 %, −8 dB) y el parche (−0,8 %, 21 MHz); la J-pole de Koch no adapta. La tabla, en
