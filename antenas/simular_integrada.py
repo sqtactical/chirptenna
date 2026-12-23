@@ -177,6 +177,7 @@ def diagnostico(r, s, ideal=None, ajustada=False):
 
 
 def main():
+    os.environ.setdefault('ANTENAS_BORRAR_SIM', '1')     # los campos de cada simulación ocupan 0,3–1 GB y aquí no se reutilizan
     trabajo = json.load(open(sys.argv[1], encoding='utf-8-sig'))
     salida = os.path.abspath(trabajo['salida'])          # openEMS cambia el directorio de trabajo
 

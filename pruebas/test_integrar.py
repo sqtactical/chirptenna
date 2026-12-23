@@ -80,9 +80,11 @@ def test_z0_coplanar():
 def test_todos_los_tipos_caben_y_se_releen(placa, tipo):
     r = I.calcular(placa, {'pad': PG.PIN_RF, 'tipo': tipo})
     assert r['ok'], r['diagnostico']
+    assert any(d['codigo'] == 'monopolo_placa' for d in r['diagnostico']) == (tipo not in I.A_MASA)
     if tipo not in I.A_MASA:                              # un monopolo en una ranura de la masa no radia (η 9 % simulado)
-        x0, y0, x1, y1 = r['_zona'].bounds
-        assert (x1 - x0 if r['sitio']['lado'] in 'NS' else y1 - y0) > 0.2*122.8
+        zona, rad, cont = (r['_vuelta'](g).bounds for g in (r['_zona'], r['_radiador'], placa['contorno']))
+        assert rad[0] - zona[0] > 12 or abs(zona[0] - cont[0]) < 0.01      # hueco de sobra o fin de la placa
+        assert zona[2] - rad[2] > 12 or abs(zona[2] - cont[2]) < 0.01
     fich = I.ficheros_modificados(placa, r)
     assert I.comprobar_exportado(placa, r, fich) == []
     # dentro de la zona solo queda la antena, en todas las capas

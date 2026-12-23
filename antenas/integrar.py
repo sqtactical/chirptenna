@@ -226,7 +226,8 @@ def _radiador(o, contorno, lado):
         esc = 2441.75/o['f_MHz']
         p.update(largo_brazo=round(36.225*esc, 3), separacion_toma=round(4.0*esc, 3))
     elif o['tipo'] == 'monopolo_recto':
-        p['alto'] = round(0.8*p['alto'], 3)               # en una placa de 40 × 72 mm a 2,4 GHz: 23,2 mm da 2,0 GHz y 18,5 mm, 2,46
+        # el largo bueno depende del sitio: a 2,4 GHz, 18,5 mm en una esquina y 22,2 en el centro del borde (placas de 40 mm); se arranca en medio
+        p['alto'] = round(0.87*p['alto'], 3)
     p.update({k: float(v) for k, v in (o.get('parametros') or {}).items() if k in p})
     return tipos._radiador_monopolo(o['tipo'], p)[0], p
 
@@ -263,6 +264,7 @@ def sugerir(pl, opciones, n=4):
     s = _sustrato(pl, o)
     w = ancho_linea(s.er, s.h_linea, float(o['hueco']))[0]
     llegada = box(-w/2 - 0.4, -(6.8 if o['red_pi'] else 2.5), w/2 + (1.6 if o['red_pi'] else 0.4), 0)     # último tramo de la línea
+    tramo, cabe = box(-w/2, llegada.bounds[1], w/2, 0), pl['contorno'].buffer(-BORDE + 0.01, join_style='mitre')
     estorbo = [p for i, ((c, p), r) in enumerate(zip(pl['redes'].islas, pl['redes'].red)) if r != masa and r != rf and i not in pl['planos']]
     estorbo += [p['forma'] for p in pl['pads'] if p['red'] == masa]
     estorbo += [a['forma'] for a in pl['agujeros'] if a['d'] > 0.65 or not a['metal']]
@@ -283,16 +285,17 @@ def sugerir(pl, opciones, n=4):
                 if c is None:
                     continue
                 ida, _, zona, d = c
+                if not cabe.covers(ida(tramo)):          # pegada a una esquina la línea se saldría de la placa
+                    continue
                 quita = sum(estorbo[int(i)].intersection(zona).area for i in arbol.query(zona, predicate='intersects')) if arbol else 0.0
                 feed = ida(Point(0, 0))
                 lejos = math.dist((feed.x, feed.y), (pad['x'], pad['y'])) if pad else 0.0
-                if pad and zona.buffer(2).intersects(Point(pad['x'], pad['y'])):
-                    quita += 50
+                pegado = 150 if pad and zona.buffer(2).intersects(Point(pad['x'], pad['y'])) else 0      # peor, pero no es un estorbo: puede valer
                 paso = ida(llegada)
                 choca = sum(estorbo[int(i)].intersection(paso).area for i in arbol.query(paso, predicate='intersects')) if arbol else 0.0
                 if pad and paso.buffer(0.8).intersects(Point(pad['x'], pad['y'])):
                     choca += 20
-                out.append((quita*3 + choca*5 + lejos*0.4 + d, quita, sitio))
+                out.append((quita*3 + pegado + choca*5 + lejos*0.4 + d, quita, sitio))
     out.sort(key=lambda t: t[0])
     buenos = []
     for nota, quita, s in out:
@@ -792,6 +795,10 @@ def _diagnostico_linea(pl, o, r, s, w, g, ee, eje, s_n, wn, mala, masa_fin, ref,
     if metal:
         di('aviso', 'metal_cerca', tr('Pieza metálica cerca de la antena'), tr('Hay un pad de {0:.0f} mm² a {1:.1f} mm de la zona: un portapilas, un blindaje o un conector alto la desintoniza.', metal[0]['forma'].area, r['_zona'].distance(metal[0]['forma'])),
            tr('Aleja la antena de esa pieza y simula con ella puesta.'), (metal[0]['x'], metal[0]['y']))
+    if o['tipo'] not in A_MASA:
+        di('aviso', 'monopolo_placa', tr('Un monopolo depende mucho de tu placa'),
+           tr('En simulación a 2,4 GHz, el mismo monopolo se ha movido un 20 % en frecuencia según el tamaño de la placa y el sitio, y en placas de 85 mm o más no ha cubierto la banda.'),
+           tr('Usa la F invertida, que ha cubierto la banda en todas las placas simuladas, o simula este monopolo en el programa de escritorio antes de fabricar.'))
     di('info', 'sin_simular', tr('Medidas sin simular'), tr('El largo de la antena es una estimación: con tu placa, la batería y la caja la frecuencia puede moverse más de un 10 %.'),
        tr('Simúlala en el programa de escritorio y mide la primera placa antes de fabricar más.'))
 

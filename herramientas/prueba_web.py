@@ -63,7 +63,9 @@ json.dumps(out)
 def servir(carpeta):
     manejador = functools.partial(http.server.SimpleHTTPRequestHandler, directory=carpeta)
     manejador.log_message = lambda *a, **k: None
-    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), manejador)
+    class Servidor(http.server.ThreadingHTTPServer):
+        request_queue_size = 256      # la galería pide ~70 archivos de golpe: con 5 en espera, Windows rechaza alguno
+    srv = Servidor(('127.0.0.1', 0), manejador)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f'http://127.0.0.1:{srv.server_address[1]}'
 

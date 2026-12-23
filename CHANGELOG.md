@@ -16,7 +16,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - **Diagnóstico**: qué parte de la placa da problemas, dónde está y cómo arreglarlo. Con un problema grave no exporta.
 - **Escritorio**: simulación con openEMS sobre el contorno, la masa y las vías reales, ajuste del largo y comparación con una masa perfecta. **Web**: lo mismo sin simulación.
 - Cinco antenas: F invertida, F invertida en meandro y monopolos recto, de Koch y en meandro. En la placa sintética, ajustadas por simulación, cubren la banda:
-  a 2,4 GHz la F invertida (−15,7 dB en el peor punto) y los monopolos (−12,7 a −18,1 dB), con η 94–97 %; a 868 MHz, en 80 × 110 mm, la F invertida (−13,0 dB) y la de meandro (−10,3 dB, justa).
+  a 2,4 GHz la F invertida en cuatro placas de 40 × 60 a 60 × 85 y 40 × 100 mm (−12,2 a −17,0 dB en el peor punto, η 91–94 %); a 868 MHz, en 80 × 110 mm, la F invertida (−13,0 dB) y la de meandro (−10,3 dB, justa).
+- **Los monopolos no son fiables en una placa ajena**: cubren la banda en las placas de 60 a 72 mm, no en las de 85 y 100 mm, y su frecuencia se mueve un 20 % según el sitio. El programa lo avisa y recomienda la F invertida.
 - **Límites**: ninguna placa hecha así se ha fabricado ni medido; probado entero solo con una placa sintética. La simulación no incluye componentes, batería ni caja.
 
 ### Estado real del proyecto (22-12)

@@ -19,7 +19,7 @@ Nota de traspaso entre sesiones: qué hay hecho, qué falta y en qué orden. Lo 
   compensa. Siete diseños en PTFE han pasado al programa (`tipos.DISENOS_SIMULADOS`).
 - **Exportación corregida (22-12)**: con PTFE ≥ 1,5 mm la línea de 50 Ω pisaba los pads de masa del SMA; ahora se estrecha junto al conector. El UWB coplanar no baja de 0,2 mm de hueco.
 - **Antena desde los Gerber (23-12, experimental)**: página «Ponerla en mi placa» en la web (sin simulación) y en el escritorio (con simulación y asistente de problemas). Las
-  seis placas de `placas/` se leen y ninguna tiene sitio libre: el programa lo dice y no exporta. Solo ha salido entera con la placa sintética. **Falta**: una placa real con hueco, fabricarla y medirla. Simuladas las cinco antenas a 2,4 GHz (menos la MIFA) y la IFA y la MIFA a 868 MHz en 80 × 110 mm: todas cubren la banda tras ajustarlas.
+  seis placas de `placas/` se leen y ninguna tiene sitio libre: el programa lo dice y no exporta. Solo ha salido entera con la placa sintética. **Falta**: una placa real con hueco, fabricarla y medirla. En simulación, la IFA cubre la banda en las cinco placas probadas (cuatro a 2,4 GHz y una a 868 MHz) y la MIFA a 868 MHz va justa; los monopolos fallan en placas de 85 mm o más (avisado en la interfaz). La MIFA a 2,4 GHz no se ha simulado en una placa ajena.
 - **Integración (fase 3)**: hecha casi toda en parte; falta probarla con una placa real del usuario y en KiCad con interfaz.
 - **Chirptenna Wire** y **Chirptenna VNA** son repositorios aparte; no se desarrollan aquí.
 
