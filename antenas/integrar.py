@@ -225,6 +225,8 @@ def _radiador(o, contorno, lado):
         # la fórmula se queda en la mitad del brazo (no cuenta el acoplo entre tramos): se escala el diseño simulado de 2,4 GHz
         esc = 2441.75/o['f_MHz']
         p.update(largo_brazo=round(36.225*esc, 3), separacion_toma=round(4.0*esc, 3))
+    elif o['tipo'] == 'monopolo_recto':
+        p['alto'] = round(0.8*p['alto'], 3)               # en una placa de 40 × 72 mm a 2,4 GHz: 23,2 mm da 2,0 GHz y 18,5 mm, 2,46
     p.update({k: float(v) for k, v in (o.get('parametros') or {}).items() if k in p})
     return tipos._radiador_monopolo(o['tipo'], p)[0], p
 
@@ -240,12 +242,14 @@ def _colocar(pl, o, rad, sitio):
     for d in np.arange(BORDE, max(BORDE + 0.1, 0.35*fondo), 0.5):
         ida, vuelta = _a_placa(sitio, b - d - alto_rad)
         if dentro.covers(ida(solo).buffer(-0.01)):
-            m = max(2.0, lambda0_mm(o['f_MHz']*1e6)/60)
+            # un monopolo tiene que asomar de la masa: metido en una ranura de 6 mm no radia (simulado: η 9 %, S11 −0,5 dB)
+            l0 = lambda0_mm(o['f_MHz']*1e6)
+            m, tira = (max(2.0, l0/60), 3.0) if o['tipo'] in A_MASA else (l0/8, l0/10)
             rx0, rx1 = min(rad.bounds[0], -1.0) - m, max(rad.bounds[2], 1.0) + m
             cont = vuelta(pl['contorno'])
             zona = box(rx0, 0, rx1, 1e3).intersection(cont)
             for resto in _piezas(box(-1e3, 0, 1e3, 1e3).intersection(cont).difference(zona)):
-                if resto.bounds[2] - resto.bounds[0] < 3.0:      # una tira de masa estrecha junto a la antena solo estorba
+                if resto.bounds[2] - resto.bounds[0] < tira:      # una tira de masa estrecha junto a la antena solo estorba
                     zona = zona.union(resto)
             return ida, vuelta, ida(zona.buffer(0)), float(d)
     return None

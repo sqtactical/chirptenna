@@ -6,8 +6,7 @@ Nota de traspaso entre sesiones: qué hay hecho, qué falta y en qué orden. Lo 
 
 ## Estado
 
-- **Versión publicada: v0.7.0-alpha** (10-12). La revisión del 22-12 está en `main` de GitHub, sin versión nueva: la 0.7.1 está **en espera por decisión del usuario** (primero, seguir optimizando
-  antenas) y la web publicada sigue siendo la de la 0.7.0. No hacer push ni sacar versión sin que lo pida.
+- **Versión publicada: v0.8.0-alpha** (23-12, pedida por el usuario): antena desde los Gerber y la revisión del 22-12. Sustituye a la 0.7.1, que no salió.
 - **Simulaciones paradas por el usuario (22-12)**. En la cola queda `RF62b` y hay 14 trabajos en `%LOCALAPPDATA%\antenas\cola\aparcados` (array de parches y panel en PTFE). No relanzar sin que lo pida.
 - **Medido (22 y 28-11, 2,4 GHz, FR4, solo S11, una unidad de cada placa)**: seis antenas. Cubren la ISM el Sierpinski (+1,0 %), el dipolo con coaxial (+3,2 %) y el Koch con los puentes abiertos
   (~+6 % en el borde bajo); solo en parte la Yagi (+3,6 %, −8 dB) y el parche (−0,8 %, 21 MHz); la J-pole de Koch no adapta. La tabla, en
@@ -19,14 +18,14 @@ Nota de traspaso entre sesiones: qué hay hecho, qué falta y en qué orden. Lo 
 - **Campaña del 13 al 22-12** ([`campana_18-22-12.md`](docs/desarrollo/campana_18-22-12.md)): el PTFE sube la η de los parches de ~50 a ~90 % y la ganancia de ~3 a ~7 dBi, pero no ensancha la banda; en arrays sí
   compensa. Siete diseños en PTFE han pasado al programa (`tipos.DISENOS_SIMULADOS`).
 - **Exportación corregida (22-12)**: con PTFE ≥ 1,5 mm la línea de 50 Ω pisaba los pads de masa del SMA; ahora se estrecha junto al conector. El UWB coplanar no baja de 0,2 mm de hueco.
-- **Antena desde los Gerber (23-12, experimental, sin commit ni publicar)**: página «Ponerla en mi placa» en la web (sin simulación) y en el escritorio (con simulación y asistente de problemas). Las
-  seis placas de `placas/` se leen y ninguna tiene sitio libre: el programa lo dice y no exporta. Solo ha salido entera con la placa sintética. **Falta**: una placa real con hueco, fabricarla y medirla. A 868 MHz la MIFA arranca aún un 25 % alta (1090 MHz con brazo de 102 mm, una simulación) y no cabe en 40 × 60 mm: calibrarla con una placa mayor.
+- **Antena desde los Gerber (23-12, experimental)**: página «Ponerla en mi placa» en la web (sin simulación) y en el escritorio (con simulación y asistente de problemas). Las
+  seis placas de `placas/` se leen y ninguna tiene sitio libre: el programa lo dice y no exporta. Solo ha salido entera con la placa sintética. **Falta**: una placa real con hueco, fabricarla y medirla. Simuladas las cinco antenas a 2,4 GHz (menos la MIFA) y la IFA y la MIFA a 868 MHz en 80 × 110 mm: todas cubren la banda tras ajustarlas.
 - **Integración (fase 3)**: hecha casi toda en parte; falta probarla con una placa real del usuario y en KiCad con interfaz.
 - **Chirptenna Wire** y **Chirptenna VNA** son repositorios aparte; no se desarrollan aquí.
 
 ## Siguientes pasos
 
-1. **Decide el usuario**: cuándo sacar la 0.7.1 y publicar la web. Dependencias: docutils actualizado el 22-12; orjson 3.13.0 (un aviso crítico) y pillow 13.0.0 no tenían versión corregida ese día: mirarlo antes de la release.
+1. **Dependencias**: orjson 3.13.0 (un aviso crítico) y pillow 13.0.0 seguían sin versión corregida el 23-12: mirarlo antes de la próxima release.
 2. **Medir mejor lo que ya hay** (con el usuario delante; es lo que más aporta): segunda unidad de cada placa, y la Yagi y la J-pole de Koch con ferrita y otro cable. Separa el diseño de la soldadura y del cable.
 3. **Segundo pedido** (ROADMAP, fase 2): 868 MHz (monopolo o Koch, IFA, dipolo), LPDA o bigotes, la J-pole de Koch optimizada (it. 2 o 3; cotas en `placas_pedidas_2G4.md`) y, si se quiere validar el PTFE, el array
    superdirectivo o el parche con parásito.

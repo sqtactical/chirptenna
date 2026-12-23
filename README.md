@@ -6,7 +6,7 @@
 
 *[English version](README.en.md)*
 
-> **Estado: alpha (v0.7.0-alpha).** Casi todo está validado solo en simulación. Se han fabricado y medido **seis antenas de
+> **Estado: alpha (v0.8.0-alpha).** Casi todo está validado solo en simulación. Se han fabricado y medido **seis antenas de
 > 2,4 GHz**: tres adaptan en toda la banda (Sierpinski, Koch y dipolo), dos solo en parte (Yagi y parche) y una no adapta (J-pole de
 > Koch); ver [Qué está medido](#qué-está-medido). Trátalo como un proyecto en desarrollo.
 > **Se buscan medidas reales**: si fabricas una antena y la mides, compártela con

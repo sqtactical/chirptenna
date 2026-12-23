@@ -5,7 +5,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
-*English summary: honest status review. Every type now has one of five states (measured, validated in simulation, incomplete band, pending, does not work), checked against the simulation data and the six boards measured in November; the README tables are generated from the code. Several figures published in 0.7.0 as gain were directivity and have been corrected. Seven designs on 1.52 mm PTFE added. The 50 Ω line no longer touches the SMA ground pads on thick PTFE.*
+## [0.8.0-alpha] · 2026-12-23
+
+*English summary (0.8.0-alpha): put an antenna on a finished board from its Gerber files (experimental): upload the .zip, click the RF pin, and get the Gerbers back with the antenna, its clearance and a 50 Ω line; the desktop version also simulates it on your board and lists what may cause trouble and how to fix it. No board made this way has been built or measured. Also an honest status review. Every type now has one of five states (measured, validated in simulation, incomplete band, pending, does not work), checked against the simulation data and the six boards measured in November; the README tables are generated from the code. Several figures published in 0.7.0 as gain were directivity and have been corrected. Seven designs on 1.52 mm PTFE added. The 50 Ω line no longer touches the SMA ground pads on thick PTFE.*
+
+### Antena en una placa ya hecha, desde sus Gerber (experimental)
+
+- Se sube el .zip de Gerber, se marca el pin de RF y el programa coloca la antena, vacía su zona en todas las capas, traza la línea coplanar de 50 Ω con sus vías (y red en π opcional) y devuelve los Gerber,
+  un DXF y un LÉEME. Se puede mover la antena y arrastrar la línea. El original no se modifica y nada sale del ordenador.
+- **Diagnóstico**: qué parte de la placa da problemas, dónde está y cómo arreglarlo. Con un problema grave no exporta.
+- **Escritorio**: simulación con openEMS sobre el contorno, la masa y las vías reales, ajuste del largo y comparación con una masa perfecta. **Web**: lo mismo sin simulación.
+- Cinco antenas: F invertida, F invertida en meandro y monopolos recto, de Koch y en meandro. En la placa sintética, ajustadas por simulación, cubren la banda:
+  a 2,4 GHz la F invertida (−15,7 dB en el peor punto) y los monopolos (−12,7 a −18,1 dB), con η 94–97 %; a 868 MHz, en 80 × 110 mm, la F invertida (−13,0 dB) y la de meandro (−10,3 dB, justa).
+- **Límites**: ninguna placa hecha así se ha fabricado ni medido; probado entero solo con una placa sintética. La simulación no incluye componentes, batería ni caja.
 
 ### Estado real del proyecto (22-12)
 

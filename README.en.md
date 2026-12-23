@@ -6,7 +6,7 @@
 
 *[Versión en castellano](README.md)*
 
-> **Status: alpha (v0.7.0-alpha).** Almost everything is validated in simulation only. **Six 2.4 GHz antennas** have been built and
+> **Status: alpha (v0.8.0-alpha).** Almost everything is validated in simulation only. **Six 2.4 GHz antennas** have been built and
 > measured: three match over the whole band (Sierpinski, Koch and dipole), two only over part of it (Yagi and patch) and one does not
 > match (Koch J-pole); see [What has been measured](#what-has-been-measured). Treat it as a work in progress.
 > **Real measurements wanted**: if you build an antenna and measure it, share it with

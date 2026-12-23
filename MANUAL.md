@@ -726,6 +726,10 @@ versión web, sin simulación. Ninguna placa hecha así se ha fabricado ni medid
 7. **Descarga** el .zip: Gerber modificados, taladros nuevos, `LEEME.txt` y `antena.dxf` para pasar el cambio a tu diseño. Míralo en un visor de
    Gerber antes de pedirlo. El original no cambia.
 
+Sitio que piden, según las simulaciones con una placa sintética: a 2,4 GHz caben en 40 × 60 mm; los monopolos necesitan el borde **entero** libre
+(a unos 15 mm a cada lado), porque metidos en una ranura de la masa no radian. A **868 MHz** cuenta con unos 80 × 110 mm: en 40 × 60 mm la F invertida en
+meandro se fue a 1090 MHz.
+
 Límites: hace falta una placa de 2 capas o más con masa en la cara opuesta; no lee paneles ni planos en negativo; y en una placa llena de
 componentes lo normal es que no haya sitio y el programa lo diga: la antena necesita un borde libre.
 

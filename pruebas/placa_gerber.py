@@ -52,8 +52,9 @@ def _fichero(regiones=(), pads=(), pistas=(), vias=(), negativos=(), nombres=Tru
     return '\n'.join(out + ['M02*', ''])
 
 
-def ficheros(capas=2, nombres=True, vias_masa=None):
-    placa = box(0.5, 0.5, ANCHO - 0.5, ALTO - 0.5)
+def ficheros(capas=2, nombres=True, vias_masa=None, alto=None):
+    alto = alto or ALTO
+    placa = box(0.5, 0.5, ANCHO - 0.5, alto - 0.5)
     vias = vias_masa if vias_masa is not None else [(x, y) for x in range(4, 40, 8) for y in range(16, 60, 7)
                                                     if all(LineString(p).distance(Point(x, y)) > 1.2 for _, p in PISTAS_SUP + PISTAS_INF)
                                                     and all(abs(x - a) > 1.6 or abs(y - b) > 1.8 for _, a, b in PADS)]
@@ -71,7 +72,7 @@ def ficheros(capas=2, nombres=True, vias_masa=None):
         f['p-In1_Cu.g1'] = _fichero([placa], vias=vias, negativos=trozos(unary_union(viasirq + npth)))
         # plano de 3V3: las vías de masa lo atraviesan con su hueco
         f['p-In2_Cu.g2'] = _fichero([placa], negativos=trozos(unary_union(viasirq + npth + [Point(v).buffer(0.5) for v in vias])))
-    e = ['%FSLAX35Y35*%', '%MOMM*%', '%ADD10C,0.1*%', 'G01*', 'D10*', 'X0Y0D02*'] + [f'X{_num(x)}Y{_num(y)}D01*' for x, y in ((ANCHO, 0), (ANCHO, ALTO), (0, ALTO), (0, 0))]
+    e = ['%FSLAX35Y35*%', '%MOMM*%', '%ADD10C,0.1*%', 'G01*', 'D10*', 'X0Y0D02*'] + [f'X{_num(x)}Y{_num(y)}D01*' for x, y in ((ANCHO, 0), (ANCHO, alto), (0, alto), (0, 0))]
     f['p-Edge_Cuts.gm1'] = '\n'.join(e + ['M02*', ''])
     todas = vias + VIAS_IRQ
     f['p-PTH.drl'] = '\n'.join(['M48', '; #@! TF.FileFunction,Plated,1,2,PTH', 'FMAT,2', 'METRIC', 'T1C0.300', '%', 'G90', 'G05', 'T1'] + [f'X{x:.3f}Y{y:.3f}' for x, y in todas] + ['M30', ''])

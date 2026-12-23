@@ -34,7 +34,7 @@ VARIANTES = [('monopolo_recto', {'conector': 3}), ('ifa', {'conector': 3, 'ajust
 # Antenas integradas en una placa (F3.1): (tipo, frecuencia en MHz, opciones). Cada una solo en su banda, con la placa que le cabe
 INTEGRADAS = [('ifa', 2441.75, {'integrada': 1, 'placa_x': 30, 'placa_y': 50}),
               ('monopolo_meandro', 2441.75, {'integrada': 1, 'placa_x': 30, 'placa_y': 50}),
-              ('monopolo_meandro', 866.5, {'integrada': 1, 'placa_x': 40, 'placa_y': 80}),
+              ('monopolo_meandro', 866.5, {'integrada': 1, 'placa_x': 40, 'placa_y': 95}),
               ('ifa', 866.5, {'integrada': 1, 'placa_x': 80, 'placa_y': 120, 'posicion': 1})]   # a 868 MHz la IFA no cabe en 40 × 80
 
 
