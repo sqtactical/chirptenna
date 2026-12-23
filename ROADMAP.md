@@ -124,6 +124,8 @@ diseñar la antena **dentro** de otra placa.
   porque la masa está a 0,2 mm. Imprescindible para placas de producto.
 - [x] (12-11, F3.7; carcasa 3D con tornillos el 21-11) **Entorno**: bloques dieléctricos y metálicos en la simulación (carcasa de plástico, batería, pantalla,
   blindaje, mano). Aviso de cuánto se desplaza la frecuencia con cada uno.
+- [ ] (23-12, hecho en programa; falta fabricar y medir una) **Poner la antena desde los Gerber** de una placa ya hecha, con línea de 50 Ω, asistente de problemas y, en el
+  escritorio, simulación en la placa real.
 - [x] (12-11, F3.10; capítulo 14 del manual) **Reglas de integración** en `consejos`: distancia mínima a la batería y a los blindajes, masa bajo el
   radiador, cosido de vías, por dónde no pasar pistas.
 - [ ] **Antenas chip y cerámicas**: tipo nuevo con la huella, la zona libre y la red recomendada por el fabricante

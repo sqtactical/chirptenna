@@ -171,3 +171,63 @@ table.info td:last-child { text-align: right; font-weight: 500; }
   .cabecera { flex-wrap: wrap; }
   .barra-diseno label, .barra-diseno label.ancho, .barra-diseno .selector { width: 100%; }
 }
+
+/* ---- integrar.html: antena en una placa ajena ---- */
+.integrar { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+#subir { max-width: 760px; margin: 0 auto; }
+.soltar { display: flex; align-items: center; justify-content: center; min-height: 140px; margin: 1rem 0; padding: 1rem; text-align: center;
+  border: 2px dashed var(--borde); border-radius: 12px; cursor: pointer; font-weight: 600; }
+.soltar.encima, .soltar:hover, .soltar:focus-within { border-color: var(--primario); color: var(--primario); }
+.soltar.ocupado { opacity: .5; pointer-events: none; }
+.integrar .error { color: var(--error); }
+.integrar-cols { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1rem; align-items: start; }
+.fila-titulo { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.fila-titulo h2 { overflow-wrap: anywhere; }
+.integrar .fila-titulo button { width: auto; flex: none; }
+.cabecera .selector-idioma { width: auto; }
+.fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.integrar .fila-2[hidden], .integrar-cols[hidden] { display: none; }
+.integrar .botonera { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; align-items: center; }
+.integrar .botonera button { width: auto; margin: 0; }
+.integrar .botonera .activo { background: var(--primario); color: var(--primario-txt); border-color: var(--primario); }
+.integrar .casilla { display: flex; flex-direction: row; align-items: flex-start; gap: .5rem; margin: .5rem 0; font-size: .9rem; }
+.integrar .casilla input { width: auto; margin-top: .2rem; }
+.vista-placa { height: min(72vh, 760px); }
+.svg-placa { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.svg-placa path { fill-rule: evenodd; }
+.svg-placa .pcb { fill: #1f4a3a; }
+.svg-placa .masa { fill: #8fa9a0; opacity: .55; }
+.svg-placa .pista { fill: #d9a441; }
+.svg-placa .pad { fill: #e9edf0; }
+.svg-placa .capa { opacity: .22; }
+.svg-placa .int { display: none; }
+.svg-placa:not(.ver-inf) .sup, .svg-placa.ver-inf .inf { opacity: 1; }
+.svg-placa .taladro { fill: #0c1512; }
+.svg-placa .nuevo { pointer-events: none; }
+.svg-placa .zona { fill: #ffd54f; opacity: .28; }
+.svg-placa .borrado { fill: #1f4a3a; }
+.svg-placa .masa-nueva { fill: #4db6ac; opacity: .8; }
+.svg-placa .linea, .svg-placa .radiador { fill: #ff8a3d; }
+.svg-placa .pad-nuevo { fill: #e9edf0; }
+.svg-placa .via { fill: #0c1512; }
+.svg-placa .pin { fill: none; stroke: #ff4081; stroke-width: calc(var(--px, .1) * 3); }
+.svg-placa .eje { fill: none; stroke: #fff; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.svg-placa .punto, .svg-placa .medio { r: calc(var(--px, .1) * 7); fill: #fff; stroke: #1565c0; stroke-width: calc(var(--px, .1) * 2); cursor: grab; }
+.svg-placa .medio { r: calc(var(--px, .1) * 4.5); opacity: .7; }
+.svg-placa .marca { r: calc(var(--px, .1) * 12); fill: none; stroke-width: calc(var(--px, .1) * 2.5); stroke: #ffb74d; pointer-events: none; }
+.svg-placa .marca.n-grave { stroke: #ff5252; }
+.diagnostico { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.diagnostico li { display: grid; gap: .15rem; padding-left: 1.9rem; position: relative; font-size: .92rem; }
+.diagnostico li::before { content: attr(data-icono); position: absolute; left: 0; }
+.diagnostico .solucion { color: var(--info); }
+.enlace { justify-self: start; width: auto; padding: 0; margin: 0; border: 0; background: none; color: var(--primario); text-decoration: underline; cursor: pointer; font-size: .85rem; }
+.grafica { width: 100%; max-width: 620px; font-size: 11px; }
+.grafica text { fill: var(--sec); }
+.g-reja { stroke: var(--borde); }
+.g-banda { fill: var(--primario); opacity: .15; }
+.g-curva, .g-ideal { fill: none; stroke: var(--primario); stroke-width: 2; }
+.g-ideal { stroke: var(--sec); stroke-dasharray: 5 4; }
+.ley { margin-right: 1rem; }
+.ley::before { content: ''; display: inline-block; width: 1.4rem; border-top: 2px solid var(--primario); vertical-align: middle; margin-right: .4rem; }
+.ley-ideal::before { border-top: 2px dashed var(--sec); }
+@media (max-width: 900px) { .integrar-cols { grid-template-columns: minmax(0, 1fr); } .integrar-cols .col-der { order: -1; } .vista-placa { height: 60vh; } }

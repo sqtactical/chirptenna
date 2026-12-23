@@ -12,8 +12,10 @@ import sys
 import time
 import socket
 import argparse
+import json
 import tempfile
 import subprocess
+import urllib.error
 import urllib.request
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,6 +37,38 @@ def pedir(url, intentos=1, espera=1.0):
             ultimo = ex
             time.sleep(espera)
     return None, str(ultimo)
+
+
+def probar_integrar(base):
+    """La página «Antena en tu placa»: archivos, y cargar, calcular y exportar una placa sintética por su API. Devuelve los fallos."""
+    sys.path.insert(0, RAIZ)
+    from pruebas import placa_gerber as pg
+    fallos = []
+    for ruta in ('', 'integrar.js', 'estilos.css', 'logo.png', 'idiomas/idiomas.json', 'idiomas/de.json'):
+        if pedir(f'{base}/integrar/{ruta}')[0] != 200:
+            fallos.append(f'integrar/{ruta}: no responde')
+
+    def api(fn, datos, cabecera='1'):
+        q = urllib.request.Request(f'{base}/integrar/api/integrar/{fn}', datos, {'X-Chirptenna': cabecera}, method='POST')
+        with urllib.request.urlopen(q, timeout=120) as r:
+            return r.read()
+    try:
+        placa = json.loads(api('cargar', pg.zip_de(pg.ficheros(2))))
+        e = {'id': placa['id'], 'opciones': {'pad': pg.PIN_RF}, 'nombre': 'p'}
+        if not json.loads(api('calcular', json.dumps(e).encode()))['ok']:
+            fallos.append('integrar: la placa de prueba no sale bien')
+        if api('exportar', json.dumps(e).encode())[:2] != b'PK':
+            fallos.append('integrar: no exporta el .zip')
+    except Exception as ex:
+        fallos.append(f'integrar: {type(ex).__name__}: {ex}')
+    try:
+        api('calcular', b'{}', '')
+        fallos.append('integrar: acepta peticiones sin la cabecera')
+    except urllib.error.HTTPError as ex:
+        if ex.code != 403:
+            fallos.append(f'integrar: sin cabecera da {ex.code}')
+    print(f"  {'MAL' if fallos else 'OK '} integrar (Gerber)")
+    return fallos
 
 
 def main():
@@ -70,6 +104,7 @@ def main():
                         print(f"  {'OK ' if ok else 'MAL'} {pestana:11s} idioma {idioma:4s} HTTP {estado}")
                         if not ok:
                             fallos.append(f'{pestana}/{idioma}: HTTP {estado}')
+                fallos += probar_integrar(base)
             if proc.poll() is not None:
                 fallos.append(f'el servidor se ha cerrado (código {proc.returncode})')
         finally:

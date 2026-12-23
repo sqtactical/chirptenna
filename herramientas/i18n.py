@@ -74,15 +74,20 @@ def textos_de_fichero(ruta, todos):
 
 
 def textos_web():
-    """Textos de la web lite: T('…') y N_('…') de web/app.js y los elementos con data-t de web/index.html."""
+    """Textos de la web lite: T('…') y N_('…') de los .js y los elementos con data-t de los .html."""
     out = set()
-    ruta_js = os.path.join(RAIZ, 'web', 'app.js')
+    for pagina, guion in (('index.html', 'app.js'), ('integrar.html', 'integrar.js')):
+        out |= _textos_pagina(os.path.join(RAIZ, 'web', guion), os.path.join(RAIZ, 'web', pagina))
+    return out
+
+
+def _textos_pagina(ruta_js, ruta_html):
+    out = set()
     if os.path.exists(ruta_js):
         js = open(ruta_js, encoding='utf-8').read()
         for m in re.finditer(r"\b(?:T|N_)\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", js):
             s = m.group(1) if m.group(1) is not None else m.group(2)
             out.add(s.replace("\\'", "'").replace('\\"', '"').replace('\\n', '\n').replace('\\\\', '\\'))
-    ruta_html = os.path.join(RAIZ, 'web', 'index.html')
     if os.path.exists(ruta_html):
         html = open(ruta_html, encoding='utf-8').read()
         attrs = r"((?:[^>'\"]|\"[^\"]*\"|'[^']*')*)"

@@ -66,6 +66,9 @@ simulación 3D y 4,9–5,0 con fórmulas; el programa usa 4,5. El detalle está 
    van ~10 veces más rápido. La frecuencia, el S11 y la impedancia coinciden con la CPU; la ganancia y la eficiencia
    salen algo altas, así que confirma el diseño final en CPU. Cómo compilarlo: [`docs/GPU.md`](docs/GPU.md) (guía reconstruida, aún sin verificar desde cero).
 
+10. **Pone la antena en una placa ya hecha** (experimental): subes el .zip de Gerber, marcas el pin de RF y coloca la antena, vacía su zona, traza la
+    línea de 50 Ω, avisa de lo que puede dar problemas y te devuelve los Gerber. En el escritorio, además, la simula en tu placa. Ninguna fabricada todavía.
+
 ## Capturas
 
 **Elegir antena**: al entrar, una galería de tipos agrupados por uso, con dibujo, descripción y estado.

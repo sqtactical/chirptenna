@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es" data-modo="web">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chirptenna · Antena en tu placa</title>
+  <meta name="description" content="Sube los Gerber de tu placa, marca el pin de RF y pon una antena impresa con su línea de 50 Ω.">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <a href="./" id="volver"><img src="logo.png" alt="Chirptenna" class="logo"></a>
+    <div class="marca"><strong>Chirptenna</strong> <span class="etiqueta" data-t>experimental</span></div>
+    <span class="hueco"></span>
+    <select id="idioma" class="selector-idioma" aria-label="Idioma"></select>
+    <button id="btn-tema" class="boton-icono" title="Tema claro/oscuro" aria-label="Cambiar tema">◐</button>
+  </header>
+
+  <div id="carga" class="carga">
+    <div class="carga-texto" id="carga-texto" data-t>Cargando…</div>
+    <div class="barra"><div id="carga-barra"></div></div>
+  </div>
+
+  <main class="integrar">
+    <section class="tarjeta" id="subir">
+      <h1 data-t>Pon una antena en tu placa</h1>
+      <p data-t>Sube el .zip de Gerber y taladros que mandarías al fabricante, pincha en el pin de RF y el programa coloca la antena, vacía su zona y traza la línea de 50 Ω.</p>
+      <label class="soltar" id="soltar">
+        <span data-t>Elige el .zip de Gerber o suéltalo aquí</span>
+        <input id="archivo" type="file" accept=".zip,application/zip" hidden>
+      </label>
+      <p class="sec pequeno" id="privacidad"></p>
+      <p class="aviso pequeno" data-t>Función experimental: ninguna placa hecha con ella se ha fabricado ni medido todavía. Revisa el resultado en un visor de Gerber antes de pedirlo.</p>
+      <p class="error pequeno" id="error-subir" role="alert"></p>
+    </section>
+
+    <div id="trabajo" class="integrar-cols" hidden>
+      <div class="col-izq">
+        <section class="tarjeta">
+          <div class="fila-titulo"><h2 id="nombre-placa"></h2><button id="btn-otra" class="secundario pequeno" data-t>Otra placa</button></div>
+          <p class="sec pequeno" id="datos-placa"></p>
+          <label><span data-t>Banda de uso</span><select id="banda"></select></label>
+          <div class="fila-2" id="banda-otra" hidden>
+            <label><span data-t>Centro [MHz]</span><input id="f" type="number" step="0.01" min="300" max="6000"></label>
+            <label><span data-t>Ancho [MHz]</span><input id="bw" type="number" step="0.01" min="0.05" max="1000"></label>
+          </div>
+          <label><span data-t>Sustrato</span><select id="sustrato"></select></label>
+          <label id="caja-href"><span data-t>Dieléctrico entre la línea y su masa [mm]</span><input id="h_ref" type="number" step="0.01" min="0.05" max="1.6"></label>
+          <label><span data-t>Antena</span><select id="tipo"></select></label>
+        </section>
+        <section class="tarjeta">
+          <h2 data-t>Pin y colocación</h2>
+          <p class="pequeno" id="estado-pin"></p>
+          <div id="candidatos" class="botonera"></div>
+          <div class="botonera modos" role="group">
+            <button data-modo-clic="pin" class="secundario" data-t>Marcar pin de RF</button>
+            <button data-modo-clic="antena" class="secundario" data-t>Mover antena</button>
+            <button data-modo-clic="masa" class="secundario" data-t>Indicar la masa</button>
+          </div>
+          <div class="botonera">
+            <button id="btn-auto" class="secundario" data-t>Buscar el mejor sitio</button>
+            <button id="btn-espejo" class="secundario" data-t>Voltear</button>
+            <button id="btn-ruta" class="secundario" data-t>Rehacer la línea</button>
+          </div>
+          <label class="casilla"><input type="checkbox" id="red_pi"> <span data-t>Hueco para red en π (recomendado: permite corregirla después de medir)</span></label>
+          <label class="casilla"><input type="checkbox" id="borrar_rf"> <span data-t>Quitar el cobre antiguo de RF (la antena o la pista que ya salía de ese pin)</span></label>
+          <details class="avanzados">
+            <summary data-t>Ajustes avanzados</summary>
+            <label><span data-t>Hueco a los lados de la línea [mm]</span><input id="hueco" type="number" step="0.05" min="0.12" max="0.5"></label>
+            <div id="medidas"></div>
+            <p class="sec pequeno" data-t>Deja las medidas vacías para que las calcule el programa.</p>
+          </details>
+        </section>
+      </div>
+
+      <div class="col-der">
+        <section class="tarjeta">
+          <div class="botonera capas" role="group">
+            <button data-cara="T" class="secundario" data-t>Cara superior</button>
+            <button data-cara="B" class="secundario" data-t>Cara inferior</button>
+            <span class="hueco"></span>
+            <span id="calculando" class="sec pequeno" hidden data-t>Calculando…</span>
+          </div>
+          <div id="vista" class="vista vista-placa" aria-label="Vista de la placa"></div>
+          <p class="sec pequeno" id="pista"></p>
+          <p class="sec pequeno" id="medidas-linea"></p>
+        </section>
+        <section class="tarjeta">
+          <h2 data-t>Asistente: qué puede dar problemas</h2>
+          <ul id="diagnostico" class="diagnostico"></ul>
+        </section>
+        <section class="tarjeta" id="tarjeta-sim" hidden>
+          <h2 data-t>Simular en tu placa (openEMS)</h2>
+          <p class="sec pequeno" data-t>Usa el contorno, la masa y las vías reales. No incluye componentes, batería ni caja. De 1 a 10 minutos por simulación, según el tamaño y si hay GPU.</p>
+          <label class="casilla"><input type="checkbox" id="sim-ajustar" checked> <span data-t>Ajustar la medida de la antena hasta que resuene en la banda (hasta 4 simulaciones)</span></label>
+          <label class="casilla"><input type="checkbox" id="sim-comparar" checked> <span data-t>Comparar con una masa perfecta, para saber si el problema es la placa (1 más)</span></label>
+          <label class="casilla"><input type="checkbox" id="sim-rapida"> <span data-t>Malla rápida (menos precisa)</span></label>
+          <div class="botonera"><button id="btn-simular" class="primario-compacto" data-t>Simular</button><button id="btn-parar" class="secundario" data-t hidden>Parar</button></div>
+          <pre id="sim-log" class="seri-vista" hidden></pre>
+          <div id="sim-res"></div>
+        </section>
+        <section class="tarjeta exportar">
+          <h2 data-t>Descargar</h2>
+          <p class="sec pequeno" data-t>Un .zip con tus Gerber modificados, listos para el fabricante, un LÉEME y un DXF con el cobre nuevo para copiarlo en tu diseño. Tu archivo original no cambia.</p>
+          <button id="btn-exportar" class="exito" data-t>Descargar Gerber con la antena</button>
+          <p id="estado-exportar" class="pequeno" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="aviso" class="toast" role="status" hidden></div>
+  <script src="integrar.js"></script>
+</body>
+</html>

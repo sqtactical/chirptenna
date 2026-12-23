@@ -16,7 +16,7 @@ import importlib.util
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Módulos del núcleo que usa la web (si un tipo nuevo necesita otro módulo, añadirlo aquí)
 NUCLEO = ['__init__', 'arrays_fase', 'ajuste', 'ancho_banda', 'bibanda', 'bucle', 'conector', 'consejos', 'dipolos', 'directivas', 'exportar',
-          'fabricacion', 'geometria', 'guia', 'i18n', 'importar_kicad', 'integracion', 'jpole', 'logo', 'materiales', 'modelo', 'parches_directos', 'planares', 'pose', 'presentacion', 'problemas', 'rfid',
+          'fabricacion', 'geometria', 'gerber', 'guia', 'i18n', 'importar_kicad', 'integracion', 'integrar', 'integrar_api', 'jpole', 'logo', 'materiales', 'modelo', 'parches_directos', 'planares', 'pose', 'presentacion', 'problemas', 'rfid',
           'robusto', 'sexp', 'tipos', 'tipos_base', 'tridimensional', 'web_api']
 DATOS = ['calibracion_estimaciones.json', 'logo_texto.json']
 # Lo que el núcleo no puede importar en el navegador
@@ -27,6 +27,7 @@ def comprobar_nucleo():
     """Falla si algún módulo del núcleo importa (al cargarse) algo que no existe en el navegador."""
     sys.path.insert(0, RAIZ)
     antes = set(sys.modules)
+    import antenas.integrar_api  # noqa: F401
     import antenas.web_api  # noqa: F401
     nuevos = set(sys.modules) - antes
     malos = sorted({m.split('.')[0] for m in nuevos} & set(PROHIBIDOS))

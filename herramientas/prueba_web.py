@@ -68,6 +68,28 @@ def servir(carpeta):
     return srv, f'http://127.0.0.1:{srv.server_address[1]}'
 
 
+def probar_integrar(nav, origen):
+    """«Antena en tu placa» en el navegador: sube una placa sintética, espera el resultado y descarga el .zip. Devuelve los fallos."""
+    from pruebas import placa_gerber as pg
+    ctx = nav.new_context(accept_downloads=True)
+    pag = ctx.new_page()
+    errores = []
+    pag.on('console', lambda m: errores.append(m.text) if m.type == 'error' else None)
+    try:
+        pag.goto(origen + '/integrar.html?idioma=es')
+        pag.set_input_files('#archivo', {'name': 'placa.zip', 'mimeType': 'application/zip', 'buffer': pg.zip_de(pg.ficheros(2))})
+        pag.wait_for_function("document.querySelector('#vista .radiador') && !document.getElementById('btn-exportar').disabled", timeout=180_000)
+        with pag.expect_download(timeout=90_000) as d:
+            pag.click('#btn-exportar')
+        if d.value.suggested_filename != 'placa_chirptenna.zip':
+            errores.append('nombre de la descarga: ' + d.value.suggested_filename)
+    except Exception as ex:
+        errores.append(f'{type(ex).__name__}: {str(ex)[:200]}')
+    ctx.close()
+    print(f"  {'MAL' if errores else 'OK '} integrar (Gerber)")
+    return ['integrar: ' + e for e in errores[:3]]
+
+
 def main():
     sin_drc = '--sin-drc' in sys.argv
     from playwright.sync_api import sync_playwright
@@ -106,6 +128,7 @@ def main():
             except Exception as ex:
                 fallos.append(f'idioma {idioma}: {type(ex).__name__}')
                 print(f'  MAL idioma {idioma}')
+        fallos += probar_integrar(nav, origen)
         codigo =PRUEBA.replace('%PYODIDE%', pyodide).replace('%ORIGEN%', origen)
         res = pag.evaluate("""(codigo) => new Promise((ok) => {
             const w = new Worker(URL.createObjectURL(new Blob([codigo], {type: 'text/javascript'})));

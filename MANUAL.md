@@ -708,6 +708,27 @@ IFA, el monopolo recto, el de Koch y el meandro.
    DRC. La zona de exclusión de la huella puede que KiCad no la respete al volcarla: compruébala en el editor
    de placas y, si hace falta, dibuja la tuya con el mismo rectángulo.
 
+### Si tu placa ya está diseñada: desde los Gerber (experimental)
+
+En la portada, **Ponerla en mi placa (Gerber)**. Sirve para cualquier programa de diseño (KiCad, EasyEDA, Altium…) y está también en la
+versión web, sin simulación. Ninguna placa hecha así se ha fabricado ni medido todavía.
+
+1. **Sube el .zip** de Gerber y taladros, el mismo que mandarías al fabricante. No sale de tu ordenador (en la web, de tu navegador).
+2. Elige la **banda**, el **sustrato** y la **antena** (F invertida, F invertida en meandro o monopolo recto, en meandro o de Koch).
+3. **Marca el pin de RF**: pincha el pad de la salida de antena. Si el Gerber trae los nombres de las redes, el programa propone los candidatos.
+   Tiene que ser una salida de **50 Ω**: muchos chips necesitan antes su propia red (hoja de datos); los módulos suelen llevarla.
+4. El programa busca sitio en el borde, **vacía de masa la zona de la antena en todas las capas** y traza la **línea de 50 Ω** (coplanar con masa)
+   con sus vías y el hueco para una red en π. Para cambiarlo: pincha otro borde con **Mover antena**, arrastra los puntos blancos de la línea o
+   usa **Voltear**. Solo quita masa: nunca borra pistas ni pads de otras redes (salvo el cobre viejo de RF, si lo marcas).
+5. Lee el **asistente**: cada aviso dice qué pasa, dónde (**Ver en la placa**) y cómo arreglarlo. Con un ⛔ no deja descargar.
+6. **Simular en tu placa** (solo en el escritorio): usa el contorno, la masa y las vías reales, corrige el largo de la antena y la compara con una
+   masa perfecta para decirte si el problema es tu placa. No incluye componentes, batería ni caja.
+7. **Descarga** el .zip: Gerber modificados, taladros nuevos, `LEEME.txt` y `antena.dxf` para pasar el cambio a tu diseño. Míralo en un visor de
+   Gerber antes de pedirlo. El original no cambia.
+
+Límites: hace falta una placa de 2 capas o más con masa en la cara opuesta; no lee paneles ni planos en negativo; y en una placa llena de
+componentes lo normal es que no haya sitio y el programa lo diga: la antena necesita un borde libre.
+
 ### Reglas de integración
 
 La pestaña Diseño las muestra como consejos de la categoría «integración» (🧩). Resumidas:

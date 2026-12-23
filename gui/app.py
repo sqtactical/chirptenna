@@ -28,6 +28,7 @@ from nicegui import app, ui, run, background_tasks   # noqa: E402
 from antenas import tipos, vista, fabricacion, exportar, consejos, graficas, ajuste, biblioteca, problemas   # noqa: E402
 from antenas import guia, gpu, entorno, importar_kicad, informe, diagrama, carcasa, plastico, vista_carcasa   # noqa: E402
 from antenas import i18n, simular_matlab, vista3d   # noqa: E402
+from gui import integrar_web   # noqa: E402
 from antenas.i18n import tr   # noqa: E402
 from antenas import __version__   # noqa: E402
 from antenas.materiales import ancho_microstrip, eps_eff_microstrip   # noqa: E402
@@ -39,6 +40,7 @@ from antenas.materiales import SUSTRATOS, SUSTRATO_POR_DEFECTO   # noqa: E402
 from antenas import materiales   # noqa: E402
 
 DIR_SALIDAS = os.path.join(RAIZ, 'salidas')
+integrar_web.registrar(app)          # /integrar/: poner una antena en una placa ya hecha (Gerber)
 URL_PROYECTO = 'https://github.com/sqtactical/chirptenna'
 # Si publicas una versión modificada como servicio por red, la AGPL-3.0 te obliga a ofrecer su código:
 # cambia URL_PROYECTO por la dirección de tu código.
@@ -359,6 +361,9 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
                     ui.label(tr('Diseña la antena de tu placa.')).classes('hero-titulo')
                     ui.label(tr('Elige el tipo, ajústalo a tu banda, simula y descarga los archivos listos para fabricar.')).classes('hero-sub')
                 ui.space()
+                ui.button(tr('Ponerla en mi placa (Gerber)'), icon='developer_board',
+                          on_click=lambda: ui.navigate.to(f'/integrar/?idioma={i18n.idioma()}')).props('unelevated no-caps') \
+                    .tooltip(tr('Sube los Gerber de una placa ya hecha, marca el pin de RF y el programa pone la antena, traza la línea de 50 Ω, avisa de lo que puede dar problemas y lo simula.'))
                 ui.button(tr('Abrir un diseño guardado'), icon='folder_open',
                           on_click=lambda: pestanas.set_value(t_bib)).props('outline no-caps')
             ui.label(tr('Elige el tipo de antena')).classes('text-subtitle1 text-weight-bold q-mt-md')

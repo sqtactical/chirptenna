@@ -68,6 +68,9 @@ simulation and 4.9–5.0 with formulas; the program uses 4.5. Details (in Spanis
    run ~10 times faster. Frequency, S11 and impedance match the CPU; gain and efficiency come out a little high, so
    confirm the final design on the CPU. How to build it: [`docs/GPU.en.md`](docs/GPU.en.md) (reconstructed guide, not yet verified from scratch).
 
+10. **Puts the antenna on an existing board** (experimental): upload the Gerber .zip, mark the RF pin, and it places the antenna, clears its area, draws the
+    50 Ω line, warns about what may cause problems and gives you the Gerbers back. The desktop version also simulates it on your board. None manufactured yet.
+
 ## Screenshots
 
 **Choose antenna** (*Elegir antena*): the first thing you see, a gallery of types grouped by use, with a drawing, a description and a status.
