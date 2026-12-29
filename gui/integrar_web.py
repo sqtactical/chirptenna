@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 
 from fastapi import Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -36,8 +37,11 @@ def _leer(proc, t):
 
 def _simular(e):
     if any(t['proc'].poll() is None for t in _trabajos.values()):
-        raise ValueError(tr('Ya hay una simulación en marcha'))
-    datos = integrar_api.original(e)
+        return {'error': tr('Ya hay una simulación en marcha')}
+    try:
+        datos = integrar_api.original(e)
+    except ValueError:
+        return {'error': tr('La placa ya no está cargada: vuelve a subir el .zip.')}
     carpeta = os.path.join(RAIZ, 'salidas', '_simulaciones', time.strftime('integrada_%Y%m%d_%H%M%S'))
     os.makedirs(carpeta, exist_ok=True)
     with open(os.path.join(carpeta, 'original.zip'), 'wb') as fh:
@@ -56,14 +60,10 @@ def _simular(e):
     return {'trabajo': ident}
 
 
-def _trabajo(e):
-    if e.get('trabajo') not in _trabajos:
-        raise ValueError(tr('No existe esa simulación.'))
-    return _trabajos[e['trabajo']]
-
-
 def _estado(e):
-    t = _trabajo(e)
+    t = _trabajos.get(e.get('trabajo'))
+    if t is None:
+        return {'error': tr('No existe esa simulación.')}
     fin = t['proc'].poll() is not None
     res = None
     if fin and not t['parado']:
@@ -77,7 +77,9 @@ def _estado(e):
 
 
 def _parar(e):
-    t = _trabajo(e)
+    t = _trabajos.get(e.get('trabajo'))
+    if t is None:
+        return {'error': tr('No existe esa simulación.')}
     t['parado'] = True
     if t['proc'].poll() is None:
         # con sus hijos: matar solo Python deja el openEMS.exe de la GPU trabajando
@@ -134,6 +136,7 @@ def registrar(app):
         if fn in _LOCALES:
             try:
                 return JSONResponse(_LOCALES[fn](json.loads(texto)))
-            except (ValueError, OSError) as ex:
-                return JSONResponse({'error': str(ex)})
+            except (ValueError, OSError):
+                traceback.print_exc()       # el detalle (puede llevar rutas del equipo) se queda en la consola
+                return JSONResponse({'error': tr('La simulación terminó sin resultado (mira la consola).')})
         return Response(status_code=404)
