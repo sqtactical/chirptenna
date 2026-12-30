@@ -1169,6 +1169,7 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
         registro.clear()
         if sim_g:
             registro.push(tr('Simulación guardada con el diseño ({0}).', sim_g[0].get("precision", "")))
+            sim['dir'] = biblioteca.carpeta(nombre, 'simulacion')
             pintar_simulacion(*sim_g)
         mostrar_medidas()
         pestanas.value = t_diseno
@@ -1250,7 +1251,7 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
         proc.wait()
 
     def simular_click():
-        if sim['proc'] is not None:
+        if sim['proc'] is not None or onda['proc'] is not None:
             ui.notify(tr('Ya hay una simulación en marcha'), type='warning')
             return
         motor = sel_motor.value if matlab_ok else 'openems'
@@ -1319,6 +1320,7 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
         else:
             registro.push(tr('El diseño no estaba guardado (o cambió durante la simulación): '
                           'el resultado queda solo en salidas/_simulaciones.'))
+        sim['dir'] = biblioteca.carpeta(diseno, 'simulacion') if diseno and biblioteca.existe(diseno) else carpeta
         pintar_simulacion(r, dict(np.load(os.path.join(carpeta, 'datos.npz'))))
         ui.notify(tr('Simulación terminada'), type='positive')
 
@@ -1378,6 +1380,79 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
     def _g(x):
         """Número de un resultado, o «—» si el motor no lo da (MATLAB no calcula ganancia ni eficiencia)."""
         return '—' if x is None else f'{x:g}'
+
+    # ---------------------------------------------------------------- la onda radiada (opcional)
+    onda = {'proc': None, 'lineas': [], 'dir': None, 'error': None}
+
+    def lector_onda(proc, lineas):
+        for linea in proc.stdout:
+            if linea.startswith('PROGRESO '):
+                lineas.append(linea[9:].rstrip())
+        proc.wait()
+
+    def calcular_onda():
+        if sim['proc'] is not None or onda['proc'] is not None:
+            ui.notify(tr('Ya hay una simulación en marcha'), type='warning')
+            return
+        entorno_p = dict(os.environ, PYTHONIOENCODING='utf-8', CHIRPTENNA_IDIOMA=i18n.idioma(), ANTENAS_GPU='1' if chk_gpu.value else '0')
+        lineas = []
+        proc = subprocess.Popen([sys.executable, '-u', '-m', 'antenas.onda_cli', sim['dir']], cwd=RAIZ, env=entorno_p,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
+                                errors='replace', creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        onda.update(proc=proc, lineas=lineas, dir=sim['dir'], error=None, ultima=tr('Calculando la onda…'))
+        threading.Thread(target=lector_onda, args=(proc, lineas), daemon=True).start()
+        tarjeta_onda.refresh()
+
+    def cancelar_onda():
+        proc, onda['proc'] = onda['proc'], None
+        if proc is not None and proc.poll() is None:
+            if os.name == 'nt':       # con sus hijos: matar solo Python deja el openEMS.exe de la GPU trabajando
+                subprocess.run(['taskkill', '/PID', str(proc.pid), '/T', '/F'], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+            else:
+                proc.kill()
+        tarjeta_onda.refresh()
+
+    def vigilar_onda():
+        proc = onda['proc']
+        if proc is None:
+            return
+        while onda['lineas']:
+            onda['ultima'] = onda['lineas'].pop(0)
+            if 'estado' in onda and not onda['estado'].is_deleted:
+                onda['estado'].text = onda['ultima']
+        if proc.poll() is not None:
+            onda['proc'] = None
+            if proc.returncode:
+                onda['error'] = onda.get('ultima')
+            tarjeta_onda.refresh()
+
+    @ui.refreshable
+    def tarjeta_onda():
+        if not sim.get('mostrada') or sim['mostrada'][0].get('motor') == 'matlab':
+            return
+        ruta = os.path.join(sim.get('dir') or '', 'onda.html')
+        with ui.card().classes('w-full'):
+            ui.label(tr('La onda radiada')).classes('text-weight-medium')
+            if onda['proc'] is not None and onda['dir'] == sim.get('dir'):
+                with ui.row().classes('items-center'):
+                    ui.spinner()
+                    onda['estado'] = ui.label(onda.get('ultima', '')).classes('text-caption')
+                    ui.button(tr('Cancelar'), on_click=cancelar_onda).props('outline dense no-caps')
+                return
+            if os.path.exists(ruta):
+                with open(ruta, encoding='utf-8') as fh:
+                    pagina_onda = fh.read()
+                marco = ui.element('iframe').classes('w-full max-w-3xl').style('aspect-ratio: 4 / 3.5; border: 0; border-radius: 8px')
+                marco._props['srcdoc'] = pagina_onda
+                marco.update()
+                return
+            if onda['error'] and onda['dir'] == sim.get('dir'):
+                ui.label(tr('Sin animación: {0}', onda['error'])).classes('text-caption texto-aviso')
+            ui.label(tr('Opcional: repite la simulación guardando el campo y lo anima. Tarda desde medio minuto hasta varios minutos, '
+                        'según la antena; sin GPU, bastante más.')).classes('text-caption texto-sec')
+            boton = ui.button(tr('Ver la onda'), icon='waves', on_click=calcular_onda).props('outline no-caps')
+            if not os.path.exists(os.path.join(sim.get('dir') or '', 'trabajo.json')):
+                boton.disable()
 
     def pintar_simulacion(r, d):
         sim['mostrada'] = (r, d)            # para repintarla al cambiar de tema
@@ -1527,6 +1602,7 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
                     ui.button(tr('Aplicar los parámetros ajustados'), icon='done_all',
                               on_click=lambda q=r['parametros']: aplicar_ajustados(q)) \
                         .props('outline color=deep-purple no-caps')
+            tarjeta_onda()
             with ui.row().classes('w-full wrap gap-2'):
                 banda = (lo*1e6, hi*1e6)
                 f_obj = estado['f_MHz']*1e6
@@ -1559,6 +1635,7 @@ def pagina(pestana: str = '', diseno: str = '', tema: str = '', idioma: str = ''
         ui.notify(tr('Parámetros ajustados aplicados. Guarda el diseño para conservarlos.'), type='positive')
 
     ui.timer(0.5, vigilar)
+    ui.timer(0.5, vigilar_onda)
 
     # ================================================================== medidas
     visibles = {}            # fichero -> mostrar en la comparación

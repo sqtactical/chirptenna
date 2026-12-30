@@ -189,6 +189,8 @@ def guardar_simulacion(nombre, carpeta_sim):
     """Copia el resultado de una simulación (resultado.json + datos.npz + s11_simulado.s1p) al diseño."""
     dir_ = carpeta(nombre, 'simulacion')
     os.makedirs(dir_, exist_ok=True)
+    if os.path.exists(os.path.join(dir_, 'onda.html')):
+        os.remove(os.path.join(dir_, 'onda.html'))           # la animación era de la simulación anterior
     for f in ('resultado.json', 'datos.npz', 'trabajo.json', 's11_simulado.s1p'):
         origen = os.path.join(carpeta_sim, f)
         if os.path.exists(origen):

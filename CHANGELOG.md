@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Ver la onda** (Simulación, opcional): anima el campo radiado. Repite la simulación guardando el campo solo cuando se pide; no alarga las normales. Solo escritorio y motor openEMS.
+
 ## [0.8.0-alpha] · 2026-12-23
 
 *English summary (0.8.0-alpha): put an antenna on a finished board from its Gerber files (experimental): upload the .zip, click the RF pin, and get the Gerbers back with the antenna, its clearance and a 50 Ω line; the desktop version also simulates it on your board and lists what may cause trouble and how to fix it. No board made this way has been built or measured. Also an honest status review. Every type now has one of five states (measured, validated in simulation, incomplete band, pending, does not work), checked against the simulation data and the six boards measured in November; the README tables are generated from the code. Several figures published in 0.7.0 as gain were directivity and have been corrected. Seven designs on 1.52 mm PTFE added. The 50 Ω line no longer touches the SMA ground pads on thick PTFE.*

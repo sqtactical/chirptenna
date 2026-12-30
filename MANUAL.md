@@ -279,6 +279,13 @@ instantáneo.
 - **Ganancia y eficiencia:** una η por debajo del 50 % indica pérdidas grandes en el FR4. Si sale por debajo
   del 10 %, el programa avisa: algo en el modelo no está bien.
 
+### La onda radiada (opcional)
+
+Con una simulación de openEMS terminada, **Ver la onda** anima el campo eléctrico que sale de la antena, en un corte
+que pasa por la dirección de máxima radiación. No forma parte de la simulación normal: al pulsarlo se repite el diseño
+simulado guardando el campo, lo que tarda desde medio minuto hasta varios minutos (sin GPU, bastante más). Se puede
+**Cancelar**. La animación se guarda con el diseño y se borra al volver a simular. Es simulada, no una medida.
+
 Si el diseño estaba guardado y no lo has cambiado, el resultado se guarda con él. Si la simulación ajustó el
 tamaño, pulsa **Aplicar los parámetros ajustados** para pasarlos al diseño.
 

@@ -124,6 +124,12 @@ archivos modificados después de la última revisión. La marca de esa revisión
   factor de velocidad y pérdida, con el extremo al aire. Usa la calibración del PC.
 - `comparar.py <salida.png> a.s1p b.s1p … [--banda ini fin]`: superpone varias medidas.
 
+**La onda animada** (30-12, botón «Ver la onda»): `antenas/onda_cli.py` repite la simulación ya ajustada con
+`simulacion.simular(..., onda_f=f)` (volcados de campo, caché `_onda` que se borra) y `antenas/onda.py` reconstruye fuera
+del dominio por Huygens y escribe `onda.html`. **La superficie tiene que envolver toda la placa** (si la corta, 26 % de
+error; bien puesta, 0,3 %) y se reconstruye desde la superficie interior para que no haya costura. No va en la web (h5py).
+Chirptenna Wire la saca sola con NEC2 (`wire/onda.py`).
+
 ## Reglas con el NanoVNA (obligatorias)
 
 - NanoVNA-H, firmware DiSlord 1.2.42.

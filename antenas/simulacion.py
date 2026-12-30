@@ -183,13 +183,15 @@ def _terminada(sim_path):
 
 # ------------------------------------------------------------------ simulación
 def simular(antena, sustrato, f_centro, precision='normal', nf2ff=True, progreso=print, rango=(0.6, 1.4),
-            paso=None, malla='uniforme', f_radiacion=None):
+            paso=None, malla='uniforme', f_radiacion=None, onda_f=None):
     """Simula la antena y devuelve un diccionario con S11, banda, impedancia y radiación.
 
     f_radiacion: frecuencia del diagrama de radiación (por defecto, la de resonancia).
 
     paso: paso de malla en la placa fijado desde fuera (el ajuste lo mantiene constante entre
     iteraciones: si cambia, la frecuencia simulada salta varios % y la secante oscila).
+    onda_f: frecuencia (Hz) para la animación de la onda (`antenas.onda`): añade volcados de campo y algo de aire, y devuelve
+    solo {'ruta', 'onda', 'tiempo_s'} (no calcula S11 ni radiación).
     malla: 'uniforme' (paso fino en toda la placa) o 'adaptada' (fino solo junto a los bordes del
     cobre y de la placa, ver lineas_adaptadas). La adaptada está pendiente de validar.
     """
@@ -208,7 +210,7 @@ def simular(antena, sustrato, f_centro, precision='normal', nf2ff=True, progreso
     h, er = sustrato.h, sustrato.er
     zm = sustrato.z_masa           # cota de la masa: 0 con 2 capas, la de In1.Cu con 4 (el FR4 llega hasta z = 0 igualmente)
     clave = _clave_cache(antena, sustrato, fmin, fmax, f'{precision}{paso}' + ('' if malla == 'uniforme' else malla + '2'))
-    sim_path = os.path.join(tempfile.gettempdir(), 'antenas_sim', clave)
+    sim_path = os.path.join(tempfile.gettempdir(), 'antenas_sim', clave + ('_onda' if onda_f else ''))
     os.makedirs(sim_path, exist_ok=True)
 
     sup, inf = _cobre_sim(antena, 'F.Cu'), _cobre_sim(antena, 'B.Cu')
@@ -370,6 +372,9 @@ def simular(antena, sustrato, f_centro, precision='normal', nf2ff=True, progreso
         ex0, ey0 = min(ex0, caja3d[0][0]), min(ey0, caja3d[0][1])
         ex1, ey1 = max(ex1, caja3d[1][0]), max(ey1, caja3d[1][1])
         zs_ent = list(zs_ent) + [float(caja3d[0][2]), float(caja3d[1][2])]
+    if onda_f:
+        from antenas import onda
+        margen = max(margen, onda.margen_minimo(onda_f) + 10*res_aire)
     xs_caps = [v for c in caps for v in (c['caja'][0], c['caja'][2])]
     ys_caps = [v for c in caps for v in (c['caja'][1], c['caja'][3])]
     mesh.AddLine('x', [ex0 - margen, ex1 + margen, ini[0], fin[0], ex0, ex1] + xs_caps + xs_ent)
@@ -443,7 +448,16 @@ def simular(antena, sustrato, f_centro, precision='normal', nf2ff=True, progreso
         avisos.append(tr('Malla muy grande ({0:.0f} M celdas): la simulación tardará mucho.', n_celdas/1e6))
 
     caja = FDTD.CreateNF2FFBox() if nf2ff else None
-    hecho = _terminada(sim_path) and os.path.exists(os.path.join(sim_path, 'port_it_1'))
+    if onda_f:
+        estructura = ((ex0, ey0, min([z_ref, 0.0] + zs_ent)), (ex1, ey1, max([h] + zs_ent)))
+        info_onda = onda.volcar(CSX, mesh, estructura, h, onda_f)
+        usar_gpu = gpu.activa()
+        progreso(tr('Simulando con openEMS (GPU)…') if usar_gpu else tr('Simulando con openEMS…'))
+        t0 = time.time()
+        if not (usar_gpu and gpu.ejecutar(FDTD, sim_path, progreso)):
+            FDTD.Run(sim_path, cleanup=True, verbose=0, numThreads=int(os.environ.get('ANTENAS_HILOS', '0')))
+        return {'ruta': sim_path, 'onda': info_onda, 'tiempo_s': round(time.time() - t0, 1)}
+    hecho =_terminada(sim_path) and os.path.exists(os.path.join(sim_path, 'port_it_1'))
     if nf2ff:
         hecho = hecho and os.path.exists(os.path.join(sim_path, 'nf2ff_E_0.h5'))
     t0 = time.time()
